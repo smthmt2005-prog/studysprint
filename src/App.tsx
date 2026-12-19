@@ -121,40 +121,40 @@ function StudySprintShell() {
           />
         ) : (
           <>
-        <MemoLiquidGlassEngine disabled={reducedTransparency} />
-        <AmbientPaperShader dark={dark} reducedMotion={reducedMotion} />
-        <AppShell>
-          <Suspense
-            fallback={
-              <div className="wp-card ss-route-loader">
-                <BookLoader size="md" label="Loading view…" />
-              </div>
-            }
-          >
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/space" element={<StudySpacePage />} />
-              <Route path="/subjects/:subject" element={<StudySpacePage />} />
-              <Route path="/recall" element={<RecallPage />} />
-              <Route path="/plan" element={<DailyPlanPage />} />
-              <Route path="/tracker" element={<TrackerPage />} />
-              <Route path="/log" element={<StudyLogPage />} />
-              <Route path="/goals" element={<GoalsPage />} />
-              <Route path="/insights" element={<InsightsPage />} />
-              <Route path="/focus" element={<FocusPage />} />
-              <Route path="/settings" element={<SettingsPage />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </Suspense>
-        </AppShell>
-        <Suspense fallback={null}>
-          {mountSession && <SessionModal />}
-          {mountTask && <TaskModal />}
-          {mountCommand && <CommandModal />}
-          {mountHarness && <LiquidGlassTestHarness />}
-          {mountPerfHud && <PerfDiagnosticsHUD />}
-        </Suspense>
-        <ToastBanner />
+            <MemoLiquidGlassEngine disabled={reducedTransparency} />
+            <AmbientPaperShader dark={dark} reducedMotion={reducedMotion} />
+            <AppShell>
+              <Suspense
+                fallback={
+                  <div className="wp-card ss-route-loader">
+                    <BookLoader size="md" label="Loading view…" />
+                  </div>
+                }
+              >
+                <Routes>
+                  <Route path="/" element={<HomePage />} />
+                  <Route path="/space" element={<StudySpacePage />} />
+                  <Route path="/subjects/:subject" element={<StudySpacePage />} />
+                  <Route path="/recall" element={<RecallPage />} />
+                  <Route path="/plan" element={<DailyPlanPage />} />
+                  <Route path="/tracker" element={<TrackerPage />} />
+                  <Route path="/log" element={<StudyLogPage />} />
+                  <Route path="/goals" element={<GoalsPage />} />
+                  <Route path="/insights" element={<InsightsPage />} />
+                  <Route path="/focus" element={<FocusPage />} />
+                  <Route path="/settings" element={<SettingsPage />} />
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
+              </Suspense>
+            </AppShell>
+            <Suspense fallback={null}>
+              {mountSession && <SessionModal />}
+              {mountTask && <TaskModal />}
+              {mountCommand && <CommandModal />}
+              {mountHarness && <LiquidGlassTestHarness />}
+              {mountPerfHud && <PerfDiagnosticsHUD />}
+            </Suspense>
+            <ToastBanner />
           </>
         )}
       </div>
