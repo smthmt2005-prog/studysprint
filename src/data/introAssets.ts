@@ -1,20 +1,20 @@
 export const INTRO_ASSETS = {
-  wing1:
+  wing1: "/assets/aistudio/intro/wing-1.png",
     'https://lh3.googleusercontent.com/aida/ALJJyrDBXlW31MehafUxBji5WT4GEl1YS1RjHRqCxgqAYHe_FpNzptCSG92vg-hKXRwmdxy-UN0PKZRfvwphmGboSdzGWbf11fiLp5CwdGlmbXVlslowH7rgAf9HHGtsSAIRbzWZxLSsJD-RnYwOqJly1J44XTenKfBkmR3670EY2v8Qz8S9p5ni8_nYTXy3rYolGMtvlff1gwrrWSNnPuVh6Rf1YTyIjdHBCQQIr8Y0cJmg',
-  wing2:
+  wing2: "/assets/aistudio/intro/wing-2.png",
     'https://lh3.googleusercontent.com/aida/ALJJyrB494be1DMokKw78_HUH9mqP3n4DOr4gYdgvml4bh6Gd4qClop2uCxAQDC9AxnWwAEgG77iG1qz4SRs2vUogIsst31cYP1frtPbhmNWHTQsJUmsB--klZPiyGPxf-7shU-icaTXtAZQVlNGuSRyPuD-iicZVKZJ-PUoqCHcOHGmxz1O1zg21BVmR1XExLkQeSfwPnHFWQNJJQA12cz5za0FC0Q4oZCs_xJiAKu0kJ2T',
-  wing3:
+  wing3: "/assets/aistudio/intro/wing-3.png",
     'https://lh3.googleusercontent.com/aida/ALJJyrCHS_PxXeP7PFwfFI4y3sEsgGuSnPwFmXz4ZpmxVMUw4rCfWWBkpCj-eyUSJ7Da2gEaAHMwI2eSIN6n1m1hh7OQPvtqqvvS2gY0vOxK0XJnjWXIkqg8VUdVp9L5wwvXLpdwdeqVlLxMj7fKYoYOkt8Uxzgny7_k-1xT_oOe-JMRVcmwGFjhXhrI_GcP5vtQfvFLngLsB50amrgWqSLRJoAtAOrumI4LnoLd2bMZfzn6',
-  wing4:
+  wing4: "/assets/aistudio/intro/wing-4.png",
     'https://lh3.googleusercontent.com/aida/ALJJyrCwBKtgpBv4RNrBiJ0xlb668W6LFwO1rJtCLReU3hHFYs29gpKEPHCEkkkMpazOT_mQBJlvUs7vQHV1TuipsKjxO2xSoL_Lu5BT4byUTQLNIeAIiAMztAw4P0o7HGHnOOPBCX9WVLa09CCHFmsDqetIUp1JqjcGhrMdNomocITmdKlTqU42GyiYqGag3S6pBj_rwl1G0p3kNmUGH_K5GMqTDmhYUWfUCOWVFymQOik',
-  wing5:
+  wing5: "/assets/aistudio/intro/wing-5.png",
     'https://lh3.googleusercontent.com/aida/ALJJyrDyl4obZV5VwMIUeJZCt6rc2_71O-i9N5l3uT2cPdoTj3GCOZbvIXtLFKNyR0Bd-nUYUPDv4PNq3v0MPFlL2Y7_j4Kr1ndf0wXdwnJ5fDKVpjpr8BIB4OQy_vQiPrGLQCWxli88hKeDodecJ9qzmi4ffKIqJlsjEKWsbHI_e06ktD9Ekn2lriRZ3RBLB2HIttom6ym-BeALtrNFcELJa1urw-HC0UUHKV0BPXMVv3U',
-  nib:
+  nib: "/assets/aistudio/intro/nib-study.png",
     'https://lh3.googleusercontent.com/aida/ALJJyrDyO2H4nllAWr5QE85_INuLn0P5Jg-suZPVDhLg6ml1RbmD9Vb2ydca6wV2bA0Mr0-X6uAGw0SNu4MB_MlnVPZbQ2W9rjaQNlIafrxwMt9JsWksM3SZxsNiOL9IFa9H8SbHBkByPWZNEmfp-9BzbCHXs5iaUxXOr3BkosYcn02XbcI_c764u6ZQAoS7Ei7ICqGpEuAJT3R00zeXkHe__67JiGZIhK3t7mUxIBDbZ5klKd6q',
-  cap:
+  cap: "/assets/aistudio/intro/cap.png",
     'https://lh3.googleusercontent.com/aida/ALJJyrDkZk1kSEe2o_jg3MrajxIqP01doO5mtveqf9CNaUuueBco_z5xvatsR74Rj14AZbQdDZuCUkmZVj3QPsP9UxRies9A8Ys1_-KUUpYvSthI0_eMo7DWsTeNnksTjzdYNzEEjQtQB-FeFyPvUZt9PCNa2bWRJhagF9ibTjoC7OinkJKncyvF-ofZJVA4ArWBYe0ooo-YHgX8lkhO_cTVGXX3r6xKGcIayK0ouNs',
-  sprint:
+  sprint: "/assets/aistudio/intro/sprint.png",
     'https://lh3.googleusercontent.com/aida/ALJJyrAfFyC1TCLDeZIbUEHpiB2x81TPiocd13OXJ1H0Gp2VkQ62slvPa2rMi3hCKvAIytkw0IVohcHMJq67WICkXMibawwbqssFPPBChqZdHg4XxiH216zVd08uf8IP-wtWn3f7KDQy64AIdOKOmubkkj2ZqPO_4GMAnJ5p0XJi7Pks5X_XIX48-t0wfRHtnjbWIH-SDFgx11_L5DfWO4NQkNPAL_TJCHjSxeSiJ4U__Gc',
-  finalLogo:
+  finalLogo: "/assets/aistudio/intro/study-sprint-logo.png",
     'https://lh3.googleusercontent.com/aida/ALJJyrB8Pif-l0pyA5goZAOLxUCELwUFzfExSPI8K4RO28uvZ4FVSiPZ9dzdiGuhutXAJ7dheHrRuNbdmFtOgCb2HTEo4eid2asFYZNVurleJXPOivL-Rd7rhsQsjEZvBaFMwX2SA7KhTsq2c67hekoctmjFLW4YnC1NKZyjKjYg8HHAW5UAO121UnGFaWi60-aRWAzZ6WOqk1d1JJWrqd3JbZFW1tAwSDv-QgAVsUfBU1jPEBNHyOpAJkpM7Q',
 };
