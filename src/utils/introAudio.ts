@@ -96,6 +96,54 @@ export async function playIntroTrack(enabled = true): Promise<HTMLAudioElement |
 }
 
 /**
+ * Prime the intro soundtrack from a trusted user gesture.
+ * It plays silently while the logo layers decode, so the later audible start is permitted
+ * by browser autoplay policy and can be synchronized to the first visual frame.
+ */
+export async function primeIntroTrackFromGesture(): Promise<HTMLAudioElement | null> {
+  const audio = getOrCreateIntroAudio();
+  if (!audio) return null;
+
+  clearFade();
+
+  try {
+    audio.pause();
+    audio.volume = 1;
+    audio.muted = true;
+    audio.loop = true;
+    audio.currentTime = 0;
+  } catch {
+    // Metadata may still be loading; play() can start from the beginning.
+  }
+
+  try {
+    const playPromise = audio.play();
+    if (playPromise !== undefined) {
+      let timeoutId: number | null = null;
+      const started = await Promise.race<boolean>([
+        playPromise.then(() => true).catch(() => false),
+        new Promise<boolean>((resolve) => {
+          timeoutId = window.setTimeout(() => resolve(!audio.paused), 12000);
+        }),
+      ]);
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
+      if (!started || audio.paused) {
+        audio.loop = false;
+        audio.muted = false;
+        audio.volume = 1;
+        return null;
+      }
+    }
+    return audio;
+  } catch {
+    audio.loop = false;
+    audio.muted = false;
+    audio.volume = 1;
+    return null;
+  }
+}
+
+/**
  * Stops and resets `StudySprintIntroFinal_621d1570.mp3`, with an optional smooth fade-out.
  */
 export function stopIntroTrack(fadeSeconds = 0.14): void {
@@ -109,6 +157,8 @@ export function stopIntroTrack(fadeSeconds = 0.14): void {
       audio.pause();
       audio.currentTime = 0;
       audio.volume = 1;
+      audio.loop = false;
+      audio.muted = false;
     } catch {
       // Ignore media errors on teardown.
     }
@@ -125,6 +175,8 @@ export function stopIntroTrack(fadeSeconds = 0.14): void {
       audio.pause();
       audio.currentTime = 0;
       audio.volume = 1;
+      audio.loop = false;
+      audio.muted = false;
     } catch {
       // Ignore media errors on teardown.
     }

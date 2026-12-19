@@ -475,6 +475,11 @@
   transition-duration: 90ms;
 }
 
+.ss-start-btn.is-preparing {
+  cursor: progress;
+  filter: saturate(0.94);
+}
+
 .ss-start-btn.is-starting {
   transform: translate3d(0, 0, 0) scale(0.97);
 }
