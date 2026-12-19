@@ -6,6 +6,7 @@ import { AppShell } from "@/components/AppShell";
 import { BookLoader } from "@/components/BookLoader";
 import { LiquidGlassEngine } from "@/components/LiquidGlassEngine";
 import { ToastBanner } from "@/components/ToastBanner";
+import { IntroScreen } from "@/components/IntroScreen";
 import { WorkspaceProvider, useWorkspace } from "@/context/WorkspaceContext";
 import { HomePage } from "@/pages/Home/HomePage";
 import { PAGE_LOADERS, scheduleIdleRoutePrefetch } from "@/utils/routePrefetch";
@@ -75,6 +76,15 @@ function StudySprintShell() {
       new URLSearchParams(window.location.search).get("perf-test") === "1",
   );
 
+  const [showIntro, setShowIntro] = useState(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return window.localStorage.getItem("studysprint:intro-completed") !== "true";
+    } catch {
+      return true;
+    }
+  });
+
   if (sessionModalOpen && !mountSession) setMountSession(true);
   if (taskModalOpen && !mountTask) setMountTask(true);
   if (commandOpen && !mountCommand) setMountCommand(true);
@@ -97,6 +107,20 @@ function StudySprintShell() {
           reducedTransparency ? "ss-reduced-transparency" : ""
         } ${reducedMotion ? "ss-reduced-motion" : ""}`}
       >
+        {showIntro ? (
+          <IntroScreen
+            soundEnabled={snapshot.preferences.soundEffects}
+            onStartStudying={() => {
+              try {
+                window.localStorage.setItem("studysprint:intro-completed", "true");
+              } catch {
+                // The intro still dismisses when storage is unavailable.
+              }
+              setShowIntro(false);
+            }}
+          />
+        ) : (
+          <>
         <MemoLiquidGlassEngine disabled={reducedTransparency} />
         <AmbientPaperShader dark={dark} reducedMotion={reducedMotion} />
         <AppShell>
@@ -131,6 +155,8 @@ function StudySprintShell() {
           {mountPerfHud && <PerfDiagnosticsHUD />}
         </Suspense>
         <ToastBanner />
+          </>
+        )}
       </div>
     </MotionConfig>
   );
