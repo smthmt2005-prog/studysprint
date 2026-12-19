@@ -421,7 +421,15 @@ export function StudySpacePage() {
     archiveCatalogueTopic,
   } = useWorkspace();
 
-  const decodedSubject = subjectParam ? decodeURIComponent(subjectParam) : null;
+  const decodedSubject = subjectParam
+    ? (() => {
+        try {
+          return decodeURIComponent(subjectParam);
+        } catch {
+          return subjectParam;
+        }
+      })()
+    : null;
   const [selectedChapter, setSelectedChapter] = useState<string | null>(null);
   const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
   const [activePage, setActivePage] = useState(0);

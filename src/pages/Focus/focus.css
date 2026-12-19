@@ -1,0 +1,638 @@
+/* Focus Mode — Calm Liquid Glass Pomodoro chronometer, light & dark themes, mobile-first symmetry. */
+
+.ss-focus-page {
+  gap: 22px;
+}
+
+.ss-focus-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: 22px;
+  align-items: stretch;
+}
+
+.ss-focus-card {
+  --focus-accent: var(--wp-cobalt);
+  --focus-glow: rgba(47, 111, 237, 0.22);
+  --focus-track: rgba(24, 24, 28, 0.08);
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--wp-radius-xl, 26px);
+  padding: 26px;
+  background:
+    radial-gradient(110% 80% at 18% 0%, rgba(255, 255, 255, 0.44), transparent 56%),
+    var(--wp-surface, rgba(255, 252, 246, 0.72));
+  border: 1px solid var(--wp-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 14px 36px -14px rgba(42, 24, 10, 0.14),
+    0 2px 6px rgba(42, 24, 10, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ss-dark .ss-focus-card {
+  --focus-track: rgba(255, 255, 255, 0.10);
+  background:
+    radial-gradient(110% 80% at 18% 0%, rgba(255, 255, 255, 0.06), transparent 56%),
+    var(--wp-surface, rgba(22, 27, 38, 0.76));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 18px 44px -14px rgba(0, 0, 0, 0.46);
+}
+
+/* Harmonious interval accent palettes */
+.ss-focus-card.mode-focus {
+  --focus-accent: #d97706;
+  --focus-glow: rgba(245, 158, 11, 0.24);
+}
+
+.ss-dark .ss-focus-card.mode-focus {
+  --focus-accent: #fbbf24;
+  --focus-glow: rgba(251, 191, 36, 0.22);
+}
+
+.ss-focus-card.mode-short {
+  --focus-accent: #059669;
+  --focus-glow: rgba(16, 185, 129, 0.24);
+}
+
+.ss-dark .ss-focus-card.mode-short {
+  --focus-accent: #34d399;
+  --focus-glow: rgba(52, 211, 153, 0.22);
+}
+
+.ss-focus-card.mode-long {
+  --focus-accent: #0284c7;
+  --focus-glow: rgba(14, 165, 233, 0.24);
+}
+
+.ss-dark .ss-focus-card.mode-long {
+  --focus-accent: #38bdf8;
+  --focus-glow: rgba(56, 189, 248, 0.22);
+}
+
+/* Soft reactive ambient aura behind the dial */
+.ss-focus-aura {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 340px;
+  height: 340px;
+  margin-left: -170px;
+  margin-top: -170px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--focus-glow) 0%, transparent 70%);
+  opacity: 0.45;
+  transform: scale(0.92);
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 420ms ease, transform 420ms ease;
+}
+
+.ss-focus-card.is-running .ss-focus-aura {
+  opacity: 0.92;
+  animation: ss-focus-breathe 4.4s ease-in-out infinite alternate;
+}
+
+@keyframes ss-focus-breathe {
+  0% {
+    transform: scale(0.96);
+    opacity: 0.72;
+  }
+  100% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+.ss-focus-stage {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ss-focus-stage > *:not(.ss-focus-aura) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Top status bar */
+.ss-focus-status-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ss-focus-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--wp-ink-secondary);
+}
+
+.ss-focus-state-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--wp-ink-muted);
+  opacity: 0.45;
+  transition: background-color 220ms ease, opacity 220ms ease, box-shadow 220ms ease;
+}
+
+.ss-focus-state.is-running .ss-focus-state-dot {
+  background: var(--focus-accent);
+  opacity: 1;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--focus-accent) 22%, transparent);
+  animation: ss-focus-dot-pulse 2s ease-in-out infinite;
+}
+
+.ss-focus-state.is-paused .ss-focus-state-dot {
+  background: var(--focus-accent);
+  opacity: 0.8;
+}
+
+.ss-focus-state.is-complete .ss-focus-state-dot {
+  background: #10b981;
+  opacity: 1;
+}
+
+@keyframes ss-focus-dot-pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.18);
+  }
+}
+
+.ss-focus-eta {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--wp-ink-muted);
+  white-space: nowrap;
+}
+
+/* Interval switcher full crisp alignment */
+.ss-focus-segmented {
+  width: min(360px, 100%);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ss-focus-segmented button {
+  padding-inline: 10px;
+  white-space: nowrap;
+  font-size: 0.82rem;
+}
+
+/* Sculpted SVG chronometer dial + Liquid Glass crystal lens */
+.ss-focus-dial-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 0 4px;
+  width: 100%;
+}
+
+.ss-focus-dial {
+  position: relative;
+  width: 280px;
+  height: 280px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ss-focus-dial-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.ss-focus-tick {
+  stroke: var(--wp-ink-muted);
+  opacity: 0.22;
+  stroke-linecap: round;
+  transition: stroke 240ms ease, opacity 240ms ease;
+}
+
+.ss-focus-tick.is-major {
+  opacity: 0.42;
+}
+
+.ss-focus-tick.is-passed {
+  stroke: var(--focus-accent);
+  opacity: 0.78;
+}
+
+.ss-focus-arc-track {
+  fill: none;
+  stroke: var(--focus-track);
+  stroke-width: 7;
+}
+
+.ss-focus-arc-glow {
+  fill: none;
+  stroke: var(--focus-accent);
+  stroke-width: 15;
+  stroke-linecap: round;
+  opacity: 0.18;
+  transform: rotate(-90deg);
+  transform-origin: 140px 140px;
+  transition: stroke-dashoffset 480ms cubic-bezier(0.22, 1, 0.36, 1), stroke 260ms ease;
+}
+
+.ss-focus-arc-progress {
+  fill: none;
+  stroke: var(--focus-accent);
+  stroke-width: 7;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: 140px 140px;
+  transition: stroke-dashoffset 480ms cubic-bezier(0.22, 1, 0.36, 1), stroke 260ms ease;
+}
+
+.ss-focus-arc-orb {
+  fill: #fffdf8;
+  stroke: var(--focus-accent);
+  stroke-width: 3;
+  transition: opacity 240ms ease;
+}
+
+/* Override ring-inner sizing so Liquid Glass engine retains its exact circle optical profile */
+.ss-focus-lens.wp-focus-ring-inner {
+  position: relative;
+  width: 204px;
+  height: 204px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 20px;
+  text-align: center;
+  background: radial-gradient(
+    120% 90% at 32% 18%,
+    rgba(255, 255, 255, 0.86) 0%,
+    rgba(255, 251, 244, 0.62) 60%,
+    rgba(246, 239, 228, 0.56) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.92),
+    inset 0 -10px 22px rgba(56, 32, 12, 0.08),
+    0 12px 30px -10px rgba(42, 24, 10, 0.16),
+    0 2px 6px rgba(42, 24, 10, 0.06);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.ss-dark .ss-focus-lens.wp-focus-ring-inner {
+  background: radial-gradient(
+    120% 90% at 32% 18%,
+    rgba(50, 58, 78, 0.76) 0%,
+    rgba(26, 32, 46, 0.72) 62%,
+    rgba(16, 20, 30, 0.78) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -14px 28px rgba(0, 0, 0, 0.28),
+    0 16px 36px rgba(0, 0, 0, 0.42);
+}
+
+.ss-focus-lens-kicker {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--focus-accent);
+  line-height: 1;
+}
+
+.ss-focus-clock {
+  font-family: var(--wp-font-display, "Trench Slab", sans-serif);
+  font-size: clamp(2.55rem, 5.5vw, 3.05rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--wp-ink);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.ss-focus-lens-sub {
+  max-width: 158px;
+  font-size: 0.74rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--wp-ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Primary transport controls */
+.ss-focus-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.ss-focus-primary-btn {
+  min-width: 150px;
+  min-height: 46px;
+  padding: 0 24px;
+  border-radius: 999px;
+  font-size: 0.94rem;
+  font-weight: 650;
+  justify-content: center;
+}
+
+.ss-focus-reset-btn {
+  min-height: 46px;
+  padding: 0 18px;
+  border-radius: 999px;
+}
+
+/* Symmetrical duration presets */
+.ss-focus-presets {
+  width: min(360px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--wp-border);
+}
+
+.ss-focus-presets-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--wp-ink-muted);
+}
+
+.ss-focus-preset-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.ss-focus-preset-btn {
+  min-height: 36px;
+  border-radius: 12px;
+  border: 1px solid var(--wp-border);
+  background: var(--wp-surface-nested);
+  color: var(--wp-ink-secondary);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    transform 140ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.ss-focus-preset-btn:hover:not(:disabled) {
+  border-color: var(--wp-border-strong);
+  color: var(--wp-ink);
+  transform: translateY(-1px);
+}
+
+.ss-focus-preset-btn.is-active {
+  background: color-mix(in srgb, var(--focus-accent) 16%, transparent);
+  border-color: color-mix(in srgb, var(--focus-accent) 52%, transparent);
+  color: var(--wp-ink);
+}
+
+.ss-focus-preset-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+/* Right panel: metrics + selectors + save action */
+.ss-focus-panel-head h2 {
+  font-family: var(--wp-font-display);
+  margin: 4px 0 6px;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.ss-focus-panel-head p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--wp-ink-secondary);
+  line-height: 1.5;
+}
+
+.ss-focus-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 12px 6px;
+  border-radius: 16px;
+  background: var(--wp-surface-nested);
+  border: 1px solid var(--wp-border);
+}
+
+.ss-focus-metric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 0 8px;
+}
+
+.ss-focus-metric + .ss-focus-metric {
+  border-left: 1px solid var(--wp-border);
+}
+
+.ss-focus-metric span {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--wp-ink-muted);
+}
+
+.ss-focus-metric strong {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--wp-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.ss-focus-progress-rail {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--focus-track);
+}
+
+.ss-focus-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--focus-accent);
+  transition: width 460ms cubic-bezier(0.22, 1, 0.36, 1), background-color 240ms ease;
+}
+
+.ss-focus-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ss-focus-fields .span-2 {
+  grid-column: span 2;
+}
+
+.ss-focus-lock-note {
+  margin: -6px 0 0;
+  font-size: 0.77rem;
+  color: var(--wp-ink-muted);
+}
+
+.ss-focus-action-box {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--wp-border);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.ss-focus-action-note {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--wp-ink-muted);
+  line-height: 1.5;
+}
+
+.ss-focus-action-note.is-saved {
+  color: var(--wp-emerald);
+  font-weight: 600;
+}
+
+/* Responsive symmetry */
+@media (max-width: 960px) {
+  .ss-focus-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ss-focus-dial {
+    width: 256px;
+    height: 256px;
+  }
+
+  .ss-focus-lens.wp-focus-ring-inner {
+    width: 188px;
+    height: 188px;
+  }
+}
+
+@media (max-width: 560px) {
+  .ss-focus-card {
+    padding: 20px 18px;
+    border-radius: 22px;
+    gap: 16px;
+  }
+
+  .ss-focus-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .ss-focus-fields .span-2 {
+    grid-column: span 1;
+  }
+
+  .ss-focus-controls {
+    width: 100%;
+  }
+
+  .ss-focus-primary-btn {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ss-focus-segmented button {
+    font-size: 0.76rem;
+    padding-inline: 6px;
+  }
+
+  .ss-focus-action-box .wp-btn-primary {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 380px) {
+  .ss-focus-dial {
+    width: 232px;
+    height: 232px;
+  }
+
+  .ss-focus-lens.wp-focus-ring-inner {
+    width: 170px;
+    height: 170px;
+    padding: 14px;
+  }
+
+  .ss-focus-clock {
+    font-size: 2.28rem;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .ss-focus-aura,
+  .ss-focus-state-dot {
+    animation: none !important;
+  }
+
+  .ss-focus-tick,
+  .ss-focus-arc-glow,
+  .ss-focus-arc-progress,
+  .ss-focus-progress-fill,
+  .ss-focus-preset-btn {
+    transition: none !important;
+  }
+}
+
+.ss-reduced-motion .ss-focus-aura,
+.ss-reduced-motion .ss-focus-state-dot {
+  animation: none !important;
+}
+
+.ss-reduced-motion .ss-focus-tick,
+.ss-reduced-motion .ss-focus-arc-glow,
+.ss-reduced-motion .ss-focus-arc-progress,
+.ss-reduced-motion .ss-focus-progress-fill,
+.ss-reduced-motion .ss-focus-preset-btn {
+  transition: none !important;
+}
+
+.ss-reduced-transparency .ss-focus-lens.wp-focus-ring-inner {
+  background: var(--wp-glass-solid-fallback);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}

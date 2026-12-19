@@ -546,6 +546,12 @@
   transform: translate3d(0, 0, 0) scale(1);
 }
 
+@media (max-width: 640px) {
+  .ss-xp-popover {
+    display: none;
+  }
+}
+
 .ss-reduced-motion .ss-xp-popover {
   transition: none;
 }

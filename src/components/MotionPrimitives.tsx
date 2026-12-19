@@ -310,7 +310,9 @@ export function FluidConfidencePicker({
       onPointerUp={(e) => {
         if (draggingRef.current) {
           draggingRef.current = false;
-          e.currentTarget.releasePointerCapture(e.pointerId);
+          if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+            e.currentTarget.releasePointerCapture(e.pointerId);
+          }
         }
       }}
       onPointerCancel={() => {

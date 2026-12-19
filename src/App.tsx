@@ -76,20 +76,29 @@ function StudySprintShell() {
       new URLSearchParams(window.location.search).get("perf-test") === "1",
   );
 
-  const [showIntro, setShowIntro] = useState(() => {
-    if (typeof window === "undefined") return false;
-    try {
-      return window.localStorage.getItem("studysprint:intro-completed") !== "true";
-    } catch {
-      return true;
-    }
-  });
+  const [introStage, setIntroStage] = useState<"visible" | "exiting" | "done">("visible");
+  const [hasExitedIntro, setHasExitedIntro] = useState(false);
 
   if (sessionModalOpen && !mountSession) setMountSession(true);
   if (taskModalOpen && !mountTask) setMountTask(true);
   if (commandOpen && !mountCommand) setMountCommand(true);
 
   useEffect(() => scheduleIdleRoutePrefetch(), []);
+
+  useEffect(() => {
+    if (!hasExitedIntro) return;
+    const timer = window.setTimeout(() => setHasExitedIntro(false), 620);
+    return () => window.clearTimeout(timer);
+  }, [hasExitedIntro]);
+
+  useEffect(() => {
+    const handleReplay = () => {
+      setHasExitedIntro(false);
+      setIntroStage("visible");
+    };
+    window.addEventListener("studysprint:replay-intro", handleReplay);
+    return () => window.removeEventListener("studysprint:replay-intro", handleReplay);
+  }, []);
 
   useEffect(() => {
     if (prevPathRef.current !== pathname) {
@@ -100,6 +109,9 @@ function StudySprintShell() {
     }
   }, [pathname]);
 
+  const showWorkspace = introStage !== "visible";
+  const showIntroOverlay = introStage !== "done";
+
   return (
     <MotionConfig reducedMotion={reducedMotion ? "always" : "user"}>
       <div
@@ -107,55 +119,61 @@ function StudySprintShell() {
           reducedTransparency ? "ss-reduced-transparency" : ""
         } ${reducedMotion ? "ss-reduced-motion" : ""}`}
       >
-        {showIntro ? (
-          <IntroScreen
-            soundEnabled={snapshot.preferences.soundEffects}
-            onStartStudying={() => {
-              try {
-                window.localStorage.setItem("studysprint:intro-completed", "true");
-              } catch {
-                // The intro still dismisses when storage is unavailable.
-              }
-              setShowIntro(false);
-            }}
-          />
-        ) : (
+        <AmbientPaperShader dark={dark} reducedMotion={reducedMotion} />
+
+        {showWorkspace && (
           <>
             <MemoLiquidGlassEngine disabled={reducedTransparency} />
-            <AmbientPaperShader dark={dark} reducedMotion={reducedMotion} />
-            <AppShell>
-              <Suspense
-                fallback={
-                  <div className="wp-card ss-route-loader">
-                    <BookLoader size="md" label="Loading view…" />
-                  </div>
-                }
-              >
-                <Routes>
-                  <Route path="/" element={<HomePage />} />
-                  <Route path="/space" element={<StudySpacePage />} />
-                  <Route path="/subjects/:subject" element={<StudySpacePage />} />
-                  <Route path="/recall" element={<RecallPage />} />
-                  <Route path="/plan" element={<DailyPlanPage />} />
-                  <Route path="/tracker" element={<TrackerPage />} />
-                  <Route path="/log" element={<StudyLogPage />} />
-                  <Route path="/goals" element={<GoalsPage />} />
-                  <Route path="/insights" element={<InsightsPage />} />
-                  <Route path="/focus" element={<FocusPage />} />
-                  <Route path="/settings" element={<SettingsPage />} />
-                  <Route path="*" element={<Navigate to="/" replace />} />
-                </Routes>
+            <div className={hasExitedIntro && !reducedMotion ? "ss-workspace-enter" : undefined}>
+              <AppShell>
+                <Suspense
+                  fallback={
+                    <div className="wp-card ss-route-loader">
+                      <BookLoader size="md" label="Loading view…" />
+                    </div>
+                  }
+                >
+                  <Routes>
+                    <Route path="/" element={<HomePage />} />
+                    <Route path="/space" element={<StudySpacePage />} />
+                    <Route path="/subjects/:subject" element={<StudySpacePage />} />
+                    <Route path="/recall" element={<RecallPage />} />
+                    <Route path="/plan" element={<DailyPlanPage />} />
+                    <Route path="/tracker" element={<TrackerPage />} />
+                    <Route path="/log" element={<StudyLogPage />} />
+                    <Route path="/goals" element={<GoalsPage />} />
+                    <Route path="/insights" element={<InsightsPage />} />
+                    <Route path="/focus" element={<FocusPage />} />
+                    <Route path="/settings" element={<SettingsPage />} />
+                    <Route path="*" element={<Navigate to="/" replace />} />
+                  </Routes>
+                </Suspense>
+              </AppShell>
+              <Suspense fallback={null}>
+                {mountSession && <SessionModal />}
+                {mountTask && <TaskModal />}
+                {mountCommand && <CommandModal />}
+                {mountHarness && <LiquidGlassTestHarness />}
+                {mountPerfHud && <PerfDiagnosticsHUD />}
               </Suspense>
-            </AppShell>
-            <Suspense fallback={null}>
-              {mountSession && <SessionModal />}
-              {mountTask && <TaskModal />}
-              {mountCommand && <CommandModal />}
-              {mountHarness && <LiquidGlassTestHarness />}
-              {mountPerfHud && <PerfDiagnosticsHUD />}
-            </Suspense>
-            <ToastBanner />
+              <ToastBanner />
+            </div>
           </>
+        )}
+
+        {showIntroOverlay && (
+          <IntroScreen
+            dark={dark}
+            reducedMotion={reducedMotion}
+            soundEnabled={snapshot.preferences.soundEffects}
+            onStartBegin={() => {
+              setHasExitedIntro(true);
+              setIntroStage("exiting");
+            }}
+            onStartComplete={() => {
+              setIntroStage("done");
+            }}
+          />
         )}
       </div>
     </MotionConfig>

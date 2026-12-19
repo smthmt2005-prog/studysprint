@@ -139,7 +139,7 @@
 .ss-milestone-row.rarity-mythic.is-earned{box-shadow:inset 0 1px 0 #fff,0 0 26px rgba(255,23,68,.78),0 10px 28px rgba(255,23,68,.32)}
 .ss-milestone-row.rarity-secret.is-earned{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 0 1.5px rgba(255,49,87,.78),0 0 28px rgba(255,34,76,.68),0 12px 30px rgba(166,55,255,.22)}
 .rarity-common{--rarity:#28a66a}.rarity-uncommon{--rarity:#318fe0}.rarity-rare{--rarity:#aab5c3}.rarity-epic{--rarity:#9864e8}.rarity-legendary{--rarity:#d6a52c}.rarity-mythic{--rarity:#e34b54}.rarity-most-experienced{--rarity:#17191f}
-.ss-milestone-row.is-earned::before{opacity:.42;will-change:transform;animation:badge-glass-sweep 7.5s ease-in-out infinite}
+.ss-milestone-row.is-earned::before{opacity:.42;animation:badge-glass-sweep 7.5s ease-in-out infinite}
 @keyframes badge-glass-sweep{0%,28%{transform:translate3d(-115%,0,0)}68%,100%{transform:translate3d(115%,0,0)}}
 @media(hover:hover){.ss-milestone-row:hover{transform:translate3d(0,-2px,0) scale(1.01);border-color:#fff}}
 @media(max-width:1000px){.ss-milestone-groups{grid-template-columns:repeat(2,minmax(0,1fr))}}

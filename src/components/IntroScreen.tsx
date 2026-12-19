@@ -1,13 +1,30 @@
-import { useEffect, useRef, useState } from 'react';
-import './IntroScreen.css';
-import { INTRO_ASSETS } from '@/data/introAssets';
-import { playClickSnap } from '@/utils/introAudio';
+import { ArrowRight, Volume2 } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import "./IntroScreen.css";
+import { ALL_INTRO_LAYER_URLS, INTRO_ASSETS, INTRO_WINGS } from "@/data/introAssets";
+import {
+  getIntroAudioEnergy,
+  playClickJingle,
+  playClickSnap,
+  playIntroSwell,
+  playStartChime,
+  stopIntroSwell,
+} from "@/utils/introAudio";
 
 interface IntroScreenProps {
-  onStartStudying: () => void;
+  onStartBegin?: () => void;
+  onStartComplete: () => void;
   soundEnabled: boolean;
+  dark?: boolean;
+  reducedMotion?: boolean;
 }
 
+const EXIT_DURATION_MS = 460;
+const RING_COUNT = 10;
+const SPARK_COUNT = 8;
+const TIMELINE_END_S = 7.6;
+
+// Continuous, C1-smooth easing curves (exact original math)
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const smoothstep = (t: number) => {
@@ -24,76 +41,166 @@ const easeInOutQuint = (t: number) => {
   const x = clamp01(t);
   return x < 0.5 ? 16 * x * x * x * x * x : 1 - Math.pow(-2 * x + 2, 5) / 2;
 };
+
+// Critically damped spring impulse for silky, jitter-free click settle
 const dampedSpring = (dt: number, freq = 18, damp = 9.5) => {
   if (dt <= 0) return 0;
   return Math.exp(-damp * dt) * Math.sin(freq * dt);
 };
 
-export function IntroScreen({ onStartStudying, soundEnabled }: IntroScreenProps) {
-  const plaqueRef = useRef<HTMLDivElement>(null);
-  const auraRef = useRef<HTMLDivElement>(null);
+export function IntroScreen({
+  onStartBegin,
+  onStartComplete,
+  soundEnabled,
+  dark = false,
+  reducedMotion = false,
+}: IntroScreenProps) {
+  const [btnVisible, setBtnVisible] = useState(reducedMotion);
+  const [isExiting, setIsExiting] = useState(false);
+  const [logoFallback, setLogoFallback] = useState(false);
+  const [needsAudioUnlock, setNeedsAudioUnlock] = useState(false);
+
+  const plaqueRef = useRef<HTMLButtonElement>(null);
+  const startBtnRef = useRef<HTMLButtonElement>(null);
+  const audioAuraRef = useRef<HTMLDivElement>(null);
   const sheenRef = useRef<HTMLDivElement>(null);
   const clickRingRef = useRef<HTMLDivElement>(null);
   const clickFlashRef = useRef<HTMLDivElement>(null);
   const sparkRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const ringRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const wingRefs = useRef<(HTMLImageElement | null)[]>([]);
   const nibRef = useRef<HTMLImageElement>(null);
   const capRef = useRef<HTMLImageElement>(null);
   const sprintRef = useRef<HTMLImageElement>(null);
   const finalLogoRef = useRef<HTMLImageElement>(null);
+  const wingRefs = useRef<(HTMLImageElement | null)[]>([]);
 
-  const [btnVisible, setBtnVisible] = useState(false);
-  const [btnClicked, setBtnClicked] = useState(false);
-  const [logoFallback, setLogoFallback] = useState(false);
-
-  const settledRef = useRef(false);
-  const isPlayingRef = useRef(true);
-  const snapSoundPlayedRef = useRef(false);
-  const clickAnimRafRef = useRef<number | null>(null);
-  const navTimerRef = useRef<number | null>(null);
   const soundEnabledRef = useRef(soundEnabled);
   soundEnabledRef.current = soundEnabled;
 
-  const renderClickBurst = (progress: number) => {
+  const startedRef = useRef(false);
+  const isPlayingRef = useRef(false);
+  const introSettledRef = useRef(false);
+  const jingleTriggeredRef = useRef(false);
+  const btnShownRef = useRef(reducedMotion);
+  const rafRef = useRef<number | null>(null);
+  const clickRafRef = useRef<number | null>(null);
+  const exitTimerRef = useRef<number | null>(null);
+  const startTimeRef = useRef(0);
+
+  const renderClickBurst = useCallback((progress: number) => {
     const p = clamp01(progress);
     const rp = easeOutQuint(p);
     const fade = Math.pow(1 - rp, 1.8);
 
     if (clickRingRef.current) {
-      clickRingRef.current.style.opacity = p > 0 && p < 1 ? String(fade * 0.88) : '0';
-      clickRingRef.current.style.transform = `scale(${lerp(0.35, 18.5, rp)})`;
+      clickRingRef.current.style.opacity = p > 0 && p < 1 ? String(fade * 0.88) : "0";
+      clickRingRef.current.style.transform = `scale(${lerp(0.35, 18.5, rp).toFixed(4)})`;
     }
     if (clickFlashRef.current) {
-      clickFlashRef.current.style.opacity =
-        p > 0 && p < 1 ? String(Math.pow(1 - rp, 2.4) * 0.78) : '0';
+      clickFlashRef.current.style.opacity = p > 0 && p < 1 ? String(Math.pow(1 - rp, 2.4) * 0.78) : "0";
     }
     sparkRefs.current.forEach((sp, idx) => {
       if (!sp) return;
       const angle = idx * 45 + 18;
       const dist = lerp(12, 128, rp);
       const scX = lerp(1.25, 0.2, rp);
-      sp.style.opacity = p > 0 && p < 1 ? String(fade * 0.92) : '0';
-      sp.style.transform = `rotate(${angle}deg) translate3d(${dist}px, 0, 0) scaleX(${scX})`;
+      sp.style.opacity = p > 0 && p < 1 ? String(fade * 0.92) : "0";
+      sp.style.transform = `rotate(${angle}deg) translate3d(${dist.toFixed(2)}px, 0, 0) scaleX(${scX.toFixed(4)})`;
     });
-  };
+  }, []);
 
-  useEffect(() => {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const resetVisuals = useCallback(() => {
+    introSettledRef.current = false;
+    jingleTriggeredRef.current = false;
+    btnShownRef.current = false;
+    setBtnVisible(false);
 
-    let rafId: number | null = null;
-    const startTime = performance.now();
-    settledRef.current = false;
-    isPlayingRef.current = true;
-    snapSoundPlayedRef.current = false;
+    if (nibRef.current) {
+      nibRef.current.style.opacity = "0";
+      nibRef.current.style.transform = "translate3d(0, 36px, 0) scale(0.94)";
+      nibRef.current.style.filter = "blur(4px)";
+    }
+    if (capRef.current) {
+      capRef.current.style.opacity = "0";
+      capRef.current.style.transform = "translate3d(0, -56px, 0) scale(1.06) rotate(-6deg)";
+    }
+    if (sprintRef.current) {
+      sprintRef.current.style.opacity = "0";
+      sprintRef.current.style.transform = "translate3d(-18px, 0, 0) scale(0.95)";
+    }
+    if (finalLogoRef.current) {
+      finalLogoRef.current.style.opacity = "0";
+      finalLogoRef.current.style.transform = "scale(1)";
+      finalLogoRef.current.style.filter = "drop-shadow(0 12px 24px rgba(18, 22, 31, 0.14))";
+    }
+    wingRefs.current.forEach((w, i) => {
+      if (!w) return;
+      w.style.opacity = "0";
+      w.style.transform = `rotate(${-26 - i * 3}deg) scale(0.76)`;
+    });
+    if (plaqueRef.current) {
+      plaqueRef.current.style.transform = "translate3d(0, 0, 0) scale(1)";
+      plaqueRef.current.style.cursor = "default";
+    }
+    if (audioAuraRef.current) audioAuraRef.current.style.opacity = "0";
+    if (sheenRef.current) {
+      sheenRef.current.style.opacity = "0";
+      sheenRef.current.style.transform = "translate3d(-90%, 0, 0)";
+    }
+    ringRefs.current.forEach((ring) => {
+      if (!ring) return;
+      ring.style.opacity = "0";
+      ring.style.transform = "scale(0.92)";
+    });
+    renderClickBurst(0);
+  }, [renderClickBurst]);
 
-    const renderFrame = (t: number) => {
-      const poise =
-        smootherstep((t - 0.95) / 0.6) * (1 - easeInOutQuint((t - 1.61) / 0.09));
+  const applySettledFrame = useCallback(() => {
+    introSettledRef.current = true;
+    btnShownRef.current = true;
+    setBtnVisible(true);
+
+    if (nibRef.current) nibRef.current.style.opacity = "0";
+    if (capRef.current) capRef.current.style.opacity = "0";
+    if (sprintRef.current) sprintRef.current.style.opacity = "0";
+    wingRefs.current.forEach((w) => {
+      if (w) w.style.opacity = "0";
+    });
+    if (finalLogoRef.current) {
+      finalLogoRef.current.style.opacity = "1";
+      finalLogoRef.current.style.transform = "scale(1)";
+      finalLogoRef.current.style.filter = "drop-shadow(0 12px 24px rgba(18, 22, 31, 0.14))";
+    }
+    if (plaqueRef.current) {
+      plaqueRef.current.style.transform = "translate3d(0, 0, 0) scale(1)";
+      plaqueRef.current.style.cursor = "pointer";
+    }
+    if (audioAuraRef.current) {
+      audioAuraRef.current.style.opacity = "0.28";
+      audioAuraRef.current.style.transform = "scale(0.96)";
+    }
+    ringRefs.current.forEach((ring, i) => {
+      if (!ring) return;
+      ring.style.opacity = Math.max(0.14, 0.78 - i * 0.065).toFixed(3);
+      ring.style.transform = "scale(1)";
+      ring.style.borderColor = `rgba(255, 250, 236, ${(0.34 - i * 0.02).toFixed(3)})`;
+    });
+  }, []);
+
+  /**
+   * Exact original C1-continuous choreography:
+   *  - 0.00s -> 1.15s: Fluid emergence (nib glides up into focus, 5 wings unfurl like liquid gold, cap hovers)
+   *  - 1.15s -> 1.63s: Magnetic poise (wings hold a graceful upward breath; diagonal glass sheen sweeps)
+   *  - 1.63s -> 1.70s: THE CLICK & FINAL SHAPE SNAP (cap + wings + SPRINT lock simultaneously at 1.70s)
+   *  - 1.70s -> 7.60s: Critically-damped settle, seamless crossfade into master logo, gentle living breath
+   */
+  const renderFrame = useCallback(
+    (t: number) => {
+      // Continuous poise curve: gently rises 0.95s -> 1.55s, then snaps cleanly to 0 at 1.70s
+      const poise = smootherstep((t - 0.95) / 0.6) * (1 - easeInOutQuint((t - 1.61) / 0.09));
       const settleSpring = t >= 1.7 ? dampedSpring(t - 1.7, 20, 10) : 0;
+
+      // Crossfade cleanly AFTER finalLogo is 100% opaque so there is zero alpha dip
       const finalAlpha = smoothstep((t - 1.7) / 0.08);
       const partsFadeOut = 1 - smoothstep((t - 1.82) / 0.18);
 
@@ -103,13 +210,10 @@ export function IntroScreen({ onStartStudying, soundEnabled }: IntroScreenProps)
         const nibOp = smoothstep((t - 0.04) / 0.36) * partsFadeOut;
         nibRef.current.style.opacity = String(nibOp);
         nibRef.current.style.filter = `blur(${lerp(4, 0, nibP).toFixed(2)}px)`;
-        nibRef.current.style.transform = `translate3d(${(-3 * poise).toFixed(2)}px, ${(
-          lerp(36, 0, nibP) +
-          poise * 3
-        ).toFixed(2)}px, 0) scale(${(lerp(0.94, 1, nibP) + poise * 0.018).toFixed(4)})`;
+        nibRef.current.style.transform = `translate3d(${(-3 * poise).toFixed(2)}px, ${(lerp(36, 0, nibP) + poise * 3).toFixed(2)}px, 0) scale(${(lerp(0.94, 1, nibP) + poise * 0.018).toFixed(4)})`;
       }
 
-      // 2. Five golden sprint wings unfurl sequentially
+      // 2. Five golden sprint wings unfurl sequentially with long, silky arcs
       wingRefs.current.forEach((w, i) => {
         if (!w) return;
         const start = 0.22 + i * 0.105;
@@ -120,103 +224,80 @@ export function IntroScreen({ onStartStudying, soundEnabled }: IntroScreenProps)
         const tx = poise * (4 + i * 1.1);
         const ty = poise * (-3.5 - i * 0.9);
         w.style.opacity = String(op);
-        w.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(
-          2
-        )}px, 0) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+        w.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
       });
 
-      // 3. Graduation cap floats into poise, then snaps decisively down onto nib at 1.70s
+      // 3. Graduation cap floats into poise, then glides decisively down onto the nib at 1.70s
       if (capRef.current) {
         const capAppear = easeOutQuart((t - 0.38) / 0.68);
         const capSnap = easeInOutQuint((t - 1.62) / 0.08);
         const hoverWave = Math.sin(t * 4.2) * 2.2 * (1 - capSnap) * capAppear;
-        const capY =
-          lerp(-56, -28, capAppear) * (1 - capSnap) + hoverWave + settleSpring * 2.8;
+        const capY = lerp(-56, -28, capAppear) * (1 - capSnap) + hoverWave + settleSpring * 2.8;
         const capRot = lerp(-6, -2.8, capAppear) * (1 - capSnap);
         const capScale = lerp(1.06, 1.035, capAppear) * (1 - capSnap) + capSnap;
-        capRef.current.style.opacity = String(
-          smoothstep((t - 0.38) / 0.28) * partsFadeOut
-        );
-        capRef.current.style.transform = `translate3d(0, ${capY.toFixed(
-          2
-        )}px, 0) scale(${capScale.toFixed(4)}) rotate(${capRot.toFixed(2)}deg)`;
+        capRef.current.style.opacity = String(smoothstep((t - 0.38) / 0.28) * partsFadeOut);
+        capRef.current.style.transform = `translate3d(0, ${capY.toFixed(2)}px, 0) scale(${capScale.toFixed(4)}) rotate(${capRot.toFixed(2)}deg)`;
       }
 
-      // 4. SPRINT wordmark glides into lock at 1.70s
+      // 4. SPRINT wordmark glides into lock right on the 1.70s click
       if (sprintRef.current) {
         const sprintP = easeOutQuart((t - 1.65) / 0.22);
         const sprintOp = smoothstep((t - 1.65) / 0.08) * partsFadeOut;
         sprintRef.current.style.opacity = String(sprintOp);
-        sprintRef.current.style.transform = `translate3d(${lerp(
-          -18,
-          0,
-          sprintP
-        ).toFixed(2)}px, 0, 0) scale(${lerp(0.95, 1, sprintP).toFixed(4)})`;
+        sprintRef.current.style.transform = `translate3d(${lerp(-18, 0, sprintP).toFixed(2)}px, 0, 0) scale(${lerp(0.95, 1, sprintP).toFixed(4)})`;
       }
 
-      // 5. Unified Master Logo snaps in with critically damped spring + living breath
+      // 5. Unified Master Logo snaps in with critically-damped spring + subtle living breath
       if (finalLogoRef.current) {
         if (t >= 1.7) {
           const idleBreath =
-            t >= 2.2
-              ? Math.sin((t - 2.2) * 1.8) * 0.008 * smoothstep((t - 2.2) / 0.8)
-              : 0;
+            t >= 2.2 ? Math.sin((t - 2.2) * 1.8) * 0.008 * smoothstep((t - 2.2) / 0.8) : 0;
           const snapScale = 1 + settleSpring * 0.032 + idleBreath;
           const flashBright = 1 + Math.max(0, 1 - (t - 1.7) / 0.22) * 0.32;
           finalLogoRef.current.style.opacity = String(finalAlpha);
           finalLogoRef.current.style.transform = `scale(${snapScale.toFixed(4)})`;
-          finalLogoRef.current.style.filter = `brightness(${flashBright.toFixed(
-            3
-          )}) drop-shadow(0 12px 24px rgba(18, 22, 31, 0.14))`;
+          finalLogoRef.current.style.filter = `brightness(${flashBright.toFixed(3)}) drop-shadow(0 12px 24px rgba(18, 22, 31, 0.14))`;
         } else {
-          finalLogoRef.current.style.opacity = '0';
+          finalLogoRef.current.style.opacity = "0";
         }
       }
 
-      // 6. Diagonal sheen sweep across glass squircle (0.90s -> 1.74s)
+      // 6. Silky diagonal sheen sweep across glass squircle (0.90s -> 1.74s)
       if (sheenRef.current) {
         if (t >= 0.9 && t <= 1.74) {
           const sp = smoothstep((t - 0.9) / 0.84);
           sheenRef.current.style.opacity = (Math.sin(sp * Math.PI) * 0.78).toFixed(3);
-          sheenRef.current.style.transform = `translate3d(${lerp(
-            -90,
-            95,
-            sp
-          ).toFixed(2)}%, 0, 0)`;
+          sheenRef.current.style.transform = `translate3d(${lerp(-90, 95, sp).toFixed(2)}%, 0, 0)`;
         } else {
-          sheenRef.current.style.opacity = '0';
+          sheenRef.current.style.opacity = "0";
         }
       }
 
-      // 7. At 1.70s click burst & plaque recoil
-      if (t >= 1.7 && !snapSoundPlayedRef.current) {
-        snapSoundPlayedRef.current = true;
+      // 7. At 1.70s click: Shockwave ring + radial sparks + flash + plaque weighted recoil + lock jingle
+      if (t >= 1.7 && !jingleTriggeredRef.current) {
+        jingleTriggeredRef.current = true;
+        playClickJingle(soundEnabledRef.current);
       }
-
       if (t >= 1.7 && t <= 2.38) {
         renderClickBurst((t - 1.7) / 0.68);
       } else if (t < 1.7) {
         renderClickBurst(0);
       }
-
       if (plaqueRef.current) {
-        const plaqueRecoil =
-          t >= 1.7 && t <= 2.15 ? dampedSpring(t - 1.7, 16, 11) : 0;
-        plaqueRef.current.style.transform = `translate3d(0, ${(
-          plaqueRecoil * 4.5
-        ).toFixed(2)}px, 0) scale(${(1 - plaqueRecoil * 0.016).toFixed(4)})`;
+        const plaqueRecoil = t >= 1.7 && t <= 2.15 ? dampedSpring(t - 1.7, 16, 11) : 0;
+        plaqueRef.current.style.transform = `translate3d(0, ${(plaqueRecoil * 4.5).toFixed(2)}px, 0) scale(${(1 - plaqueRecoil * 0.016).toFixed(4)})`;
       }
 
-      // 8. Ambient aura glow envelope
-      if (auraRef.current) {
+      // 8. Real-time audio-reactive aura glow (falls back cleanly to envelope curve)
+      if (audioAuraRef.current) {
+        const energy = getIntroAudioEnergy();
         const envFallback =
           t < 1.15
             ? smoothstep(t / 1.15) * 0.65
             : Math.max(0, 0.85 * Math.exp(-(t - 1.15) * 0.62));
-        auraRef.current.style.opacity = clamp01(envFallback * 0.88).toFixed(3);
-        auraRef.current.style.transform = `scale(${(0.78 + envFallback * 0.32).toFixed(
-          3
-        )})`;
+        const glow = energy > 0.02 ? energy * 1.15 : envFallback;
+        audioAuraRef.current.style.opacity = clamp01(glow * 0.88).toFixed(3);
+        audioAuraRef.current.style.transform = `scale(${(0.78 + glow * 0.32).toFixed(3)})`;
       }
 
       // 9. Concentric squircle-in-squircle tunnel ripple
@@ -230,9 +311,7 @@ export function IntroScreen({ onStartStudying, soundEnabled }: IntroScreenProps)
         const rippleFlash = rippleDt > 0 ? Math.max(0, 1 - rippleDt / 0.55) : 0;
         const idleWave =
           t >= 2.2
-            ? Math.sin((t - 2.2) * 1.6 - i * 0.45) *
-              0.009 *
-              smoothstep((t - 2.2) / 0.8)
+            ? Math.sin((t - 2.2) * 1.6 - i * 0.45) * 0.009 * smoothstep((t - 2.2) / 0.8)
             : 0;
         const sc =
           lerp(0.92, 1, easeOutQuart((t - i * 0.065) / 0.85)) * poiseTighten +
@@ -240,60 +319,142 @@ export function IntroScreen({ onStartStudying, soundEnabled }: IntroScreenProps)
           idleWave;
         ring.style.opacity = clamp01(baseOpacity + rippleFlash * 0.24).toFixed(3);
         ring.style.transform = `scale(${sc.toFixed(4)})`;
-        ring.style.borderColor = `rgba(255, 250, 236, ${(
-          0.34 +
-          rippleFlash * 0.46 -
-          i * 0.02
-        ).toFixed(3)})`;
+        ring.style.borderColor = `rgba(255, 250, 236, ${(0.34 + rippleFlash * 0.46 - i * 0.02).toFixed(3)})`;
       });
 
-      if (t >= 1.85) {
+      if (t >= 1.85 && !btnShownRef.current) {
+        btnShownRef.current = true;
         setBtnVisible(true);
       }
 
-      if (t >= 2.25 && !settledRef.current) {
-        settledRef.current = true;
-        if (plaqueRef.current) {
-          plaqueRef.current.style.cursor = 'pointer';
+      if (t >= 2.25 && !introSettledRef.current) {
+        introSettledRef.current = true;
+        if (plaqueRef.current) plaqueRef.current.style.cursor = "pointer";
+      }
+    },
+    [renderClickBurst],
+  );
+
+  const startIntro = useCallback(
+    async (fromUserGesture = false) => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      if (clickRafRef.current !== null) cancelAnimationFrame(clickRafRef.current);
+
+      if (reducedMotion) {
+        applySettledFrame();
+        return;
+      }
+
+      resetVisuals();
+
+      // Start sound right alongside the visual timeline
+      if (soundEnabledRef.current) {
+        const started = await playIntroSwell(true);
+        setNeedsAudioUnlock(!started);
+      } else {
+        setNeedsAudioUnlock(false);
+      }
+
+      // Guard if component unmounted or started exiting during async audio unlock
+      if (startedRef.current) return;
+
+      isPlayingRef.current = true;
+      startTimeRef.current = performance.now();
+
+      const tick = (now: number) => {
+        if (!isPlayingRef.current || startedRef.current) return;
+        const t = (now - startTimeRef.current) / 1000;
+        renderFrame(t);
+        if (t < TIMELINE_END_S) {
+          rafRef.current = requestAnimationFrame(tick);
+        } else {
+          isPlayingRef.current = false;
+          rafRef.current = null;
         }
+      };
+
+      // First frame right away so zero flicker occurs after gesture replay
+      if (fromUserGesture) {
+        renderFrame(0);
       }
+      rafRef.current = requestAnimationFrame(tick);
+    },
+    [applySettledFrame, reducedMotion, renderFrame, resetVisuals],
+  );
 
-      // Keep subtle living breath running while on intro screen
-      if (isPlayingRef.current) {
-        rafId = requestAnimationFrame(tick);
-      }
-    };
+  // Preload & decode the 9 local PNG layers cleanly before starting t = 0
+  useEffect(() => {
+    let cancelled = false;
 
-    const tick = () => {
-      const elapsed = (performance.now() - startTime) / 1000;
-      renderFrame(elapsed);
-    };
-
-    if (prefersReduced) {
-      renderFrame(2.5);
-      setBtnVisible(true);
-      settledRef.current = true;
-      isPlayingRef.current = false;
-      if (plaqueRef.current) plaqueRef.current.style.cursor = 'pointer';
-    } else {
-      rafId = requestAnimationFrame(tick);
+    if (reducedMotion) {
+      applySettledFrame();
+      return;
     }
+
+    const preloadLayers = () => {
+      const decoders = ALL_INTRO_LAYER_URLS.map(
+        (src) =>
+          new Promise<void>((resolve) => {
+            const img = new Image();
+            img.decoding = "sync";
+            img.src = src;
+            if (typeof img.decode === "function") {
+              img.decode().then(() => resolve()).catch(() => resolve());
+            } else {
+              img.onload = () => resolve();
+              img.onerror = () => resolve();
+            }
+          }),
+      );
+      const timeout = new Promise<void>((resolve) => window.setTimeout(resolve, 420));
+      return Promise.race([Promise.all(decoders), timeout]);
+    };
+
+    void preloadLayers().then(() => {
+      if (!cancelled) void startIntro(false);
+    });
 
     return () => {
+      cancelled = true;
       isPlayingRef.current = false;
-      if (rafId !== null) cancelAnimationFrame(rafId);
-      if (clickAnimRafRef.current !== null)
-        cancelAnimationFrame(clickAnimRafRef.current);
-      if (navTimerRef.current !== null) window.clearTimeout(navTimerRef.current);
+      stopIntroSwell(0.08);
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      if (clickRafRef.current !== null) cancelAnimationFrame(clickRafRef.current);
+      if (exitTimerRef.current !== null) window.clearTimeout(exitTimerRef.current);
     };
-  }, []);
+  }, [applySettledFrame, reducedMotion, startIntro]);
 
-  const handlePlaqueClick = () => {
-    if (!settledRef.current) return;
-    playClickSnap(soundEnabledRef.current);
-    if (clickAnimRafRef.current !== null) {
-      cancelAnimationFrame(clickAnimRafRef.current);
+  const handleLaunch = useCallback(() => {
+    if (startedRef.current) return;
+    startedRef.current = true;
+    isPlayingRef.current = false;
+    stopIntroSwell(0.12);
+    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    if (clickRafRef.current !== null) cancelAnimationFrame(clickRafRef.current);
+
+    playStartChime(soundEnabledRef.current);
+    setIsExiting(true);
+    onStartBegin?.();
+
+    const delay = reducedMotion ? 20 : EXIT_DURATION_MS;
+    exitTimerRef.current = window.setTimeout(() => {
+      onStartComplete();
+    }, delay);
+  }, [onStartBegin, onStartComplete, reducedMotion]);
+
+  const handlePlaqueClick = useCallback(() => {
+    if (startedRef.current) return;
+
+    // If browser autoplay blocked the opening sound, tapping the emblem unlocks & replays with sound.
+    if (needsAudioUnlock && soundEnabledRef.current) {
+      void startIntro(true);
+      return;
     }
+
+    if (!introSettledRef.current || isPlayingRef.current) return;
+    playClickSnap(soundEnabledRef.current);
+
+    if (clickRafRef.current !== null) cancelAnimationFrame(clickRafRef.current);
     const start = performance.now();
     const step = (now: number) => {
       const elapsed = (now - start) / 1000;
@@ -301,54 +462,51 @@ export function IntroScreen({ onStartStudying, soundEnabled }: IntroScreenProps)
       renderClickBurst(p);
       const spring = dampedSpring(elapsed, 18, 10);
       if (plaqueRef.current) {
-        plaqueRef.current.style.transform = `translate3d(0, ${(spring * 4).toFixed(
-          2
-        )}px, 0) scale(${(1 - spring * 0.018).toFixed(4)})`;
+        plaqueRef.current.style.transform = `translate3d(0, ${(spring * 4).toFixed(2)}px, 0) scale(${(1 - spring * 0.018).toFixed(4)})`;
       }
       if (finalLogoRef.current) {
-        finalLogoRef.current.style.transform = `scale(${(
-          1 +
-          spring * 0.038
-        ).toFixed(4)})`;
+        finalLogoRef.current.style.transform = `scale(${(1 + spring * 0.038).toFixed(4)})`;
       }
       if (p < 1) {
-        clickAnimRafRef.current = requestAnimationFrame(step);
+        clickRafRef.current = requestAnimationFrame(step);
       } else {
-        if (plaqueRef.current) {
-          plaqueRef.current.style.transform = 'translate3d(0, 0, 0) scale(1)';
-        }
-        if (finalLogoRef.current) {
-          finalLogoRef.current.style.transform = 'scale(1)';
-        }
+        if (plaqueRef.current) plaqueRef.current.style.transform = "translate3d(0, 0, 0) scale(1)";
+        if (finalLogoRef.current) finalLogoRef.current.style.transform = "scale(1)";
+        clickRafRef.current = null;
       }
     };
-    clickAnimRafRef.current = requestAnimationFrame(step);
-  };
+    clickRafRef.current = requestAnimationFrame(step);
+  }, [needsAudioUnlock, renderClickBurst, startIntro]);
 
-  const handleStartClick = () => {
-    if (btnClicked) return;
-    playClickSnap(soundEnabledRef.current);
-    setBtnClicked(true);
-    navTimerRef.current = window.setTimeout(() => {
-      onStartStudying();
-    }, 340);
-  };
+  // Global Enter shortcut to enter the workspace smoothly once the button appears
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (startedRef.current) return;
+      if (event.key === "Enter" && document.activeElement !== plaqueRef.current) {
+        event.preventDefault();
+        handleLaunch();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [handleLaunch]);
 
-  const wings = [
-    INTRO_ASSETS.wing1,
-    INTRO_ASSETS.wing2,
-    INTRO_ASSETS.wing3,
-    INTRO_ASSETS.wing4,
-    INTRO_ASSETS.wing5,
-  ];
+  // Focus Start Studying smoothly once it becomes visible
+  useEffect(() => {
+    if (!btnVisible || startedRef.current) return;
+    if (document.activeElement === document.body) {
+      startBtnRef.current?.focus({ preventScroll: true });
+    }
+  }, [btnVisible]);
 
   return (
-    <div className="ss-intro-root">
+    <div className={`ss-intro-root ${dark ? "is-dark" : ""} ${isExiting ? "is-exiting" : ""}`}>
       <div className="ss-intro-ambient-bg" aria-hidden="true" />
       <div className="ss-intro-grain" aria-hidden="true" />
-      {/* Concentric Squircle-in-Squircle Tunnel Field */}
+
+      {/* 10 concentric squircle-in-squircle tunnel rings */}
       <div className="ss-squircle-field" aria-hidden="true">
-        {Array.from({ length: 10 }, (_, i) => {
+        {Array.from({ length: RING_COUNT }, (_, i) => {
           const size = 540 + i * 126;
           return (
             <div
@@ -366,52 +524,50 @@ export function IntroScreen({ onStartStudying, soundEnabled }: IntroScreenProps)
         })}
       </div>
 
-      {/* Main Intro Stage */}
+      {/* Pure Original Logo Animation Stage */}
       <main className="ss-intro-stage">
-        <div
+        <button
           ref={plaqueRef}
+          type="button"
+          className="ss-glass-plaque"
           onClick={handlePlaqueClick}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              handlePlaqueClick();
-            }
-          }}
-          role="button"
-          tabIndex={0}
-          aria-label="StudySprint emblem — click for ripple pulse"
-          className="ss-glass-plaque ss-intro-plaque"
+          aria-label={
+            needsAudioUnlock && soundEnabled
+              ? "Replay StudySprint intro with sound"
+              : "StudySprint emblem — press for pulse"
+          }
         >
-          <div ref={auraRef} className="ss-audio-aura" />
+          <div ref={audioAuraRef} className="ss-audio-aura" />
           <div ref={sheenRef} className="ss-sheen-sweep" />
           <div ref={clickRingRef} className="ss-click-ring" />
           <div ref={clickFlashRef} className="ss-click-flash" />
           <div className="ss-click-sparks" aria-hidden="true">
-            {Array.from({ length: 8 }, (_, idx) => (
+            {Array.from({ length: SPARK_COUNT }, (_, i) => (
               <span
-                key={idx}
+                key={i}
                 ref={(el) => {
-                  sparkRefs.current[idx] = el;
+                  sparkRefs.current[i] = el;
                 }}
                 className="ss-click-spark"
               />
             ))}
           </div>
 
-          {/* Layered Logo Rig */}
+          {/* Original 9-layer Logo Rig (1274x1196 coordinate space) */}
           <div className="ss-logo-rig" aria-label="StudySprint animated logo">
             {!logoFallback ? (
               <>
-                {wings.map((src, i) => (
+                {INTRO_WINGS.map((src, idx) => (
                   <img
-                    key={i}
+                    key={src}
                     ref={(el) => {
-                      wingRefs.current[i] = el;
+                      wingRefs.current[idx] = el;
                     }}
                     className="ss-logo-layer ss-wing"
                     src={src}
                     alt=""
-                    referrerPolicy="no-referrer"
+                    aria-hidden="true"
+                    draggable={false}
                     onError={() => setLogoFallback(true)}
                   />
                 ))}
@@ -420,7 +576,8 @@ export function IntroScreen({ onStartStudying, soundEnabled }: IntroScreenProps)
                   className="ss-logo-layer ss-nib"
                   src={INTRO_ASSETS.nib}
                   alt=""
-                  referrerPolicy="no-referrer"
+                  aria-hidden="true"
+                  draggable={false}
                   onError={() => setLogoFallback(true)}
                 />
                 <img
@@ -428,7 +585,8 @@ export function IntroScreen({ onStartStudying, soundEnabled }: IntroScreenProps)
                   className="ss-logo-layer ss-cap"
                   src={INTRO_ASSETS.cap}
                   alt=""
-                  referrerPolicy="no-referrer"
+                  aria-hidden="true"
+                  draggable={false}
                   onError={() => setLogoFallback(true)}
                 />
                 <img
@@ -436,7 +594,8 @@ export function IntroScreen({ onStartStudying, soundEnabled }: IntroScreenProps)
                   className="ss-logo-layer ss-sprint"
                   src={INTRO_ASSETS.sprint}
                   alt=""
-                  referrerPolicy="no-referrer"
+                  aria-hidden="true"
+                  draggable={false}
                   onError={() => setLogoFallback(true)}
                 />
                 <img
@@ -444,39 +603,54 @@ export function IntroScreen({ onStartStudying, soundEnabled }: IntroScreenProps)
                   className="ss-logo-layer ss-final-logo"
                   src={INTRO_ASSETS.finalLogo}
                   alt="StudySprint"
-                  referrerPolicy="no-referrer"
+                  draggable={false}
                   onError={() => setLogoFallback(true)}
                 />
               </>
             ) : (
-              <div className="ss-intro-logo-fallback">
-                <div className="ss-intro-wordmark-study">
-                  Study
-                </div>
-                <div className="ss-intro-wordmark-sprint">
-                  Sprint
-                </div>
-              </div>
+              <span className="ss-intro-logo-fallback">
+                <span className="ss-intro-wordmark-study">Study</span>
+                <span className="ss-intro-wordmark-sprint">Sprint</span>
+              </span>
+            )}
+          </div>
+        </button>
+
+        {/* Smooth, high-contrast Start Studying action group */}
+        <div className={`ss-intro-actions ${btnVisible ? "is-visible" : ""}`}>
+          <button
+            ref={startBtnRef}
+            type="button"
+            onClick={handleLaunch}
+            disabled={isExiting}
+            className={`ss-start-btn ${isExiting ? "is-starting" : ""}`}
+            aria-label="Start Studying"
+          >
+            <span className="ss-start-btn-ripple" aria-hidden="true" />
+            <span className="ss-start-btn-sheen" aria-hidden="true" />
+            <span className="ss-start-btn-label">Start Studying</span>
+            <span className="ss-start-btn-icon" aria-hidden="true">
+              <ArrowRight size={19} strokeWidth={2.35} />
+            </span>
+          </button>
+
+          <div className="ss-intro-subrow">
+            {needsAudioUnlock && soundEnabled ? (
+              <button
+                type="button"
+                className="ss-intro-sound-prompt"
+                onClick={() => void startIntro(true)}
+              >
+                <Volume2 size={14} strokeWidth={2.2} aria-hidden="true" />
+                <span>Play with sound</span>
+              </button>
+            ) : (
+              <p className="ss-intro-hint">
+                Press <kbd>Enter</kbd> to begin
+              </p>
             )}
           </div>
         </div>
-
-        <button
-          type="button"
-          onClick={handleStartClick}
-          className={`ss-overview-btn ${btnVisible ? 'is-visible' : ''} ${
-            btnClicked ? 'is-clicked' : ''
-          }`}
-          aria-label="Start Studying"
-        >
-          <span className="ss-btn-ripple" aria-hidden="true" />
-          <span className="ss-btn-text-wrap">
-            <span className="ss-actual-text">&nbsp;Start Studying&nbsp;</span>
-            <span aria-hidden="true" className="ss-hover-text">
-              &nbsp;Start Studying&nbsp;
-            </span>
-          </span>
-        </button>
       </main>
     </div>
   );

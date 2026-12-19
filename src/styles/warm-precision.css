@@ -584,6 +584,7 @@
 .ss-app {
   position: relative;
   min-height: 100vh;
+  min-height: 100dvh;
   background: transparent;
   color: var(--wp-ink);
   isolation: isolate;
@@ -1333,6 +1334,7 @@
   display: grid;
   grid-template-columns: var(--wp-sidebar-w) minmax(0, 1fr);
   min-height: 100vh;
+  min-height: 100dvh;
   max-width: 1480px;
   margin: 0 auto;
   gap: 24px;
@@ -1356,6 +1358,7 @@
   top: 20px;
   align-self: start;
   max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1707,14 +1710,18 @@
     0 10px 10px rgba(0, 0, 0, 0.20);
 }
 
-/* Cleanly frames the 2101x748 Final Logo with zero clipping of cap or descender */
+/* Cleanly trims empty transparent padding of the 2101x748 logo (ink y=187..577) so it fills the slab boldly with zero clipping */
 .ss-brand-logo-crop {
   position: relative;
-  z-index: 3;
-  display: block;
-  aspect-ratio: 2101 / 460;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
   max-width: 100%;
   flex-shrink: 0;
+  opacity: 1;
+  visibility: visible;
   filter:
     drop-shadow(0 1px 1.5px rgba(34, 18, 4, 0.28))
     drop-shadow(0 3px 8px rgba(34, 18, 4, 0.14));
@@ -1728,10 +1735,13 @@
 
 .ss-brand-logo-img {
   width: 100%;
-  height: 100%;
+  height: auto;
   display: block;
-  object-fit: cover;
-  object-position: 50% 51%;
+  flex-shrink: 0;
+  object-fit: contain;
+  margin-top: -1.6%;
+  opacity: 1;
+  visibility: visible;
   user-select: none;
   pointer-events: none;
 }
@@ -1744,12 +1754,15 @@
 
 .wp-brand-header {
   --ss-slab-radius: 24px;
-  min-height: 58px;
-  padding: 11px 16px 10px;
+  display: flex;
+  min-height: 70px;
+  padding: 12px 14px;
 }
 
 .wp-sidebar-logo {
-  width: 162px;
+  width: 100%;
+  max-width: 208px;
+  height: 46px;
 }
 
 .ss-reduced-transparency .ss-brand-slab {
@@ -2064,7 +2077,8 @@
 }
 
 .wp-mobile-logo-img {
-  width: 106px;
+  width: 138px;
+  height: 31px;
 }
 
 .wp-breadcrumb {
@@ -3620,6 +3634,7 @@
 .wp-modal {
   width: min(560px, 100%);
   max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
   overflow-y: auto;
   overscroll-behavior: contain;
   border-radius: var(--wp-radius-xl);
@@ -3685,6 +3700,7 @@
 .wp-command-modal {
   width: min(540px, 100%);
   max-height: calc(100vh - 48px);
+  max-height: calc(100dvh - 48px);
   overflow-y: auto;
   overscroll-behavior: contain;
   border-radius: var(--wp-radius-xl);
@@ -4186,8 +4202,10 @@
     box-shadow: none;
   }
   .wp-toast {
-    bottom: 80px;
-    right: 14px;
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 68px);
+    right: 12px;
+    left: 12px;
+    max-width: none;
   }
 }
 
@@ -4508,7 +4526,8 @@
     padding: 6px 10px 5px;
   }
   .wp-mobile-logo-img {
-    width: 98px;
+    width: 126px;
+    height: 29px;
   }
   .wp-topbar-right {
     display: contents;
@@ -4561,7 +4580,33 @@
     display: none;
   }
   .wp-mobile-logo-img {
-    width: 88px;
+    width: 112px;
+    height: 26px;
+  }
+}
+
+@media (max-width: 400px) {
+  .wp-topbar {
+    gap: 6px 4px;
+    padding: 7px 8px;
+  }
+  .ss-brand-slab--compact {
+    padding: 5px 8px 4px;
+  }
+  .wp-mobile-logo-img {
+    width: 96px;
+    height: 22px;
+  }
+  .wp-live-timer-chip {
+    padding: 0 7px;
+    font-size: 0.7rem;
+  }
+  .ss-xp-capsule {
+    padding: 0 8px 0 4px;
+    gap: 4px;
+  }
+  .ss-xp-capsule-level {
+    font-size: 0.72rem;
   }
 }
 
@@ -6283,6 +6328,11 @@
 .ss-brand-slab:not(.wp-mobile-top-logo),
 .wp-topbar {
   animation: ss-chrome-settle 360ms var(--ss-ease-silk) backwards;
+}
+
+.ss-workspace-enter .ss-brand-slab:not(.wp-mobile-top-logo),
+.ss-workspace-enter .wp-topbar {
+  animation: none;
 }
 
 .wp-topbar {

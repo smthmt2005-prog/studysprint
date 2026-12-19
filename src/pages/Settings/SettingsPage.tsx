@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Download, Trash2, Upload } from "@/components/AppleIcons";
+import { Download, RotateCcw, Trash2, Upload } from "@/components/AppleIcons";
 import { useEffect, useRef, useState } from "react";
 import { LoadingSlot } from "@/components/BookLoader";
 import { PAGE_TRANSITION } from "@/components/MotionPrimitives";
@@ -124,6 +124,20 @@ export function SettingsPage() {
                 onClick={() => updatePreferences({ soundEffects: !soundEffects })}
               >
                 <span className="wp-switch-thumb" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="wp-row">
+              <div className="wp-row-text">
+                <strong>Welcome animation</strong>
+                <span>Replay the StudySprint intro screen</span>
+              </div>
+              <button
+                type="button"
+                className="wp-btn wp-btn-secondary"
+                onClick={() => window.dispatchEvent(new CustomEvent("studysprint:replay-intro"))}
+              >
+                <RotateCcw size={14} /> Replay
               </button>
             </div>
           </div>

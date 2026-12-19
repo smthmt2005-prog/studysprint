@@ -280,7 +280,14 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 
   const currentTitle = location.pathname.startsWith("/subjects/")
-    ? decodeURIComponent(location.pathname.replace("/subjects/", ""))
+    ? (() => {
+        const raw = location.pathname.replace("/subjects/", "");
+        try {
+          return decodeURIComponent(raw);
+        } catch {
+          return raw;
+        }
+      })()
     : ROUTE_TITLES[location.pathname] ?? "StudySprint";
 
   useEffect(() => {

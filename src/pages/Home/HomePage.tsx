@@ -109,7 +109,9 @@ export function HomePage() {
   const handleBarsPointerEnd = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (scrubbingRef.current) {
       scrubbingRef.current = false;
-      e.currentTarget.releasePointerCapture(e.pointerId);
+      if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
     }
   };
 
