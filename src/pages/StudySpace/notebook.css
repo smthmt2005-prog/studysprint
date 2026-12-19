@@ -1,0 +1,967 @@
+/* Adapted notebook foundation: From Uiverse.io by escannord
+   https://uiverse.io/escannord/big-shrimp-86
+   MIT License, Copyright (c) escannord
+   StudySprint visual system refresh: consolidated single-source styles. */
+
+.wp-page:has(.study-notebook-workspace),
+.wp-page:has(.wp-subject-grid) {
+  --space-ink: #292e32;
+  --space-muted: #73736c;
+  --space-border: rgba(104, 91, 70, .15);
+  --space-border-strong: rgba(104, 91, 70, .22);
+  --space-surface: rgba(255, 253, 247, .91);
+  --space-surface-soft: rgba(249, 246, 237, .86);
+  --space-blue: #547b91;
+  --space-blue-deep: #345e74;
+  --space-blue-soft: #e8f0f1;
+  --space-shadow: 0 14px 38px rgba(55, 46, 31, .055), 0 2px 7px rgba(55, 46, 31, .025);
+  gap: 22px;
+}
+
+.wp-page:has(.wp-subject-grid) > .wp-page-head {
+  align-items: flex-end;
+  gap: 20px;
+  padding: 4px 2px 5px;
+}
+
+.wp-page:has(.wp-subject-grid) .wp-page-head h1 {
+  margin: 4px 0 7px;
+  color: var(--space-ink);
+  font-family: var(--wp-font-display, Georgia, serif);
+  font-size: clamp(2rem, 3vw, 2.65rem);
+  font-weight: 650;
+  letter-spacing: -.055em;
+  line-height: 1.05;
+}
+
+.wp-page:has(.wp-subject-grid) .wp-page-head p {
+  max-width: 58ch;
+  margin: 0;
+  color: var(--space-muted);
+  font-size: .91rem;
+  line-height: 1.55;
+}
+
+.wp-page:has(.wp-subject-grid) .wp-page-head .wp-kicker {
+  color: #837d70;
+  font-size: .67rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+
+.wp-page:has(.wp-subject-grid) .wp-subject-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  align-items: stretch;
+  gap: 15px;
+}
+
+.wp-page:has(.wp-subject-grid) .wp-subject-tile {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 202px;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 19px;
+  padding: 19px 20px 17px;
+  overflow: hidden;
+  border: 1px solid var(--space-border);
+  border-radius: 17px;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(224, 216, 196, .22), transparent 46%),
+    linear-gradient(145deg, rgba(255,255,255,.96), rgba(249,247,240,.92));
+  box-shadow: var(--space-shadow);
+  color: var(--space-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+
+.wp-page:has(.wp-subject-grid) .wp-subject-tile::after {
+  position: absolute;
+  top: 0;
+  left: 20px;
+  width: 34px;
+  height: 2px;
+  border-radius: 0 0 3px 3px;
+  background: var(--subject-accent, #718a94);
+  content: "";
+  opacity: .82;
+}
+
+.wp-page:has(.wp-subject-grid) .wp-subject-tile:hover {
+  transform: translateY(-3px);
+  border-color: rgba(82, 119, 139, .25);
+  box-shadow: 0 18px 42px rgba(55, 46, 31, .085), 0 4px 10px rgba(55,46,31,.035);
+}
+
+.wp-page:has(.wp-subject-grid) .wp-subject-tile:active {
+  transform: translateY(-1px);
+}
+
+.wp-page:has(.wp-subject-grid) .wp-subject-tile:focus-visible,
+.wp-page:has(.study-notebook-workspace) .wp-link-btn:focus-visible,
+.study-notebook button:focus-visible,
+.study-notebook__chapter-chip:focus-visible {
+  outline: 2px solid rgba(70, 121, 149, .65);
+  outline-offset: 3px;
+}
+
+.wp-page:has(.wp-subject-grid) .wp-subject-tile > div:first-child {
+  position: relative;
+  z-index: 1;
+}
+
+.wp-page:has(.wp-subject-grid) .wp-subject-dot {
+  width: 43px !important;
+  height: 43px !important;
+  border: 1px solid rgba(104, 91, 70, .08);
+  border-radius: 13px !important;
+  font-family: var(--wp-font-display, Georgia, serif);
+  font-size: 1.08rem !important;
+  font-weight: 700;
+}
+
+.wp-page:has(.wp-subject-grid) .wp-subject-tile strong {
+  margin-bottom: 5px;
+  color: var(--space-ink);
+  font-size: 1.04rem !important;
+  font-weight: 650;
+  letter-spacing: -.025em;
+}
+
+.wp-page:has(.wp-subject-grid) .wp-subject-tile .wp-tabular {
+  color: #77766f !important;
+  font-size: .78rem !important;
+  line-height: 1.5;
+}
+
+.wp-page:has(.wp-subject-grid) .wp-progress-track {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(110, 105, 91, .12);
+}
+
+.wp-page:has(.wp-subject-grid) .wp-progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.wp-page:has(.study-notebook-workspace) > div:first-child {
+  margin-bottom: -7px;
+}
+
+.wp-page:has(.study-notebook-workspace) .wp-link-btn {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border: 1px solid rgba(105, 96, 80, .12);
+  border-radius: 9px;
+  background: rgba(255, 253, 247, .53);
+  color: #676b68;
+  font-size: .79rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+
+.wp-page:has(.study-notebook-workspace) .wp-link-btn:hover {
+  border-color: rgba(81, 124, 148, .24);
+  background: rgba(255,255,255,.85);
+  color: var(--space-blue-deep);
+}
+
+.wp-page:has(.study-notebook-workspace) > section.wp-card:first-of-type {
+  min-height: 112px;
+  padding: 20px 23px;
+  border: 1px solid var(--space-border);
+  border-radius: 17px;
+  background:
+    radial-gradient(ellipse at 94% 0%, rgba(223, 216, 197, .22), transparent 39%),
+    linear-gradient(145deg, rgba(255,255,255,.94), rgba(249,247,240,.9));
+  box-shadow: var(--space-shadow);
+}
+
+.wp-page:has(.study-notebook-workspace) > section.wp-card:first-of-type .wp-subject-dot {
+  width: 49px !important;
+  height: 49px !important;
+  border-radius: 15px !important;
+  border: 1px solid rgba(105, 96, 80, .09);
+  font-weight: 700;
+}
+
+.wp-page:has(.study-notebook-workspace) > section.wp-card:first-of-type .wp-kicker {
+  margin-bottom: 3px;
+  color: #8a8275;
+  font-size: .63rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.wp-page:has(.study-notebook-workspace) > section.wp-card:first-of-type h1 {
+  color: var(--space-ink);
+  font-size: clamp(1.45rem, 2vw, 1.8rem) !important;
+  font-weight: 650;
+  letter-spacing: -.045em;
+  line-height: 1.15;
+}
+
+.wp-page:has(.study-notebook-workspace) > section.wp-card:first-of-type .wp-tabular {
+  display: inline-block;
+  margin-top: 5px;
+  color: #77766f !important;
+  font-size: .78rem !important;
+  line-height: 1.45;
+}
+
+.wp-page:has(.study-notebook-workspace) .study-notebook-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: clamp(18px, 2.2vw, 28px);
+  border: 1px solid var(--space-border);
+  border-radius: 19px;
+  background:
+    radial-gradient(ellipse at 96% 0%, rgba(227, 218, 195, .16), transparent 34%),
+    linear-gradient(145deg, rgba(255,255,255,.96), rgba(249,247,240,.95));
+  box-shadow: var(--space-shadow);
+}
+
+.study-notebook-workspace__heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 0 1px 1px;
+}
+
+.study-notebook-workspace__heading h2 {
+  margin: 0;
+  color: var(--space-ink, #292e32);
+  font-family: var(--wp-font-display, Georgia, serif);
+  font-size: clamp(1.2rem, 1.55vw, 1.42rem);
+  font-weight: 650;
+  letter-spacing: -.035em;
+  line-height: 1.2;
+}
+
+.study-notebook-workspace__heading p {
+  max-width: 54ch;
+  margin: 7px 0 0;
+  color: var(--space-muted, #73736c);
+  font-size: .86rem;
+  line-height: 1.5;
+}
+
+.study-notebook-workspace__count {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border: 1px solid rgba(113, 104, 87, .14);
+  border-radius: 999px;
+  background: rgba(246,244,237,.82);
+  color: #777266;
+  font-size: .68rem;
+  font-weight: 650;
+  letter-spacing: .025em;
+  white-space: nowrap;
+}
+
+.study-notebook__chapter-list {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0 1px 5px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(119,139,146,.25) transparent;
+}
+
+.study-notebook__chapter-chip {
+  flex: 0 0 auto;
+  min-height: 37px;
+  padding: 8px 13px;
+  border: 1px solid rgba(123,113,96,.16);
+  border-radius: 10px;
+  background: rgba(255,255,255,.62);
+  color: #69675f;
+  font-size: .75rem;
+  font-weight: 570;
+  letter-spacing: .003em;
+  box-shadow: 0 1px 2px rgba(44,39,30,.025);
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, box-shadow .18s ease, color .18s ease, transform .18s ease;
+}
+
+.study-notebook__chapter-chip:hover {
+  transform: translateY(-1px);
+  border-color: rgba(81,127,151,.26);
+  background: #fff;
+  box-shadow: 0 4px 10px rgba(54,83,96,.055);
+}
+
+.study-notebook__chapter-chip[aria-pressed="true"] {
+  border-color: rgba(67,116,143,.3);
+  background: linear-gradient(180deg, #edf3f3, #e4edef);
+  color: #315b70;
+  box-shadow: inset 0 1px rgba(255,255,255,.9), 0 3px 9px rgba(54,91,110,.055);
+}
+
+.study-notebook {
+  --note-paper: #fcf8ef;
+  --note-ink: #30363a;
+  --note-muted: #77766f;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(111,101,83,.18);
+  border-radius: 15px;
+  background: linear-gradient(155deg, #fdfbf5, #f4efe4);
+  box-shadow: 0 18px 44px rgba(53,46,33,.075), 0 2px 7px rgba(53,46,33,.035), inset 0 1px rgba(255,255,255,.9);
+  color: var(--note-ink);
+}
+
+.study-notebook__top {
+  display: flex;
+  min-height: 68px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(112,101,82,.14);
+  background: linear-gradient(180deg, rgba(255,255,255,.84), rgba(249,246,237,.88));
+}
+
+.study-notebook__chapter {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.study-notebook__eyebrow {
+  color: #918777;
+  font: 700 .61rem/1.2 var(--wp-font-ui, sans-serif);
+  letter-spacing: .145em;
+  text-transform: uppercase;
+}
+
+.study-notebook__title {
+  overflow: hidden;
+  color: #303438;
+  font: 650 1.08rem/1.3 var(--wp-font-display, Georgia, serif);
+  letter-spacing: -.025em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.study-notebook__tools {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid rgba(119,108,90,.13);
+  border-radius: 10px;
+  background: rgba(245,243,235,.9);
+  box-shadow: inset 0 1px rgba(255,255,255,.9), 0 1px 2px rgba(50,43,31,.025);
+}
+
+.study-notebook__tool {
+  display: inline-grid;
+  min-width: 30px;
+  height: 30px;
+  place-items: center;
+  padding: 0 7px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #646157;
+  font: 650 .76rem/1 inherit;
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, color .16s ease, transform .16s ease;
+}
+
+.study-notebook__tool:hover,
+.study-notebook__tool:focus-visible {
+  border-color: rgba(77,124,149,.19);
+  outline: none;
+  background: #e8f0f1;
+  color: #315f76;
+}
+
+.study-notebook__tool:active {
+  transform: translateY(1px);
+}
+
+.study-notebook__single-page {
+  padding: 24px 18px 18px;
+  perspective: 1100px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.72), transparent 68%),
+    linear-gradient(135deg, rgba(119,108,87,.055), rgba(255,255,255,.28));
+}
+
+.study-notebook__page-turn {
+  width: 100%;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+.study-notebook__page {
+  position: relative;
+  min-width: 0;
+  min-height: 390px;
+  overflow: hidden;
+  border: 1px solid rgba(124,110,87,.13);
+  background-color: var(--note-paper);
+}
+
+.study-notebook__page--right {
+  width: 100%;
+  min-height: 610px;
+  margin-top: 7px;
+  border-color: rgba(139,122,91,.17);
+  border-radius: 7px;
+  background:
+    linear-gradient(to bottom, rgba(107,154,178,.19) 1px, transparent 1px) 0 43px / 100% 29px,
+    linear-gradient(to right, transparent 11.8%, rgba(187,92,82,.46) 11.92%, rgba(187,92,82,.46) 12.04%, transparent 12.16%),
+    radial-gradient(ellipse at 12% 0%, rgba(255,255,255,.7), transparent 52%),
+    #fcf9f1;
+  box-shadow: inset 0 1px rgba(255,255,255,.96), inset 0 0 45px rgba(143,124,88,.035), 0 7px 22px rgba(61,52,37,.075);
+}
+
+.study-notebook__page::after {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(255,255,255,.3), transparent 14%, transparent 95%, rgba(91,77,54,.035)),
+    repeating-linear-gradient(0deg, rgba(91,77,54,.012) 0, rgba(91,77,54,.012) 1px, transparent 1px, transparent 4px);
+  content: "";
+  opacity: .46;
+  pointer-events: none;
+}
+
+.study-notebook__page-label {
+  position: absolute;
+  z-index: 1;
+  top: 15px;
+  right: 17px;
+  color: rgba(105,97,82,.54);
+  font: 600 .62rem/1 var(--wp-font-ui, sans-serif);
+  letter-spacing: .07em;
+  font-variant-numeric: tabular-nums;
+}
+
+.study-notebook__editor {
+  position: relative;
+  z-index: 1;
+  min-height: 610px;
+  padding: 43px 42px 38px 15%;
+  outline: none;
+  overflow-wrap: anywhere;
+  color: #35383b;
+  font: 400 .96rem/29px var(--wp-font-body, "Segoe UI", sans-serif);
+  letter-spacing: .004em;
+  text-rendering: optimizeLegibility;
+  caret-color: #a94d45;
+}
+
+.study-notebook__editor:empty::before {
+  color: rgba(77,77,70,.43);
+  content: attr(data-placeholder);
+  font-style: italic;
+  pointer-events: none;
+}
+
+.study-notebook__editor::selection,
+.study-notebook__editor *::selection {
+  background: rgba(107,163,195,.28);
+  color: inherit;
+}
+
+.study-notebook__editor a {
+  color: #315f7a;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.study-notebook__editor h2,
+.study-notebook__editor h3 {
+  margin: 0 0 8px;
+  padding: 2px 0 3px;
+  border-bottom: 1px solid rgba(91,132,153,.2);
+  color: #30383b;
+  font-family: var(--wp-font-display, Georgia, serif);
+  line-height: 1.45;
+}
+
+.study-notebook__editor h2 { font-size: 1.2rem; }
+.study-notebook__editor h3 { font-size: 1.05rem; }
+.study-notebook__editor p { margin: 0 0 1px; }
+.study-notebook__editor ul,
+.study-notebook__editor ol { margin: 0 0 4px; padding-left: 1.55rem; }
+.study-notebook__editor mark { border-radius: 3px; background: rgba(244,211,104,.55); color: inherit; }
+
+.study-notebook__foot {
+  display: flex;
+  min-height: 54px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 17px 12px;
+  border-top: 1px solid rgba(113,103,84,.09);
+  background: linear-gradient(180deg, rgba(251,249,242,.7), rgba(247,243,233,.92));
+  color: #777367;
+  font-size: .73rem;
+  font-weight: 560;
+  letter-spacing: .005em;
+  font-variant-numeric: tabular-nums;
+}
+
+.study-notebook__pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 4px 5px 4px 10px;
+  border: 1px solid rgba(119,108,90,.13);
+  border-radius: 11px;
+  background: rgba(255,255,255,.54);
+  box-shadow: inset 0 1px rgba(255,255,255,.82), 0 1px 3px rgba(49,43,32,.025);
+}
+
+.study-notebook__pager > span {
+  min-width: 42px;
+  color: #55574f;
+  font-size: .76rem;
+  font-weight: 650;
+  letter-spacing: .015em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.study-notebook__pager button {
+  display: inline-grid;
+  width: 31px;
+  height: 31px;
+  place-items: center;
+  border: 1px solid rgba(117,107,90,.17);
+  border-radius: 8px;
+  background: rgba(255,255,255,.66);
+  color: #656157;
+  font-weight: 650;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, color .16s ease, transform .16s ease;
+}
+
+.study-notebook__pager button:not(:disabled):hover {
+  transform: translateY(-1px);
+  border-color: rgba(76,124,151,.3);
+  background: #eaf1f2;
+  color: #315f76;
+}
+
+.study-notebook__pager button:disabled {
+  background: rgba(242,239,231,.68);
+  cursor: not-allowed;
+  opacity: .38;
+}
+
+.study-notebook__pager .study-notebook__add {
+  display: inline-flex;
+  width: auto;
+  min-width: 86px;
+  height: 33px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-left: 3px;
+  padding: 0 12px;
+  border: 1px solid rgba(67,116,143,.28);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #edf4f4, #e3edef);
+  color: #315b70;
+  font-size: .75rem;
+  font-weight: 650;
+  letter-spacing: .005em;
+  box-shadow: inset 0 1px rgba(255,255,255,.92), 0 1px 2px rgba(50,82,98,.045);
+}
+
+.study-notebook__pager .study-notebook__add:hover {
+  border-color: rgba(67,116,143,.42);
+  background: linear-gradient(180deg, #e5f0f1, #dce9ec);
+  color: #294f63;
+}
+
+.study-notebook__pager button[aria-label="Delete page"] {
+  margin-left: 1px;
+  border-color: rgba(162,104,91,.14);
+  background: rgba(255,255,255,.66);
+  color: #8e655c;
+}
+
+.study-notebook__pager button[aria-label="Delete page"]:not(:disabled):hover {
+  border-color: rgba(162,104,91,.3);
+  background: #f6eae5;
+  color: #8d5147;
+}
+
+.study-notebook button:focus-visible,
+.study-notebook__chapter-chip:focus-visible {
+  outline: 2px solid rgba(75,126,153,.58);
+  outline-offset: 2px;
+}
+
+@media (min-width: 1100px) {
+  .study-notebook-workspace { gap: 22px; }
+}
+
+@media (max-width: 900px) {
+  .study-notebook__top {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .study-notebook__tools {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 760px) {
+  .wp-page:has(.wp-subject-grid) > .wp-page-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .wp-page:has(.wp-subject-grid) .wp-subject-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 11px;
+  }
+  .wp-page:has(.wp-subject-grid) .wp-subject-tile {
+    min-height: 184px;
+    padding: 17px;
+  }
+  .wp-page:has(.study-notebook-workspace) > section.wp-card:first-of-type {
+    align-items: flex-start !important;
+    padding: 17px;
+  }
+  .wp-page:has(.study-notebook-workspace) > section.wp-card:first-of-type > div:first-child {
+    align-items: flex-start !important;
+  }
+  .wp-page:has(.study-notebook-workspace) .study-notebook-workspace {
+    gap: 16px;
+    padding: 16px;
+  }
+  .study-notebook-workspace__heading {
+    align-items: flex-start;
+  }
+  .study-notebook-workspace__heading h2 { font-size: 1.18rem; }
+  .study-notebook__chapter-list {
+    margin-right: -2px;
+    padding: 0 2px 7px;
+  }
+  .study-notebook__chapter-chip {
+    min-height: 37px;
+    padding-inline: 11px;
+  }
+  .study-notebook__top { padding: 14px; }
+  .study-notebook__single-page { padding: 15px 8px 9px; }
+  .study-notebook__page--right { min-height: 500px; margin-top: 4px; }
+  .study-notebook__editor {
+    min-height: 500px;
+    padding: 39px 17px 28px 14%;
+    font-size: .92rem;
+    line-height: 28px;
+    background-size: 100% 28px, 100% 100%, 100% 100%, auto;
+  }
+  .study-notebook__foot {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+    padding: 11px 13px;
+  }
+  .study-notebook__pager {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 6px;
+    padding: 5px;
+  }
+  .study-notebook__pager .study-notebook__add {
+    min-width: 78px;
+    margin-left: auto;
+    padding-inline: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wp-page:has(.wp-subject-tile) .wp-subject-tile,
+  .study-notebook__chapter-chip,
+  .study-notebook__tool,
+  .study-notebook__pager button {
+    transition: none !important;
+  }
+  .wp-page:has(.wp-subject-tile) .wp-subject-tile:hover,
+  .study-notebook__chapter-chip:hover,
+  .study-notebook__pager button:not(:disabled):hover {
+    transform: none;
+  }
+  .study-notebook__page-turn {
+    transform: none !important;
+    will-change: auto;
+  }
+}
+
+/* Subject identity marks: optical sizing keeps type and outline icons balanced. */
+.wp-page:has(.wp-subject-grid) .wp-subject-dot,
+.wp-page:has(.study-notebook-workspace) > section.wp-card:first-of-type .wp-subject-dot {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.wp-subject-dot > svg {
+  display: block;
+  width: 23px;
+  height: 23px;
+  flex: 0 0 auto;
+}
+
+.wp-subject-mark__symbol {
+  display: block;
+  transform: translateY(-1px);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.7em;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.wp-subject-mark__word {
+  display: block;
+  font-family: var(--wp-font-ui, sans-serif);
+  font-size: .65rem;
+  font-weight: 800;
+  letter-spacing: .075em;
+  line-height: 1;
+}
+
+.wp-subject-mark__devanagari {
+  display: block;
+  font-family: "Noto Sans Devanagari", "Nirmala UI", "Mangal", sans-serif;
+  font-size: 1.25em;
+  font-weight: 650;
+  line-height: 1.25;
+  transform: translateY(-1px);
+}
+
+.wp-subject-mark__fallback {
+  font-family: var(--wp-font-ui, sans-serif);
+  font-size: .8rem;
+  font-weight: 750;
+  letter-spacing: .02em;
+  line-height: 1;
+}
+
+@media (max-width: 760px) {
+  .wp-subject-dot > svg { width: 22px; height: 22px; }
+}
+
+
+
+/* Editable page titles and notebook-to-revision bridge. */
+.study-notebook__title-input {
+  display: block;
+  width: min(100%, 520px);
+  min-width: 220px;
+  padding: 1px 0 3px;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  color: #303438;
+  font: 650 1.08rem/1.3 var(--wp-font-display, Georgia, serif);
+  letter-spacing: -.025em;
+  transition: border-color .16s ease, background .16s ease;
+}
+.study-notebook__title-input:hover {
+  border-bottom-color: rgba(91,132,153,.24);
+}
+.study-notebook__title-input:focus {
+  border-bottom-color: rgba(67,116,143,.58);
+  background: rgba(255,255,255,.34);
+}
+.study-notebook__title-input::placeholder {
+  color: rgba(94,91,82,.42);
+  font-weight: 500;
+}
+.study-notebook-revision-source {
+  display: grid;
+  gap: 14px;
+  padding: 18px 20px;
+  border: 1px solid rgba(111,101,83,.13);
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(252,249,241,.88), rgba(247,244,235,.72));
+}
+.study-notebook-revision-source__intro {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.study-notebook-revision-source__intro h3 {
+  margin: 5px 0 4px;
+  color: var(--wp-ink, #303438);
+  font: 650 1.02rem/1.3 var(--wp-font-display, Georgia, serif);
+  letter-spacing: -.02em;
+}
+.study-notebook-revision-source__intro p,
+.study-notebook-revision-source__empty {
+  margin: 0;
+  color: var(--wp-ink-muted, #77766f);
+  font-size: .79rem;
+  line-height: 1.55;
+}
+.study-notebook-revision-source__count {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border: 1px solid rgba(111,101,83,.13);
+  border-radius: 999px;
+  color: #777367;
+  background: rgba(255,255,255,.55);
+  font: 650 .7rem/1 var(--wp-font-ui, sans-serif);
+  font-variant-numeric: tabular-nums;
+}
+.study-notebook-revision-source__list {
+  display: grid;
+  gap: 7px;
+}
+.study-notebook-revision-source__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 10px;
+  border: 1px solid rgba(111,101,83,.1);
+  border-radius: 10px;
+  background: rgba(255,255,255,.52);
+}
+.study-notebook-revision-source__row > span {
+  min-width: 0;
+  color: #454740;
+  font-size: .84rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.study-notebook-revision-source__row button {
+  flex: 0 0 auto;
+  min-height: 31px;
+  padding: 5px 10px;
+  border: 1px solid rgba(67,116,143,.24);
+  border-radius: 8px;
+  background: #edf3f3;
+  color: #315b70;
+  font: 650 .72rem/1 var(--wp-font-ui, sans-serif);
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease;
+}
+.study-notebook-revision-source__row button:not(:disabled):hover {
+  border-color: rgba(67,116,143,.42);
+  background: #e2edef;
+}
+.study-notebook-revision-source__row button:disabled {
+  cursor: default;
+  opacity: .68;
+}
+.study-notebook-revision-source__row button.is-scheduled {
+  border-color: rgba(105,133,112,.2);
+  background: #edf1e9;
+  color: #5e725b;
+}
+@media (max-width: 640px) {
+  .study-notebook__title-input {
+    width: 100%;
+    min-width: 0;
+    font-size: 1rem;
+  }
+  .study-notebook-revision-source {
+    padding: 15px;
+  }
+  .study-notebook-revision-source__row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+
+/* Notebook header title: unmistakably editable, stable width, and touch-friendly. */
+.study-notebook__top {
+  align-items: center;
+  min-width: 0;
+}
+.study-notebook__chapter {
+  flex: 1 1 280px;
+  min-width: 220px;
+}
+.study-notebook__title-input {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  min-width: 0;
+  min-height: 39px;
+  margin: 1px 0 0;
+  padding: 5px 10px 6px 0;
+  border: 0;
+  border-bottom: 1px solid rgba(83,112,124,.32);
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  color: #303438;
+  font: 650 1.12rem/1.35 var(--wp-font-display, Georgia, serif);
+  letter-spacing: -.025em;
+  cursor: text;
+  box-shadow: none;
+  transition: border-color .16s ease, background .16s ease, box-shadow .16s ease;
+}
+.study-notebook__title-input:hover {
+  border-bottom-color: rgba(67,116,143,.58);
+  background: rgba(255,255,255,.18);
+}
+.study-notebook__title-input:focus,
+.study-notebook__title-input:focus-visible {
+  border-bottom-color: #527f96;
+  outline: none;
+  background: rgba(255,255,255,.46);
+  box-shadow: 0 2px 0 rgba(82,127,150,.16);
+}
+.study-notebook__title-input::placeholder {
+  color: rgba(94,91,82,.58);
+  font-weight: 500;
+  opacity: 1;
+}
+@media (max-width: 900px) {
+  .study-notebook__top {
+    align-items: stretch;
+  }
+  .study-notebook__chapter {
+    flex-basis: 100%;
+    width: 100%;
+  }
+  .study-notebook__title-input {
+    max-width: none;
+  }
+}

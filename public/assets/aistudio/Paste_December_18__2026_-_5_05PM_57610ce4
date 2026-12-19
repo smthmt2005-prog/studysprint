@@ -1,0 +1,1075 @@
+# STUDYSPRINT | THE LEARNING LOOP
+## IAIB 2026 | Source-Level Product Innovation, Functional Engineering & Achievement System
+
+**Project:** StudySprint  
+**Repository:** https://github.com/spdyblox/Study-Sprint-Repo  
+**Production application:** https://study-sprint-repo.vercel.app  
+**Environment:** Existing Google AI Studio project connected to the StudySprint GitHub repository.
+
+---
+
+# 1. Your role and the actual objective
+
+Work as the lead frontend engineer, product architect and interaction engineer responsible for taking the existing StudySprint application to its strongest possible version.
+
+This is an implementation assignment, not a brainstorming exercise.
+
+I do not want a new dashboard full of attractive cards, a collection of decorative achievement badges, or a redesign that looks impressive in a screenshot but has little practical value.
+
+I want improvements to the actual application logic, data relationships, study workflows, feedback systems and usability.
+
+Every substantial addition must solve a real problem that students encounter while studying.
+
+The central idea is simple:
+
+**StudySprint should help a student decide what to study, follow through with that plan, understand what they learned, identify what needs revision and recognise genuine progress over time.**
+
+The experience should feel like one connected application rather than ten unrelated pages.
+
+The most important priorities are:
+
+1. Preserve and fully satisfy all six IAIB mandatory features.
+2. Improve the connection between planning, actual studying and revision.
+3. Build a coherent daily progress and permanent achievement system.
+4. Give students better feedback based on their own recorded study history.
+5. Improve data reliability, persistence and error handling.
+6. Preserve the existing visual identity and performance engineering.
+7. Make the complete application excellent on both desktop and small mobile screens.
+
+Do not prioritise decorative work over functionality.
+
+---
+
+# 2. Inspect the real project before making changes
+
+Use the currently connected GitHub repository and inspect the actual `main` branch.
+
+Do not assume that an existing feature is missing merely because you have not seen it in the first file you opened.
+
+Read the existing source, trace the state changes and understand how each page communicates with the shared workspace.
+
+The current architecture includes:
+
+- `src/App.tsx`: application routing, providers and shared application composition.
+- `src/context/WorkspaceContext.tsx`: central workspace state, session operations, tasks, revision, flashcards, timers, alerts, settings and backup operations.
+- `src/types/study.ts`: application data models and workspace snapshot.
+- `src/utils/storage.ts`: localStorage persistence, snapshot normalisation, starter data and backup compatibility.
+- `src/utils/analytics.ts`: rolling-week calculations, daily activity, confidence summaries, subject analytics, filters, revision scheduling and dynamic alerts.
+- `src/utils/dates.ts`: local date keys and calendar calculations.
+- `src/utils/validation.ts`: validation for sessions, tasks, revisions and flashcards.
+
+Existing UI:
+
+- `src/pages/Home/HomePage.tsx`
+- `src/pages/DailyPlan/DailyPlanPage.tsx`
+- `src/pages/StudyLog/StudyLogPage.tsx`
+- `src/pages/Tracker/TrackerPage.tsx`
+- `src/pages/Focus/FocusPage.tsx`
+- `src/pages/Goals/GoalsPage.tsx`
+- `src/pages/Insights/InsightsPage.tsx`
+- `src/pages/Recall/RecallPage.tsx`
+- `src/pages/StudySpace/StudySpacePage.tsx`
+- `src/pages/Settings/SettingsPage.tsx`
+
+Existing shared components include:
+
+- `src/components/AppShell.tsx`
+- `src/components/SessionModal.tsx`
+- `src/components/TaskModal.tsx`
+- `src/components/ToastBanner.tsx`
+- `src/components/GlassSelect.tsx`
+- `src/components/MotionPrimitives.tsx`
+- `src/components/AmbientPaperShader.tsx`
+- `src/components/LiquidGlassEngine.tsx`
+
+These are starting references, not a restriction on adding properly structured utilities or components.
+
+## What already exists and must not be duplicated
+
+The current application already has:
+
+- A session logging form with date, subject, topic, duration, study mode and confidence.
+- Newest-first study history.
+- Session editing and deletion with undo support.
+- Search, subject filtering and date-range filtering.
+- A rolling seven-day dashboard and weekly goal.
+- A daily study target.
+- A 35-day consistency map and a current study streak.
+- An exam date and countdown.
+- Data-driven date-gap, confidence, goal and exam alerts.
+- A task-based daily planner.
+- A persistent study tracker.
+- A configurable focus timer with breaks.
+- Subject and confidence analytics.
+- A spaced-revision queue with 1, 3, 7, 14 and 30-day intervals.
+- Flashcards with confidence-based rescheduling.
+- Local JSON export and import.
+
+There is also a small three-item milestone list in `GoalsPage.tsx`. It is currently calculated directly from existing data and is not a complete persistent achievement system.
+
+Upgrade what exists. Do not create duplicate versions of these features.
+
+---
+
+# 3. Protect the existing visual identity and performance work
+
+This is a preservation-first improvement.
+
+I am happy with StudySprint's current identity. Do not replace it with a generic dashboard template.
+
+Preserve:
+
+- The warm peach and cream visual identity.
+- The existing animated paper shader.
+- The custom rounded-rectangle SDF refraction system.
+- The actual liquid-glass optical displacement and chromatic effects.
+- Existing glassmorphism and translucent materials.
+- Current typography and branded display treatment.
+- Existing sidebar, topbar, mobile navigation and page structure.
+- Existing routes, controls, transitions and functional interactions.
+
+The current performance refinement on `main` is intentional and must remain intact.
+
+It includes:
+
+- Analytic SDF normals for displacement generation.
+- Exact geometry matching in the refraction-map cache.
+- Shared in-flight image decoding for identical displacement maps.
+- Reduced duplicate computation in the optical engine.
+- Operating-system reduced-motion support for the ambient shader.
+- Softer content-surface outlines and lighter shadow treatments.
+- Automated Liquid Glass optical regression tests.
+
+**Do not revert these improvements.**
+
+Do not disable refraction on content cards or flashcards. Do not replace the optical engine with ordinary backdrop blur.
+
+## Visual direction
+
+The interface should feel carefully composed, not artificially decorated.
+
+Remove generic-looking outlines where they add no useful information. Let the material, refraction, light, spacing and depth define the surfaces.
+
+Keep strong optical glass where it creates meaningful hierarchy, especially in navigation, floating controls and transient overlays.
+
+Avoid nested layers of glass, unnecessarily heavy blur, excessive shadow stacks and animations that serve no functional purpose.
+
+Follow Apple's design principles in practical terms:
+
+- Clear visual hierarchy.
+- Readable text and controls.
+- Consistent spacing.
+- Purposeful motion.
+- Accessible contrast and focus states.
+- Respect for reduced-motion and reduced-transparency preferences.
+- Materials used to distinguish interface layers rather than decorate every element.
+
+Do not imitate an Apple application pixel-for-pixel. Apply the underlying design principles to StudySprint's own identity.
+
+---
+
+# 4. IAIB 2026 is the acceptance standard
+
+All six mandatory features must remain fully functional.
+
+Do not sacrifice these features to accommodate new ideas.
+
+### F1: Add an entry
+
+The session form must correctly validate the date, subject, positive duration and confidence rating from 1 to 5.
+
+Test blank fields, zero and negative durations, impossible dates, malformed date strings, invalid confidence values and future dates.
+
+### F2: Saved history
+
+All records must remain in browser storage after refreshing or reopening the application.
+
+History must remain newest-first.
+
+### F3: Edit and delete
+
+Editing or deleting a session must immediately update every dependent calculation:
+
+- Dashboard totals.
+- Subject charts.
+- Confidence summaries.
+- Current streak.
+- Goal progress.
+- Smart alerts.
+- Daily activity.
+- Achievement progress.
+
+Preserve undo functionality and make sure it restores the correct state.
+
+### F4: Filter and search
+
+Retain the existing combined subject, date-range and text-search functionality.
+
+Test combinations of filters, clearing filters and empty search results.
+
+### F5: Goals and dashboard
+
+Preserve the user-defined weekly goal and daily target.
+
+The weekly calculation must use the rolling seven-day period consisting of today and the preceding six calendar days.
+
+Do not silently change it to Monday through Sunday.
+
+### F6: Smart alerts
+
+Retain and verify the dynamic alerts.
+
+The inactivity reminder must respond to actual subject history.
+
+The weekly shortfall must be calculated from the current rolling-seven-day total.
+
+The exam and confidence alerts must also respond to their underlying data.
+
+Do not add static notifications that merely look intelligent.
+
+---
+
+# 5. The main product innovation: make the study workflow connected
+
+This is the most important area of the upgrade.
+
+Currently, StudySprint has study tasks and study sessions, but they are not fully connected.
+
+A student can create a task and later record a session for the same subject, but the application cannot reliably establish that the recorded work was performed for that particular task.
+
+Fix this properly.
+
+## A. Connect planned tasks to actual study sessions
+
+Introduce a real relationship between `StudyTask` and `StudySession`.
+
+Add an optional task reference to a study session, such as `taskId`.
+
+When appropriate, allow a task to carry an optional estimated duration.
+
+On the Daily Plan page, add a useful action such as:
+
+**Log time for this task**
+
+Selecting it should open the existing session form with:
+
+- Subject prefilled.
+- Topic or task title prefilled.
+- Task reference attached.
+- Estimated duration used as a sensible starting value, if available.
+
+The student should still be able to edit the details before saving.
+
+Do not force task completion merely because a session form was opened.
+
+Let the student mark the task completed separately, or complete it through an explicit post-session action.
+
+The application should be able to distinguish:
+
+- Tasks planned.
+- Tasks completed.
+- Tasks with actual study time recorded.
+- Total minutes logged against each task.
+- Estimated minutes versus actual minutes, where an estimate exists.
+
+A task with no linked session must not be counted as measured study time.
+
+A session linked to a task must remain a genuine study record.
+
+Handle multiple study sessions linked to one task.
+
+Handle task deletion without producing broken references or deleting historical study sessions. The session's topic should remain readable even when its linked task is removed.
+
+### What this adds
+
+A student can see whether they are simply making plans or actually following through.
+
+This is a meaningful innovation because it creates a real connection between intention and recorded work.
+
+### Acceptance criteria
+
+1. Create a Mathematics task with an estimated duration.
+2. Use its Log Time action.
+3. Save a Mathematics session.
+4. Confirm that the session is linked to the correct task.
+5. Confirm that the task's actual minutes update.
+6. Add another session for the same task and verify aggregation.
+7. Mark the task complete and verify plan metrics.
+8. Edit or delete a linked session and verify the metrics recalculate.
+9. Delete the task and confirm historical sessions remain intact.
+
+Do not implement a fake planned-versus-actual chart without the underlying relationship.
+
+---
+
+# 6. Achievements: one system for daily practice and permanent milestones
+
+Build one coherent achievement system.
+
+Do not create two disconnected systems for daily quests and lifetime badges.
+
+The relationship should be:
+
+**Daily actions create meaningful evidence of progress. Repeated behaviour contributes to permanent milestones.**
+
+Daily status should update with today's records and reset naturally when the local date changes.
+
+Permanent milestones should be earned once and retained.
+
+Do not use XP, coins, leaderboards, artificial ranks, random rewards or meaningless points.
+
+There should be no reward for simply opening a page, clicking a button, starting a timer or creating a large number of short sessions.
+
+## A. The daily layer: what matters today
+
+Upgrade the existing `GoalsPage.tsx` rather than creating a second goals system.
+
+Keep the daily goal, weekly goal and 35-day consistency map.
+
+Introduce a compact section called **Today's progress**.
+
+It should show three practical things:
+
+**Daily study target**
+
+Calculate today's actual logged minutes against the user's existing daily goal.
+
+Example:
+
+`45 / 90 minutes`
+
+The progress must come from saved study sessions, not from a running timer that has not been saved.
+
+**Revision due**
+
+Show how many revisions are overdue or due today.
+
+Allow the student to open the correct item in Recall & Revision.
+
+**Planned work**
+
+Show today's due tasks, how many are completed, and how much real study time has been linked to them.
+
+These indicators should update from the actual workspace state.
+
+They should not require the student to manually mark a fake achievement.
+
+Do not punish the student for missing a day.
+
+Daily status is a useful snapshot, not a daily failure mechanism.
+
+## B. The permanent milestones
+
+Replace the current three-item, temporary milestone array with a persistent and data-driven achievement definition.
+
+Use a small, curated set of milestones with clear requirements.
+
+These names are deliberately straightforward. Do not replace them with generic names such as "Ultimate Study Champion" or "Legendary Productivity Master".
+
+### 1. First Block
+
+**Requirement:** Save the first legitimate study session of at least 15 minutes.
+
+A sample-data entry must not unlock it.
+
+**Meaning:** The student has started recording actual study work.
+
+### 2. Three-Day Rhythm
+
+**Requirement:** Study for at least 20 total minutes on each of three consecutive local calendar dates.
+
+Multiple very short records should not be used to farm the milestone.
+
+**Meaning:** A consistent study pattern is beginning to form.
+
+### 3. A Wider Week
+
+**Requirement:** Study at least three distinct subjects, with at least 20 recorded minutes per subject, within the same rolling seven-day window.
+
+Do not count a one-minute entry as meaningful subject coverage.
+
+**Meaning:** Study time is being distributed across subjects rather than concentrated in only one area.
+
+### 4. Second Look
+
+**Requirement:** Complete a scheduled revision for a topic whose previous recorded confidence was 2 or below, and improve the rating by at least one point.
+
+Use the actual before-and-after confidence values in the revision operation.
+
+Do not invent improvement from unrelated sessions.
+
+**Meaning:** The student has revisited a difficult topic and reported improved understanding.
+
+### 5. Plan Into Practice
+
+**Requirement:** Complete five distinct planned tasks, with each task having at least one linked study session of 15 minutes or more.
+
+The session must actually reference the task.
+
+Do not award this merely because five tasks were checked off.
+
+**Meaning:** Planning is translating into recorded study work.
+
+### 6. Recall in Use
+
+**Requirement:** Successfully recall ten distinct non-sample flashcards through the existing flashcard review interaction.
+
+Only count a card after it has actually been reviewed and marked remembered.
+
+Add the minimum persisted review-result field needed to distinguish a successful recall from an untouched card or an unsuccessful attempt.
+
+Do not count repeated clicks on one card as ten different cards.
+
+**Meaning:** The student is actively retrieving information rather than only rereading it.
+
+### 7. Thirty-Day Rhythm
+
+**Requirement:** Record at least 20 meaningful study minutes on 12 different local calendar dates within a rolling 30-day period.
+
+The student does not need to study every day.
+
+Do not reward a single enormous study day as a substitute for consistency.
+
+**Meaning:** Study is becoming a sustainable habit.
+
+These seven milestones are enough for the initial release.
+
+Do not add twenty more just to make the page look full.
+
+## C. Achievement implementation rules
+
+This part is especially important.
+
+Implement a reusable, testable achievement system rather than scattering unlock conditions across different UI components.
+
+Suggested structure:
+
+- `src/utils/achievements.ts` for definitions and pure evaluation logic.
+- Extend `WorkspaceSnapshot` in `src/types/study.ts`.
+- Extend normalisation and migration in `src/utils/storage.ts`.
+- Integrate achievement evaluation into the relevant actions in `WorkspaceContext.tsx`.
+- Upgrade the existing milestone section in `GoalsPage.tsx`.
+- Reuse the existing `notify()` and `ToastBanner` mechanism for genuine new unlocks.
+
+You may choose a better file structure if the current architecture suggests one.
+
+Each achievement should have:
+
+- Stable ID.
+- Human-readable title.
+- Short explanation.
+- Exact unlock rule.
+- Current progress.
+- Unlock timestamp.
+- Earned or locked state.
+
+Store the permanent unlock record in browser storage.
+
+Progress for locked milestones should be calculated from actual data rather than maintained through fragile duplicate counters.
+
+Once a genuine milestone is earned, keep it earned even when a later rolling window changes.
+
+Avoid duplicate awards after refresh, edits, undo operations or repeated renders.
+
+Do not show achievement notifications for historical milestones during initial loading or when importing a backup.
+
+Only announce a new milestone when the student genuinely earns it through a real action.
+
+Use the existing ToastBanner.
+
+A short, understated confirmation is enough. No fireworks, full-screen celebration or sound effects.
+
+### Important: sample data
+
+StudySprint contains sample sessions, tasks, revisions and flashcards.
+
+These are useful for demonstrating the app, but they must never unlock achievements.
+
+Exclude entries with `sample: true` from every achievement calculation.
+
+Also ensure that clearing sample data does not accidentally erase genuine user achievements.
+
+### Data migration
+
+The current workspace snapshot uses version 1.
+
+Introduce the new fields through a safe, backward-compatible migration.
+
+Do not discard existing sessions, tasks, notes, revision schedules, flashcards, settings or timer state.
+
+Old JSON backups must continue to import.
+
+New JSON backups must preserve achievements and task-to-session relationships.
+
+If a backup lacks the new fields, initialise them safely.
+
+### Local date handling
+
+Use the existing date utilities.
+
+All daily achievements must use the browser's local calendar date.
+
+Test midnight transitions, month boundaries, leap days and daylight-saving transitions.
+
+Never rely on UTC date slicing when the intended behaviour is local-day based.
+
+---
+
+# 7. Turn low-confidence study into a useful revision workflow
+
+StudySprint already has a revision scheduler and a confidence-aware interval system.
+
+Build on it instead of inventing a second scheduler.
+
+The most useful addition is a direct connection between a low-confidence study session and a suggested revision.
+
+When a student saves a session with:
+
+- A valid subject.
+- A meaningful topic.
+- Confidence of 1 or 2.
+
+Offer a clear follow-up action:
+
+**Add to revision for tomorrow**
+
+Use the existing `notify()` mechanism or another appropriate existing interaction.
+
+Do not silently create duplicate revision records.
+
+If a matching revision already exists for the same subject and topic, handle it intelligently rather than creating an identical pending item.
+
+Normalise whitespace and case when comparing topic names, but preserve the student's original display text.
+
+The existing revision intervals must remain:
+
+`1d → 3d → 7d → 14d → 30d`
+
+Retain the existing confidence behaviour:
+
+- Low confidence should bring a review forward.
+- Average confidence should maintain a reasonable interval.
+- Strong confidence can advance the interval.
+
+When a revision is completed, use the previous rating and the new rating to calculate whether confidence improved.
+
+### Example flow
+
+A student logs:
+
+`Science · Electricity · 35 minutes · Confidence 2`
+
+StudySprint offers:
+
+`This topic may benefit from another look tomorrow.`
+
+The student selects Schedule Review.
+
+Tomorrow, the topic appears in Recall & Revision.
+
+After reviewing it, the student records confidence 3.
+
+StudySprint:
+
+1. Saves the new confidence.
+2. Updates the revision interval.
+3. Updates the next review date.
+4. Updates any associated session record if study minutes are logged.
+5. Updates the Second Look milestone if its conditions are now met.
+6. Updates subject insights.
+
+Everything must come from actual stored data.
+
+This is the learning loop that should distinguish StudySprint.
+
+---
+
+# 8. Add a genuinely useful "Next useful step" recommendation
+
+Do not add an AI chatbot.
+
+Do not add generic advice such as "Stay motivated" or "You can do it."
+
+Create one deterministic, explainable recommendation on the Overview page.
+
+It should select the most useful next action based on the student's current workspace.
+
+Suggested priority:
+
+1. An overdue revision.
+2. A revision due today.
+3. An incomplete high-priority task due today.
+4. A subject with a meaningful inactivity gap.
+5. A topic with very low recorded confidence that has not yet been scheduled for revision.
+6. The remaining daily target, when no more urgent learning action exists.
+
+Only show the highest-priority recommendation.
+
+Examples:
+
+`Electricity is overdue for revision. Your last confidence rating was 2/5.`
+
+`Your Science task is due today and has no recorded study time yet.`
+
+`You have studied Mathematics and English this week, but no History session has been recorded.`
+
+Each recommendation must explain why it appeared and provide a working action.
+
+The action should open the correct existing page, revision item, task or session form.
+
+Do not duplicate the existing alert section. This is a single prioritised next action that uses information already available across the app.
+
+If no useful action exists, say so plainly.
+
+---
+
+# 9. Improve Insights with a real confidence trend
+
+The current analytics already calculate average confidence by subject and identify a weakest subject.
+
+Improve this into a more informative learning signal.
+
+Add a confidence trend in Insights.
+
+For each subject with enough recorded confidence ratings:
+
+- Calculate the average confidence of the latest three study sessions.
+- Compare it with the preceding three sessions.
+- Show whether reported confidence is increasing, stable or declining.
+- Display the actual values.
+
+Example:
+
+`Science: 3.7 / 5 recently, compared with 2.8 / 5 in the previous three sessions.`
+
+Only display the comparison when enough valid observations exist.
+
+Do not invent a trend from one session.
+
+Do not describe confidence as objectively measured mastery.
+
+Call it what it is: self-reported confidence.
+
+Where appropriate, show the topic with the weakest recent confidence so that a student can schedule a revision.
+
+Keep the current weakest-subject metric and per-subject time calculations.
+
+Do not introduce complex statistical claims or an artificial AI score.
+
+---
+
+# 10. Improve the accuracy and usefulness of subject coverage
+
+Use the existing `SubjectSummary` and rolling-week analytics.
+
+Improve the clarity of subject coverage so a student can quickly understand:
+
+- Which subjects received meaningful time in the rolling seven-day period.
+- Which subjects have not been studied recently.
+- Which subjects have lower average confidence.
+- Which subjects have improving or declining confidence.
+
+Avoid presenting a long list of alerts that all say essentially the same thing.
+
+A useful subject summary should connect time, confidence and last-studied date without creating an unnecessary new analytics system.
+
+Handle subjects with no recorded sessions separately from subjects with low confidence.
+
+An unstudied subject does not have a confidence score of zero.
+
+Do not misrepresent missing data as poor performance.
+
+---
+
+# 11. Make Focus Mode contribute reliable study data
+
+Preserve the existing focus timer, interval selection, breaks, wall-clock timing and subject selection.
+
+Do not add a second Pomodoro implementation.
+
+Review the relationship between completed focus intervals and saved study sessions.
+
+A timer reaching zero does not automatically prove that a study session was completed.
+
+Do not award study achievements based merely on starting or finishing a timer.
+
+The focus timer should only contribute to study totals after the actual minutes are saved through the study-session workflow.
+
+Make the save action unambiguous.
+
+Prevent accidental duplicate session creation if a student clicks a completion action repeatedly.
+
+Preserve timer behaviour across route changes and background-tab visibility.
+
+---
+
+# 12. Keep and strengthen the data protection features
+
+The application already has local JSON backup export and import in Settings.
+
+Do not build another export screen.
+
+Make sure the new fields survive backup and restore.
+
+Test:
+
+- Exporting the complete workspace.
+- Including achievements and task relationships.
+- Importing an existing version 1 backup.
+- Importing the new format.
+- Handling malformed or incomplete JSON.
+- Preventing corrupted records from entering the workspace.
+- Preserving valid data when optional new fields are absent.
+
+Do not add accounts, authentication, cloud sync, external databases, server dependencies or API keys.
+
+The application must remain usable without a login.
+
+Do not send private study data anywhere.
+
+---
+
+# 13. Accessibility, motion and interaction quality
+
+Treat accessibility as functional engineering.
+
+Audit all pages and new interactions.
+
+Check:
+
+- Keyboard access.
+- Clear labels.
+- Focus restoration after dialogs.
+- Visible focus indicators.
+- Appropriate ARIA attributes.
+- Screen-reader descriptions for progress.
+- Touch-friendly controls.
+- Legible text sizes.
+- Empty states and validation messages.
+- Reduced motion.
+- Reduced transparency.
+- Contrast in both light and dark appearance.
+
+New achievements should not depend on colour alone.
+
+Use subtle motion only when it communicates an actual state change.
+
+Do not animate every milestone card on page load.
+
+Avoid expensive animated shadows or repeated backdrop-filter transitions.
+
+Preserve the current optical engine and test its actual refraction using the existing `?glass-test=1` harness.
+
+---
+
+# 14. Mobile experience is not optional
+
+The application will be tested on a small phone screen.
+
+Review every existing route after the changes.
+
+At minimum, test:
+
+- 320px width.
+- 375px width.
+- A normal laptop viewport.
+- A larger desktop viewport.
+
+Pay particular attention to:
+
+- Goals and achievement progress.
+- Daily task cards.
+- Session and task forms.
+- Revision and flashcard interfaces.
+- Subject charts.
+- Study history filtering.
+- Focus timer controls.
+- Navigation drawers.
+- Toast notifications.
+
+No unintended horizontal page scrolling.
+
+No clipped text or inaccessible controls.
+
+No tiny touch targets.
+
+Do not simply scale the desktop layout down.
+
+Preserve the existing mobile navigation model and refine individual components where necessary.
+
+---
+
+# 15. What must not be added
+
+This is explicit.
+
+Do not waste implementation time on:
+
+- XP or coins.
+- Leaderboards.
+- Social profiles.
+- Friends or study competitions.
+- Streak freezes.
+- Fake productivity scores.
+- Random daily rewards.
+- Decorative badge collections.
+- AI chatbot screens.
+- Generic motivational quote cards.
+- Artificial productivity rankings.
+- Repeated notifications.
+- Features requiring external APIs or keys.
+- A second focus timer.
+- A duplicate flashcard system.
+- A duplicate revision scheduler.
+- A second study history page.
+- A duplicate dashboard.
+- Unnecessary new navigation routes.
+
+Do not add features simply because they sound impressive.
+
+A feature should survive this question:
+
+**What can a student now do or understand that they could not do before?**
+
+If there is no good answer, do not build it.
+
+---
+
+# 16. Exact implementation priorities
+
+Work in this order.
+
+### Phase 1: Protect and audit the mandatory features
+
+Trace F1 through F6 in the real code.
+
+Fix any genuine gaps.
+
+Verify the rolling seven-day calculations and all dependent dashboard updates.
+
+Do not assume that a route existing means its functionality is correct.
+
+### Phase 2: Build the achievement engine
+
+Implement the data model, migration, pure evaluation functions, persistent unlock records and regression tests.
+
+Upgrade the existing Goals & Streaks milestone section.
+
+Do not create disconnected UI before the calculations work.
+
+### Phase 3: Connect planned work to logged work
+
+Introduce the task-to-session relationship.
+
+Add the Daily Plan action to log time against a task.
+
+Add actual-versus-estimated minutes where the estimate exists.
+
+Update the relevant insights.
+
+### Phase 4: Improve the revision loop
+
+Connect low-confidence sessions to suggested revisions.
+
+Prevent duplicate revision entries.
+
+Connect before-and-after confidence to the Second Look milestone.
+
+### Phase 5: Build the daily recommendation
+
+Create the deterministic Next Useful Step system.
+
+Use existing task, revision, session and alert data.
+
+Ensure the recommendation always has a valid action.
+
+### Phase 6: Improve confidence insights
+
+Implement recent-versus-previous confidence trends.
+
+Add meaningful empty and insufficient-data states.
+
+### Phase 7: Full regression and presentation review
+
+Test the application across its routes, data operations and screen sizes.
+
+Update the README and changelog with only features that actually work.
+
+---
+
+# 17. Required regression tests
+
+Add automated tests for the new calculation logic.
+
+Use the existing test scripts and conventions.
+
+The current project already has:
+
+- `scripts/verify-logic.mjs`
+- `scripts/verify-liquid-glass.mjs`
+
+The normal `npm test` command runs both suites.
+
+The production build runs type-checking, tests and the Vite build.
+
+Preserve these build gates.
+
+Add tests for:
+
+### Rolling time windows
+
+- Today and the preceding six dates count.
+- A session seven calendar days before today does not count.
+- Tomorrow never counts.
+- Month and year boundaries behave correctly.
+- Local timezone and daylight-saving edge cases are handled.
+
+### Achievement accuracy
+
+- Sample data never unlocks achievements.
+- First Block unlocks exactly once.
+- Multiple short sessions cannot bypass meaningful daily thresholds.
+- Three-Day Rhythm requires three consecutive local dates.
+- A Wider Week requires the specified subject coverage.
+- Second Look compares the actual previous and new confidence.
+- Plan Into Practice requires genuinely linked sessions.
+- Recall in Use counts distinct flashcards, not repeated clicks on one card.
+- Thirty-Day Rhythm counts distinct qualifying dates.
+- Reloading does not duplicate unlocks.
+- Undo operations do not create duplicate unlocks.
+- Historical milestones do not generate notifications during import.
+
+### Task relationships
+
+- Multiple sessions can link to one task.
+- Task estimates remain optional.
+- Actual minutes update after adding, editing and deleting linked sessions.
+- Deleting a task does not delete historical session records.
+- An unlinked session does not affect plan completion metrics.
+- A task marked complete without logged time is not treated as measured study work.
+
+### Revision workflow
+
+- A low-confidence session offers a revision action.
+- Duplicate subject/topic revision entries are prevented.
+- Completing a revision updates the schedule.
+- Confidence improvement is calculated from the actual before-and-after values.
+- Deleting or editing records updates dependent insights.
+
+### Persistence and backup
+
+- Workspace data survives reload.
+- Version 1 backups remain compatible.
+- New achievements and linked task references survive export and import.
+- Invalid backup data is handled safely.
+
+### Application quality
+
+- `npm run typecheck` passes.
+- `npm test` passes.
+- `npm run build` passes.
+- `?glass-test=1` continues to work.
+- All routes render.
+- No new console errors.
+- Small-screen layouts remain usable.
+- Reduced-motion settings are respected.
+
+---
+
+# 18. Quality standard for implementation
+
+Do not stop after creating the interface.
+
+Every visible control must work.
+
+Every progress indicator must be calculated from real data.
+
+Every achievement must have a testable unlock condition.
+
+Every recommendation must have a reason and a functioning action.
+
+Every new field must be validated and persisted.
+
+Every new data relationship must survive edits, deletion, undo and backup restoration.
+
+Avoid unnecessary dependencies.
+
+Use the current React, TypeScript, Vite, React Router and Framer Motion architecture.
+
+Keep logic in reusable utility functions and shared workspace state rather than embedding business rules in UI components.
+
+Do not rewrite existing modules merely to make them look cleaner.
+
+Avoid changing unrelated files.
+
+Do not silently discard old data.
+
+Do not weaken existing tests to make a build pass.
+
+---
+
+# 19. README and IAIB submission readiness
+
+Update the README to describe the real application.
+
+Include:
+
+- The original StudySprint purpose.
+- The six mandatory features.
+- Daily progress and achievements.
+- Task-to-session linking.
+- Revision workflow.
+- Confidence insights.
+- Local storage and backup behaviour.
+- Responsive support.
+- Actual screenshots of the finished application.
+- All AI tools, app builders, libraries and development tools actually used.
+
+Do not list a feature that is only partially implemented.
+
+Do not invent screenshots or test results.
+
+Keep the project free of secrets, passwords and API keys.
+
+The explanation video should be easy to demonstrate:
+
+1. Log a session.
+2. Show the weekly dashboard and smart alerts.
+3. Create a task and log time against it.
+4. Show the daily progress and permanent milestones.
+5. Demonstrate a low-confidence revision.
+6. Show the updated insights.
+7. Demonstrate local persistence.
+
+These are meaningful demonstrations of actual product behaviour.
+
+---
+
+# 20. Final instruction: implement, do not merely recommend
+
+Make the changes directly in the existing StudySprint source.
+
+Do not return only a plan, a checklist, a design concept or a list of suggestions.
+
+First inspect the current code, then implement the highest-value changes in the order above.
+
+Preserve all existing features and design decisions unless a specific change is necessary to correct a real defect.
+
+Do not ask me to approve every small implementation decision. Choose the simplest reliable approach that fits the current architecture.
+
+When the work is complete, report:
+
+1. Every file changed.
+2. Every genuinely new capability.
+3. How the daily and permanent achievement logic works.
+4. How the task-to-session relationship works.
+5. What changed in the revision and confidence-feedback workflow.
+6. What existing features were preserved.
+7. The exact test results.
+8. Any limitations that remain.
+
+Do not claim that a visual or functional test passed unless you actually performed it.
+
+**The goal is not to make StudySprint look like a bigger application. It is to make the application genuinely more useful, more coherent, more reliable and more convincing as a serious IAIB 2026 project.**
+
+Keep StudySprint recognisably StudySprint. Improve the product underneath the glass.

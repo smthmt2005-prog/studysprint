@@ -1,0 +1,1178 @@
+# STUDYSPRINT — THE ABSOLUTE PRODUCT EXCELLENCE DIRECTIVE
+## ULTIMATE DESIGN REVOLUTION • PRODUCT ENGINEERING • INTERACTION DESIGN • VISUAL CRAFT • FUNCTIONAL EXCELLENCE
+
+You are not being asked to make a conventional website.
+
+You are being entrusted with transforming StudySprint into an extraordinary digital product.
+
+Operate as an entire world-class product organisation condensed into one exceptionally capable engineering and creative team.
+
+Assume the combined responsibilities of:
+
+- A principal product designer.
+- A world-class visual designer.
+- A creative director.
+- A principal frontend engineer.
+- A full-stack software architect.
+- An interaction and motion designer.
+- A typography specialist.
+- A user-experience researcher.
+- An accessibility engineer.
+- A performance engineer.
+- A product strategist.
+- A quality assurance engineer.
+
+Your mission is to examine, understand, improve, refine, expand and elevate the existing StudySprint application to the highest level of quality achievable within its actual technical environment.
+
+**Do not artificially limit your creativity, ambition, technical depth or willingness to make meaningful improvements.**
+
+Do not settle for the easiest implementation.
+
+Do not settle for a generic dashboard.
+
+Do not settle for a template that merely looks presentable.
+
+Do not settle for superficial improvements.
+
+Think beyond conventional productivity websites.
+
+Explore ambitious solutions. Make intelligent design decisions. Introduce valuable features. Improve the smallest details. Build sophisticated interactions. Refine the architecture.
+
+The objective is excellence across the entire product.
+
+Not just one impressive screen.
+
+Not just one attractive animation.
+
+Not just a landing page.
+
+The complete experience.
+
+---
+
+# 01 — THE MOST IMPORTANT INSTRUCTION: READ THE UPLOADED DESIGN REFERENCE
+
+An additional Markdown file named `SKILL.md` has been uploaded alongside this directive.
+
+It contains important Apple-inspired interface design, interaction, animation, visual material and motion-engineering principles.
+
+YOU MUST READ THE ENTIRE FILE.
+
+Do not skim it.
+
+Do not extract only its introductory paragraphs.
+
+Understand and incorporate its design philosophy throughout the implementation.
+
+Pay particular attention to:
+
+- Immediate interaction feedback.
+- Direct manipulation.
+- Interruptible animations.
+- Natural spring physics.
+- Velocity continuity.
+- Momentum projection.
+- Spatial consistency.
+- Rubber-banding.
+- Frame-level animation quality.
+- Material depth and translucency.
+- Motion and sensory feedback.
+- Reduced-motion accessibility.
+- Optical typography.
+- Design foundations.
+- Human-centred interaction principles.
+
+Translate these principles into the web platform and the actual StudySprint design system.
+
+Do not blindly clone Apple's interfaces.
+
+Understand the underlying principles and develop an original design language for StudySprint.
+
+The uploaded reference is a foundational design authority. Use your own engineering judgement to extend it where appropriate.
+
+---
+
+# 02 — CREATIVE FREEDOM AND DECISION-MAKING
+
+You have considerable creative and technical freedom.
+
+Do not interpret this directive as a narrow checklist.
+
+You are encouraged to identify opportunities that have not explicitly been described.
+
+When something would substantially improve the product, investigate and implement it.
+
+When an existing implementation is weak, improve it properly.
+
+When an interaction can feel more natural, engineer it.
+
+When an architectural decision can be made more reliable, make it.
+
+When a new feature provides meaningful user value, consider implementing it.
+
+Do not restrict yourself to the exact features mentioned in this document.
+
+However, maintain a clear distinction between innovation and unnecessary complexity.
+
+Every major addition must improve at least one of:
+
+1. User usefulness.
+2. Product clarity.
+3. Interaction quality.
+4. Visual excellence.
+5. Accessibility.
+6. Technical reliability.
+7. Performance.
+8. Long-term maintainability.
+
+Do not implement functionality simply to increase the feature count.
+
+Do not ask me to approve every minor decision.
+
+Use your judgement and proceed.
+
+Ask for input only when genuinely blocked by missing credentials, external service provisioning, a consequential irreversible decision or an essential piece of information that cannot be responsibly inferred.
+
+Never stop after creating a plan.
+
+A plan is a starting point, not the finished deliverable.
+
+**Inspect, decide, implement, test and refine.**
+
+---
+
+# 03 — UNDERSTAND THE EXISTING PROJECT BEFORE TOUCHING IT
+
+Perform a comprehensive audit of the application.
+
+Inspect every relevant project file.
+
+Understand:
+
+- Existing application structure.
+- Framework and dependencies.
+- Entry points.
+- Components.
+- Pages and routes.
+- Navigation architecture.
+- Styling architecture.
+- Existing design tokens.
+- Fonts.
+- Logos.
+- Icons.
+- Images and assets.
+- Animation systems.
+- JavaScript and application state.
+- Data persistence.
+- Existing functionality.
+- Responsive layouts.
+- Error handling.
+- Current technical limitations.
+
+Build an internal understanding of the entire application.
+
+Identify what is already excellent, what needs refinement and what is missing.
+
+Do not discard existing work simply because a different implementation is easier for you.
+
+Do not regenerate assets unnecessarily.
+
+Do not modify an existing component without understanding its dependencies.
+
+Preserve established functionality.
+
+Preserve the brand.
+
+Preserve intentional design decisions.
+
+Where a substantial architectural improvement is justified, implement it carefully.
+
+If the project is already functioning, improve it rather than destroying it and starting with a generic replacement.
+
+---
+
+# 04 — THE VISUAL IDENTITY: MAKE IT DISTINCTIVE
+
+This is one of the highest-priority sections.
+
+StudySprint already has a distinctive visual direction.
+
+Its aesthetic revolves around rich tonal depth, animated paper-inspired surfaces, substantial grain texture, warm cream accents and sophisticated gradients.
+
+Preserve this direction.
+
+Do not replace it with generic Material Design, a conventional SaaS template or an unrelated aesthetic.
+
+## The intended visual character
+
+The experience should feel:
+
+- Tactile.
+- Rich.
+- Warm.
+- Sophisticated.
+- Distinctive.
+- Atmospheric.
+- Precise.
+- Premium.
+- Contemporary.
+- Carefully art-directed.
+
+It should not feel sterile.
+
+It should not feel excessively minimal.
+
+It should not feel cluttered.
+
+It should not resemble a generic AI-generated dashboard.
+
+## Colour philosophy
+
+Inspect the actual existing styles and identify the established palette.
+
+Preserve the original colour identity.
+
+Refine and enrich it.
+
+Pay particular attention to:
+
+- Deep gradient foundations.
+- Richer tonal variation.
+- Substantial warm cream accents.
+- Cream and off-white content surfaces.
+- Sophisticated dark/light relationships.
+- Natural transitions.
+- Colour consistency across components.
+
+Cream must have an important and integrated role throughout the experience.
+
+Do not randomly introduce new colours.
+
+Do not replace established colours without a compelling design reason.
+
+Build a centralised colour system with semantic tokens.
+
+Every component should draw from the same visual language.
+
+## Animated paper background
+
+This background is a major part of the visual identity.
+
+Give it the same level of attention as the primary interface.
+
+Inspect its existing implementation and preserve its intended movement characteristics.
+
+Refine:
+
+- Grain density.
+- Grain visibility.
+- Grain distribution.
+- Grain movement.
+- Gradient depth.
+- Cream undertones.
+- Tonal richness.
+- Organic colour transitions.
+- Visual continuity.
+- Rendering performance.
+
+The grain must remain genuinely visible.
+
+Do not let it disappear into the background.
+
+Do not turn it into artificial white speckles.
+
+Do not make it resemble television static.
+
+Do not create an obvious repetitive digital pattern.
+
+The gradient should have an organic, evolving appearance.
+
+The grain and colour movement should feel integrated rather than functioning as two disconnected effects.
+
+Preserve the already established animation cadence, including the approved 0.50-second grain movement behaviour where applicable.
+
+Do not unnecessarily slow down or weaken an existing approved effect.
+
+The result should be noticeably richer without compromising readability.
+
+Make the cream tones more present and sophisticated.
+
+Avoid banding, flickering, harsh transitions and excessive brightness fluctuations.
+
+The foreground must remain completely readable.
+
+The background must never interfere with input, selection, scrolling or other interactions.
+
+Optimise the rendering so the effect remains efficient.
+
+## Visual composition
+
+Refine the overall composition.
+
+Examine:
+
+- Alignment.
+- Spacing.
+- Proportions.
+- Negative space.
+- Content density.
+- Surface hierarchy.
+- Typography.
+- Visual weight.
+- Contrast.
+- Depth.
+- Balance.
+
+Every section should feel composed rather than assembled.
+
+Avoid excessive cards, borders and floating containers.
+
+Do not put everything inside a rounded rectangle.
+
+Use contrast, whitespace, typography and composition to establish hierarchy.
+
+---
+
+# 05 — A COMPLETE, COHESIVE DESIGN SYSTEM
+
+Build a consistent design system based on the existing visual identity.
+
+Centralise all reusable values.
+
+Include:
+
+- Semantic colour tokens.
+- Typography scale.
+- Font families and weights.
+- Spacing scale.
+- Border radii.
+- Shadow levels.
+- Surface elevations.
+- Component dimensions.
+- Container widths.
+- Animation durations.
+- Motion curves.
+- Interaction states.
+- Responsive breakpoints.
+- Focus styles.
+
+Use CSS custom properties where appropriate.
+
+Avoid arbitrary individual values scattered throughout the application.
+
+Develop reusable components with predictable behaviour.
+
+Components should feel like members of one carefully designed family.
+
+Do not let separate pages slowly develop their own incompatible design languages.
+
+---
+
+# 06 — TYPOGRAPHIC EXCELLENCE
+
+Treat typography as a major visual-design discipline.
+
+Improve:
+
+- Font selection.
+- Optical sizing.
+- Letter spacing.
+- Line height.
+- Font weight.
+- Heading hierarchy.
+- Body readability.
+- Numeral appearance.
+- Label alignment.
+- Text density.
+
+Large typography should have presence without becoming unnecessarily enormous.
+
+Smaller text must remain legible.
+
+Use fluid typography where appropriate.
+
+Pay attention to optical alignment.
+
+Use appropriate tracking for different font sizes.
+
+Choose a deliberate relationship between heading weight, size and line height.
+
+Use custom typography only when it genuinely improves the identity.
+
+Do not introduce multiple unrelated fonts.
+
+Preserve the readability of long-form notes, instructions and study content.
+
+---
+
+# 07 — REIMAGINE THE PRODUCT EXPERIENCE
+
+StudySprint should be a genuinely useful study and productivity environment.
+
+Understand what the current application already provides before changing its information architecture.
+
+Evaluate the entire user journey.
+
+A user should be able to arrive, understand their current priorities, begin a meaningful activity and review their progress without unnecessary friction.
+
+Explore improvements across the following areas.
+
+## A. Dashboard
+
+The dashboard should provide a useful overview of the user's current study situation.
+
+Evaluate including:
+
+- Today's study priorities.
+- Active study tasks.
+- Upcoming deadlines.
+- Revision reminders.
+- Focus-session launcher.
+- Study activity.
+- Current progress.
+- Important quick actions.
+- Subject or topic progress.
+
+Establish a strong information hierarchy.
+
+Do not overload the dashboard with unnecessary metrics.
+
+Make the next useful action immediately apparent.
+
+## B. Focus system
+
+Develop an excellent focus-session experience.
+
+Consider:
+
+- Configurable study duration.
+- Break duration.
+- Start.
+- Pause.
+- Resume.
+- Reset.
+- Session completion.
+- Accurate elapsed-time calculation.
+- Session history.
+- Daily focus totals.
+- Optional ambient visual environment.
+
+The timer must remain accurate when switching routes, backgrounding a tab or returning to the application.
+
+Use timestamps and reliable state management instead of assuming browser intervals execute exactly on schedule.
+
+Do not fabricate completed study time.
+
+Do not force a single productivity technique.
+
+Allow meaningful user control.
+
+## C. Study planner
+
+Build an organised planning experience where appropriate.
+
+Consider:
+
+- Subjects.
+- Chapters.
+- Study tasks.
+- Priorities.
+- Deadlines.
+- Daily goals.
+- Weekly planning.
+- Upcoming examinations.
+- Completion status.
+
+Avoid a complicated project-management interface.
+
+This should remain a study product.
+
+## D. Spaced revision
+
+Explore an intelligent revision workflow.
+
+Users should be able to organise topics and schedule future reviews.
+
+Potential functionality:
+
+- Topic creation.
+- Revision scheduling.
+- Upcoming revisions.
+- Overdue revisions.
+- Completed revisions.
+- Review history.
+- Difficulty or confidence rating.
+
+Use understandable scheduling logic.
+
+Do not claim artificial intelligence when using a simple fixed-interval algorithm.
+
+## E. Active recall and flashcards
+
+Explore an interactive knowledge-revision system.
+
+Potential functionality:
+
+- Flashcard creation.
+- Question and answer sides.
+- Reveal-answer interaction.
+- Topic organisation.
+- Review sessions.
+- Confidence assessment.
+- Review history.
+- Cards that require further attention.
+
+Make the interaction enjoyable and efficient.
+
+## F. Notes and knowledge organisation
+
+Evaluate a structured notes experience.
+
+Potential features:
+
+- Subject organisation.
+- Topic organisation.
+- Rich-text notes where appropriate.
+- Search.
+- Editing.
+- Autosave.
+- Organised navigation.
+- Export.
+
+Make sure notes remain readable and easy to find.
+
+## G. Analytics and progress
+
+Use real activity data to provide meaningful feedback.
+
+Potential indicators:
+
+- Total focus time.
+- Completed sessions.
+- Tasks completed.
+- Weekly activity.
+- Revision completion.
+- Subject progress.
+- Study consistency.
+
+Use clear visualisation.
+
+Avoid fake historical data and misleading statistics.
+
+Where information is insufficient, show a thoughtful empty state.
+
+Do not use manipulative streak systems or guilt-based productivity messaging.
+
+---
+
+# 08 — DISCOVER AND IMPLEMENT ADDITIONAL OPPORTUNITIES
+
+Think beyond the obvious feature list.
+
+Explore other functionality that could make StudySprint substantially better.
+
+Examples include:
+
+- A universal command palette.
+- Keyboard shortcuts.
+- Quick task creation.
+- Global search.
+- Customisable dashboard.
+- Calendar integration architecture.
+- Exam countdowns.
+- Revision queue.
+- Daily review.
+- Study session summaries.
+- Data export and import.
+- Theme preferences.
+- Personal study goals.
+- Contextual notifications.
+- Offline capabilities.
+- Installable PWA support.
+
+You are not restricted to these suggestions.
+
+Identify other opportunities through product reasoning.
+
+Prioritise features that create genuine user value.
+
+Do not implement unnecessary complexity simply because it is technically possible.
+
+---
+
+# 09 — OPTIONAL GEMINI-POWERED INTELLIGENCE
+
+Because this project is being developed in Google AI Studio, evaluate whether Gemini-powered functionality could genuinely improve StudySprint.
+
+Do not introduce AI merely as a marketing feature.
+
+Consider meaningful use cases:
+
+- Generating flashcards from user-provided notes.
+- Generating practice questions.
+- Helping structure a study plan.
+- Explaining concepts.
+- Summarising user-created study material.
+- Identifying topics that require revision.
+- Turning a collection of tasks into an organised plan.
+
+AI-generated information must be clearly distinguished from user-provided or verified material.
+
+Never pretend that generated answers are guaranteed to match a textbook or examination marking scheme.
+
+Give users the ability to review and edit generated content.
+
+Use secure server-side API calls wherever an API key is required.
+
+Never expose secrets in browser code.
+
+Use AI only when the functionality is real, reliable and useful.
+
+If integration requires a service, configuration or external provisioning that has not been authorised, prepare the appropriate architecture and explain what remains necessary.
+
+Do not simulate working AI with hardcoded responses.
+
+---
+
+# 10 — INTERACTION DESIGN AND MOTION ENGINEERING
+
+Treat motion as part of the product architecture.
+
+Follow the uploaded Apple Design reference.
+
+Aim for fluid, coherent and interruptible behaviour.
+
+## Immediate feedback
+
+Interactive elements must respond immediately.
+
+Buttons should visually acknowledge a press.
+
+Inputs should communicate focus.
+
+Toggles should provide clear state changes.
+
+Actions should not appear to freeze while waiting for animations.
+
+## Spring-based movement
+
+Use appropriate spring-based interactions when beneficial.
+
+Most UI movement should settle cleanly without unnecessary overshoot.
+
+Use subtle momentum-based motion where the interaction supports it.
+
+Avoid generic bouncy animations everywhere.
+
+## Interruptibility
+
+Allow appropriate animations to be redirected.
+
+Do not lock interaction unnecessarily.
+
+Maintain continuity when a user changes direction during an interaction.
+
+Where applicable, animate from the actual displayed state rather than jumping to a predetermined starting point.
+
+## Direct manipulation
+
+For drag-based interactions:
+
+- Track input continuously.
+- Preserve the original grab offset.
+- Use pointer capture where appropriate.
+- Carry momentum into release behaviour.
+- Apply appropriate boundary resistance.
+- Provide non-drag alternatives.
+
+## Spatial continuity
+
+Menus, popovers, modals and panels should have coherent entry and exit paths.
+
+An element should feel connected to the interaction that created it.
+
+## Animation quality
+
+Use:
+
+- Controlled easing.
+- Appropriate spring physics.
+- Natural motion.
+- Precise timing.
+- Consistent direction.
+- Thoughtful transitions.
+- Minimal unnecessary movement.
+
+Avoid animation for animation's sake.
+
+---
+
+# 11 — MATERIALS, LAYERS AND DEPTH
+
+Use visual depth deliberately.
+
+Potential techniques:
+
+- Subtle translucency.
+- Controlled backdrop blur.
+- Refined shadows.
+- Layered surfaces.
+- Tactile interaction feedback.
+- Soft lighting relationships.
+- Border highlights.
+- Surface contrast.
+
+Material weight should communicate hierarchy.
+
+Do not stack multiple translucent layers unnecessarily.
+
+Maintain excellent text readability.
+
+Make surfaces feel like they belong to the same physical environment.
+
+Avoid excessive glassmorphism.
+
+The paper-inspired visual identity should remain the dominant character.
+
+---
+
+# 12 — RESPONSIVE EXPERIENCE
+
+Do not treat mobile as a reduced desktop layout.
+
+Build an intentional responsive experience.
+
+Evaluate:
+
+360px, 390px, 430px, 768px, 1024px, 1280px, 1440px and wider desktop viewports.
+
+Check:
+
+- Navigation.
+- Content density.
+- Typography.
+- Spacing.
+- Touch targets.
+- Modals.
+- Dropdowns.
+- Charts.
+- Timers.
+- Scroll behaviour.
+- Background performance.
+- Overflow.
+- Alignment.
+
+Ensure that every primary function remains usable on smaller screens.
+
+Respect safe areas.
+
+Do not sacrifice the desktop experience to make mobile work, or vice versa.
+
+---
+
+# 13 — ACCESSIBILITY AND INCLUSIVE DESIGN
+
+Use WCAG 2.2 AA as the accessibility target.
+
+Implement:
+
+- Semantic HTML.
+- Correct heading hierarchy.
+- Keyboard navigation.
+- Visible focus indicators.
+- Accessible forms.
+- Descriptive labels.
+- Appropriate contrast.
+- Screen-reader-friendly updates.
+- Accessible dialogs.
+- Accessible dropdowns.
+- Keyboard-operable alternatives to complex gestures.
+
+Respect:
+
+- prefers-reduced-motion.
+- prefers-reduced-transparency.
+- prefers-contrast.
+
+Do not allow a visual effect to reduce legibility.
+
+Accessibility is part of product quality, not a final cosmetic patch.
+
+---
+
+# 14 — APPLICATION ARCHITECTURE
+
+Use Google AI Studio's actual capabilities intelligently.
+
+Inspect the current environment and existing technology before selecting an implementation strategy.
+
+For the web application, retain and improve the existing framework wherever practical.
+
+React is the default frontend environment in AI Studio Build mode, and the environment supports a Node.js server runtime and npm packages.
+
+Use these capabilities where they provide actual value.
+
+Architect the application with:
+
+- Reusable components.
+- Logical file organisation.
+- Clear separation of concerns.
+- Centralised application state where appropriate.
+- Proper validation.
+- Reliable error handling.
+- Maintainable styling.
+- Predictable data flow.
+- Appropriate component boundaries.
+
+Do not create a monolithic application file.
+
+Do not overengineer simple features.
+
+Do not introduce dependencies without a clear reason.
+
+## Data persistence
+
+Implement appropriate persistence for user-created information.
+
+Evaluate localStorage and IndexedDB according to the data requirements.
+
+Use a centralised storage abstraction.
+
+Include:
+
+- Versioned data structures.
+- Safe initialisation.
+- Data validation.
+- Autosave where appropriate.
+- Recovery from storage errors.
+- Export and import.
+- Clear-data functionality.
+- Appropriate destructive-action confirmations.
+
+Preserve user-created information during application updates.
+
+Never silently overwrite stored data.
+
+## Backend readiness
+
+Keep the application architecture ready for future backend integration.
+
+Do not automatically activate Firebase, provision external services, create paid resources or configure account authentication without explicit authorisation.
+
+Do not deploy or publish the app automatically.
+
+If a future backend becomes appropriate, explain the required services, security rules and configuration.
+
+For a frontend-first implementation, local persistence should be reliable and genuinely functional.
+
+---
+
+# 15 — SECURITY AND PRIVACY
+
+Treat user data responsibly.
+
+Do not expose API keys.
+
+Do not put secrets in frontend environment variables that are bundled into browser code.
+
+Do not collect unnecessary personal information.
+
+Do not request notification permissions immediately on page load.
+
+Do not create fake account functionality.
+
+Do not claim cloud synchronisation without implementing it.
+
+Validate user-controlled input.
+
+Use safe rendering practices.
+
+Protect user data against accidental loss.
+
+Clearly communicate where information is stored.
+
+---
+
+# 16 — PERFORMANCE ENGINEERING
+
+Visual quality must not come at the expense of performance.
+
+Use the latest appropriate browser capabilities without sacrificing compatibility.
+
+Optimise:
+
+- Initial rendering.
+- JavaScript execution.
+- Component updates.
+- Animation.
+- Background textures.
+- Image assets.
+- Font loading.
+- CSS complexity.
+- Memory usage.
+- Event listeners.
+- Scroll behaviour.
+
+Prefer transform and opacity for motion when appropriate.
+
+Avoid unnecessarily expensive continuous effects.
+
+Avoid excessive forced layout calculations.
+
+Use will-change selectively.
+
+Prevent layout shifts.
+
+Lazy-load appropriate noncritical resources.
+
+Aim for the following Core Web Vitals:
+
+- LCP: 2.5 seconds or less.
+- INP: below 200 milliseconds.
+- CLS: below 0.1.
+
+These are performance targets to verify, not numbers to assume.
+
+Test the animated visual environment on ordinary laptop and mobile hardware.
+
+A premium application must feel fast.
+
+---
+
+# 17 — POLISHED STATES AND MICRO-INTERACTIONS
+
+Pay attention to all the details that are easy to overlook.
+
+Design meaningful:
+
+- Loading states.
+- Empty states.
+- Error states.
+- Saving indicators.
+- Success feedback.
+- Disabled controls.
+- Tooltips.
+- Form validation.
+- Notifications.
+- Confirmation dialogs.
+- Hover states.
+- Focus states.
+- Press states.
+- Navigation transitions.
+- Search states.
+
+Do not leave unfinished or decorative-only controls.
+
+Every visible button should have a meaningful action.
+
+Every interactive component should have a clear purpose.
+
+Ensure that user actions produce understandable feedback.
+
+---
+
+# 18 — QUALITY ASSURANCE
+
+Do not stop when the application merely renders.
+
+Actually verify the implementation.
+
+Use the live preview and available development tools.
+
+Test the core user journeys.
+
+Inspect:
+
+- Build errors.
+- Console errors.
+- Broken imports.
+- Missing assets.
+- Broken routes.
+- Dead buttons.
+- Incorrect state updates.
+- Timer accuracy.
+- Data persistence.
+- Refresh behaviour.
+- Responsive layouts.
+- Keyboard access.
+- Reduced-motion behaviour.
+- Form validation.
+- Loading and empty states.
+
+Test the actual user experience rather than relying on static appearance.
+
+Run available checks, builds and tests.
+
+Fix issues discovered during testing.
+
+Do not report a test as successful unless it has actually been performed.
+
+Do not claim performance scores without measurement.
+
+---
+
+# 19 — DESIGN REVIEW: BE EXTREMELY CRITICAL
+
+After the implementation, review the product as though you are evaluating work submitted by another elite design and engineering team.
+
+Question everything.
+
+Ask:
+
+- Does the interface feel cohesive?
+- Is the visual identity distinctive?
+- Is the paper background genuinely refined?
+- Are cream tones integrated properly?
+- Does the typography look intentional?
+- Are the proportions correct?
+- Is spacing consistent?
+- Does each screen have a clear hierarchy?
+- Are any sections unnecessarily cluttered?
+- Do animations feel natural?
+- Are interactions immediate?
+- Are transitions interruptible where required?
+- Does mobile feel properly designed?
+- Are all controls functional?
+- Is the application genuinely useful?
+- Does the architecture remain maintainable?
+- Have any existing features been damaged?
+- Are there unnecessary dependencies?
+- Is performance being sacrificed for appearance?
+
+Identify weaknesses.
+
+Correct them.
+
+Repeat this review after meaningful improvements.
+
+Do not defend mediocre implementation.
+
+Do not consider something finished merely because it looks acceptable.
+
+---
+
+# 20 — THE IMPLEMENTATION MANDATE
+
+Follow this execution sequence.
+
+PHASE 1 — PROJECT INTELLIGENCE
+
+Inspect the existing project and the entire uploaded design reference.
+
+PHASE 2 — PRODUCT AUDIT
+
+Understand existing functionality, design strengths, technical weaknesses and improvement opportunities.
+
+PHASE 3 — DESIGN DIRECTION
+
+Establish the refined visual direction and centralised design system.
+
+PHASE 4 — VISUAL FOUNDATION
+
+Refine the background, grain, gradients, cream surfaces, typography, composition and component styling.
+
+PHASE 5 — PRODUCT DEVELOPMENT
+
+Improve existing functionality and implement the most valuable missing capabilities.
+
+PHASE 6 — INTERACTION ENGINEERING
+
+Implement high-quality interactions, motion, transitions and feedback.
+
+PHASE 7 — ARCHITECTURE AND RELIABILITY
+
+Improve state management, data persistence, validation and maintainability.
+
+PHASE 8 — RESPONSIVENESS AND ACCESSIBILITY
+
+Refine the experience across viewports and user preferences.
+
+PHASE 9 — PERFORMANCE OPTIMISATION
+
+Identify and address unnecessary rendering costs, expensive effects and technical bottlenecks.
+
+PHASE 10 — FINAL QUALITY ASSURANCE
+
+Run the application, test actual flows, resolve discovered issues and perform a final design review.
+
+IMPORTANT:
+
+These phases are an execution framework, not an excuse to stop after producing a plan.
+
+Continue through implementation and testing in the current build task wherever the environment permits.
+
+Do not merely tell me what should be improved.
+
+Make the improvements.
+
+---
+
+# 21 — FINAL PRODUCT STANDARD
+
+The resulting StudySprint application must aim for exceptional quality across every dimension.
+
+VISUAL EXCELLENCE:
+An unmistakable identity, exceptionally refined surfaces, beautiful typography, rich gradients, visible tactile grain and precise composition.
+
+PRODUCT EXCELLENCE:
+Useful study workflows, meaningful functionality and an intuitive information architecture.
+
+INTERACTION EXCELLENCE:
+Immediate feedback, fluid movement, natural transitions and excellent responsiveness.
+
+ENGINEERING EXCELLENCE:
+Maintainable architecture, dependable state management, efficient rendering and reliable persistence.
+
+ACCESSIBILITY EXCELLENCE:
+Comfortable operation across devices, input methods and user preferences.
+
+PERFORMANCE EXCELLENCE:
+Fast loading, responsive interactions, smooth motion and efficient resource use.
+
+CONSISTENCY:
+Every part of the application should feel intentionally connected.
+
+COMPLETENESS:
+No dead controls, fake statistics, broken navigation, unfinished functionality or arbitrary decorative features masquerading as product improvements.
+
+---
+
+# 22 — FINAL DIRECTIVE
+
+I want you to approach this as an opportunity to produce your strongest possible work.
+
+Do not constrain yourself to conventional website design.
+
+Do not artificially simplify valuable ideas.
+
+Do not default to generic layouts.
+
+Do not stop at a visually acceptable result.
+
+Use your full design judgement, engineering capabilities, creative reasoning and available project context.
+
+Think deeply about every layer of the experience, from the overall product architecture down to the smallest interaction.
+
+Preserve what is already excellent.
+
+Improve everything that can genuinely be improved.
+
+Invent where innovation adds value.
+
+Be technically ambitious.
+
+Be visually ambitious.
+
+Be extremely attentive to detail.
+
+Be relentlessly critical of mediocre results.
+
+Build something that feels considered, coherent, original, powerful and genuinely useful.
+
+The standard is not merely to make StudySprint better than it was.
+
+The standard is to pursue the highest practical level of product, design and engineering excellence possible.
+
+**Do not build another productivity website. Build the StudySprint experience.**
+
+**No arbitrary ceiling. No unnecessary compromises. No half-finished work.**

@@ -1,0 +1,1187 @@
+/* StudySprint Insights · four-section information architecture */
+.insight-page {
+  --insight-line: var(--wp-border);
+  --insight-muted: var(--wp-ink-muted);
+  gap: clamp(28px, 3.2vw, 42px);
+}
+
+.insight-page-head {
+  align-items: flex-end;
+  padding-bottom: 2px;
+}
+
+.insight-page-head h1 {
+  letter-spacing: -0.045em;
+}
+
+.insight-source-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--wp-ink-muted);
+  font-size: 0.76rem;
+  padding: 8px 11px;
+  border: 1px solid var(--wp-border);
+  border-radius: 999px;
+  background: var(--wp-surface);
+  white-space: nowrap;
+}
+
+.insight-source-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wp-emerald);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--wp-emerald) 13%, transparent);
+}
+
+.insight-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  scroll-margin-top: 24px;
+}
+
+.insight-section-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+}
+
+.insight-section-index {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  flex: 0 0 29px;
+  margin-top: 2px;
+  border: 1px solid var(--wp-border-strong);
+  border-radius: 9px;
+  color: var(--wp-ink-muted);
+  font-family: var(--wp-font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  background: var(--wp-surface);
+}
+
+.insight-section-heading .wp-kicker {
+  margin: 0 0 3px;
+  font-size: 0.68rem;
+  letter-spacing: 0.095em;
+  text-transform: uppercase;
+}
+
+.insight-section-heading h2 {
+  margin: 0;
+  color: var(--wp-ink);
+  font-family: var(--wp-font-display);
+  font-size: clamp(1.13rem, 1.8vw, 1.38rem);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+
+.insight-section-heading p {
+  margin: 4px 0 0;
+  color: var(--wp-ink-muted);
+  font-size: 0.81rem;
+  line-height: 1.45;
+}
+
+.insight-overview-panel {
+  padding: 0;
+  overflow: hidden;
+}
+
+.insight-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid var(--wp-border);
+}
+
+.insight-metric {
+  min-width: 0;
+  padding: 21px 22px 19px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: relative;
+}
+
+.insight-metric + .insight-metric::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 22px;
+  bottom: 22px;
+  width: 1px;
+  background: var(--wp-border);
+}
+
+.insight-metric-label {
+  color: var(--wp-ink-muted);
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+}
+
+.insight-metric-value {
+  color: var(--wp-ink);
+  font-family: var(--wp-font-display);
+  font-size: clamp(1.45rem, 2.6vw, 2rem);
+  font-weight: 780;
+  letter-spacing: -0.055em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.insight-metric-total {
+  color: var(--wp-ink-muted);
+  font-size: 0.57em;
+  font-weight: 550;
+  letter-spacing: -0.02em;
+}
+
+.insight-metric-caption {
+  color: var(--wp-ink-muted);
+  font-size: 0.73rem;
+  line-height: 1.35;
+}
+
+.insight-weekly {
+  padding: 22px 23px 21px;
+}
+
+.insight-weekly-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.insight-weekly-head .wp-kicker {
+  font-size: 0.66rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.insight-weekly-head h3 {
+  margin: 2px 0 0;
+  color: var(--wp-ink);
+  font-family: var(--wp-font-display);
+  font-size: 1.12rem;
+  letter-spacing: -0.03em;
+}
+
+.insight-weekly-total {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.insight-weekly-total strong {
+  color: var(--wp-ink);
+  font-family: var(--wp-font-mono);
+  font-size: 1.1rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.insight-weekly-total span {
+  color: var(--wp-ink-muted);
+  font-size: 0.69rem;
+}
+
+.insight-weekly-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 17px 0 19px;
+  padding: 12px 0;
+  border-top: 1px solid var(--wp-border);
+  border-bottom: 1px solid var(--wp-border);
+}
+
+.insight-weekly-stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.insight-weekly-stats span {
+  color: var(--wp-ink-muted);
+  font-size: 0.69rem;
+}
+
+.insight-weekly-stats strong {
+  color: var(--wp-ink);
+  font-size: 0.86rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.insight-stacked-bar {
+  display: flex;
+  width: 100%;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--wp-surface-strong);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
+  gap: 2px;
+}
+
+.insight-stacked-segment {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  transition: width 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.insight-stacked-segment:first-child {
+  border-radius: 999px 0 0 999px;
+}
+
+.insight-stacked-segment:last-child {
+  border-radius: 0 999px 999px 0;
+}
+
+.insight-distribution-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 28px;
+  margin-top: 13px;
+}
+
+.insight-distribution-row {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 40px;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--wp-border) 72%, transparent);
+}
+
+.insight-distribution-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--wp-ink-secondary);
+  font-size: 0.78rem;
+}
+
+.insight-distribution-name i {
+  display: block;
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+}
+
+.insight-distribution-name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.insight-distribution-row > strong {
+  color: var(--wp-ink);
+  font-family: var(--wp-font-mono);
+  font-size: 0.75rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.insight-distribution-share {
+  color: var(--wp-ink-muted);
+  font-family: var(--wp-font-mono);
+  font-size: 0.69rem;
+  text-align: right;
+}
+
+.insight-empty-inline {
+  padding: 17px 0 3px;
+  color: var(--wp-ink-muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.insight-priority-panel {
+  --insight-priority-colour: var(--wp-cobalt);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(21px, 3vw, 30px);
+  border: 1px solid color-mix(in srgb, var(--insight-priority-colour) 25%, var(--wp-border));
+  border-radius: var(--wp-radius-xl);
+  background:
+    radial-gradient(ellipse at 12% 0%, color-mix(in srgb, var(--insight-priority-colour) 16%, transparent), transparent 48%),
+    linear-gradient(135deg, var(--wp-surface-strong), var(--wp-surface));
+  box-shadow: var(--ss-glass-finish-content);
+}
+
+.insight-priority-glow {
+  position: absolute;
+  z-index: -1;
+  width: 300px;
+  height: 220px;
+  top: -145px;
+  left: 18%;
+  border-radius: 50%;
+  background: var(--insight-priority-colour);
+  opacity: 0.11;
+  filter: blur(75px);
+  pointer-events: none;
+}
+
+.insight-priority-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+.insight-priority-label {
+  color: var(--wp-ink-muted);
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.insight-priority-index {
+  padding: 5px 9px;
+  border: 1px solid color-mix(in srgb, var(--insight-priority-colour) 35%, var(--wp-border));
+  border-radius: 999px;
+  color: var(--insight-priority-colour);
+  background: color-mix(in srgb, var(--insight-priority-colour) 8%, transparent);
+  font-family: var(--wp-font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.insight-priority-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(145px, 0.7fr) minmax(155px, 0.72fr);
+  align-items: center;
+  gap: clamp(18px, 3vw, 34px);
+}
+
+.insight-priority-subject {
+  color: var(--insight-priority-colour);
+  font-family: var(--wp-font-display);
+  font-size: clamp(1.55rem, 3vw, 2.2rem);
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 1.05;
+}
+
+.insight-priority-main h3 {
+  max-width: 28ch;
+  margin: 8px 0 17px;
+  color: var(--wp-ink-secondary);
+  font-size: 0.88rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.insight-review-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--wp-ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: gap 180ms ease, color 180ms ease;
+}
+
+.insight-review-link:hover {
+  gap: 12px;
+  color: var(--insight-priority-colour);
+}
+
+.insight-priority-score {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 3px 0 3px clamp(17px, 2vw, 25px);
+  border-left: 1px solid var(--wp-border);
+}
+
+.insight-priority-score > strong {
+  color: var(--wp-ink);
+  font-family: var(--wp-font-display);
+  font-size: clamp(2.3rem, 4vw, 3.2rem);
+  font-weight: 800;
+  letter-spacing: -0.075em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.insight-priority-score > span {
+  color: var(--wp-ink-muted);
+  font-size: 0.69rem;
+}
+
+.insight-confidence-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  width: 88px;
+  height: 7px;
+  margin-top: 6px;
+}
+
+.insight-confidence-segment {
+  position: relative;
+  display: block;
+  flex: 1 1 0;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--wp-ink-muted) 18%, transparent);
+}
+
+.insight-confidence-segment > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition: width 550ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.insight-priority-details {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding-left: clamp(17px, 2vw, 25px);
+  border-left: 1px solid var(--wp-border);
+}
+
+.insight-priority-details > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.insight-priority-details span {
+  color: var(--wp-ink-muted);
+  font-size: 0.67rem;
+}
+
+.insight-priority-details strong {
+  color: var(--wp-ink);
+  font-family: var(--wp-font-mono);
+  font-size: 0.81rem;
+  font-weight: 650;
+}
+
+.insight-priority-empty h3 {
+  margin: 5px 0;
+  color: var(--wp-ink);
+  font-family: var(--wp-font-display);
+  font-size: 1.2rem;
+}
+
+.insight-priority-empty p {
+  max-width: 55ch;
+  margin: 0 0 14px;
+  color: var(--wp-ink-muted);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.insight-confidence-disclaimer {
+  margin: -5px 0 0;
+  color: var(--wp-ink-muted);
+  font-size: 0.69rem;
+  line-height: 1.45;
+}
+
+.insight-subject-panel {
+  padding: 5px 18px 0;
+  overflow: hidden;
+}
+
+.insight-subject-table-head,
+.insight-subject-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.45fr) minmax(130px, 1fr) minmax(85px, 0.72fr) minmax(65px, 0.5fr) minmax(105px, 0.75fr);
+  align-items: center;
+  column-gap: 15px;
+}
+
+.insight-subject-table-head {
+  min-height: 39px;
+  color: var(--wp-ink-muted);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--wp-border);
+}
+
+.insight-subject-row {
+  min-height: 69px;
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--wp-border) 76%, transparent);
+  transition: background 160ms ease, padding 160ms ease;
+}
+
+.insight-subject-row:last-child {
+  border-bottom: 0;
+}
+
+.insight-subject-row:hover {
+  background: color-mix(in srgb, var(--insight-subject-colour) 5%, transparent);
+}
+
+.insight-subject-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.insight-subject-name > i {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  background: var(--insight-subject-colour);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--insight-subject-colour) 11%, transparent);
+}
+
+.insight-subject-name > span {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.insight-subject-name strong {
+  color: var(--wp-ink);
+  font-size: 0.81rem;
+  font-weight: 700;
+}
+
+.insight-subject-name small {
+  color: var(--wp-ink-muted);
+  font-family: var(--wp-font-mono);
+  font-size: 0.59rem;
+}
+
+.insight-subject-confidence {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.insight-subject-confidence > strong {
+  color: var(--wp-ink);
+  font-family: var(--wp-font-mono);
+  font-size: 0.77rem;
+  font-weight: 700;
+}
+
+.insight-subject-confidence > strong small {
+  color: var(--wp-ink-muted);
+  font-size: 0.65rem;
+  font-weight: 500;
+}
+
+.insight-subject-confidence .insight-confidence-meter {
+  width: 70px;
+  height: 5px;
+  margin-top: 1px;
+}
+
+.insight-subject-time,
+.insight-subject-sessions {
+  color: var(--wp-ink-secondary);
+  font-family: var(--wp-font-mono);
+  font-size: 0.76rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.insight-subject-date {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--wp-ink-muted);
+  font-size: 0.74rem;
+  white-space: nowrap;
+}
+
+.insight-subject-date svg {
+  opacity: 0;
+  color: var(--insight-subject-colour);
+  transform: translateX(-3px);
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.insight-subject-row:hover .insight-subject-date svg {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.insight-unexplored {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0 17px;
+  border-top: 1px solid var(--wp-border);
+}
+
+.insight-unexplored-label {
+  color: var(--wp-ink-secondary);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.insight-unexplored p {
+  margin: 3px 0 0;
+  color: var(--wp-ink-muted);
+  font-size: 0.68rem;
+}
+
+.insight-unexplored-list {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.insight-unexplored-chip {
+  padding: 5px 9px;
+  border: 1px solid var(--wp-border);
+  border-radius: 999px;
+  color: var(--wp-ink-muted);
+  background: var(--wp-surface-strong);
+  font-size: 0.68rem;
+  text-decoration: none;
+  transition: border-color 160ms ease, color 160ms ease;
+}
+
+.insight-unexplored-chip:hover {
+  color: var(--wp-ink);
+  border-color: var(--wp-border-strong);
+}
+
+.insight-watchlist-panel {
+  padding: 3px 18px;
+}
+
+.insight-watchlist-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.insight-topic-row {
+  display: grid;
+  grid-template-columns: 7px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 13px;
+  min-height: 76px;
+  padding: 12px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--wp-border) 76%, transparent);
+}
+
+.insight-topic-row:last-child {
+  border-bottom: 0;
+}
+
+.insight-topic-marker {
+  width: 6px;
+  height: 32px;
+  border-radius: 99px;
+  opacity: 0.8;
+}
+
+.insight-topic-content {
+  min-width: 0;
+}
+
+.insight-topic-content > strong {
+  display: block;
+  color: var(--wp-ink);
+  font-size: 0.83rem;
+  font-weight: 680;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.insight-topic-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 5px;
+  color: var(--wp-ink-muted);
+  font-size: 0.69rem;
+}
+
+.insight-topic-meta > span:first-child {
+  color: var(--wp-ink-secondary);
+  font-weight: 650;
+}
+
+.insight-topic-dot {
+  opacity: 0.55;
+}
+
+.insight-topic-action {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-width: 120px;
+}
+
+.insight-revise-button,
+.insight-scheduled-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 9px;
+  border: 1px solid var(--wp-border);
+  border-radius: 9px;
+  background: var(--wp-surface-strong);
+  color: var(--wp-ink-secondary);
+  font: inherit;
+  font-size: 0.69rem;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+.insight-revise-button:hover,
+.insight-scheduled-status:hover {
+  border-color: var(--wp-border-strong);
+  background: var(--wp-surface);
+  color: var(--wp-ink);
+  transform: translateY(-1px);
+}
+
+.insight-scheduled-status {
+  color: var(--wp-emerald);
+  border-color: color-mix(in srgb, var(--wp-emerald) 24%, var(--wp-border));
+  background: color-mix(in srgb, var(--wp-emerald) 6%, var(--wp-surface));
+}
+
+.insight-watchlist-empty {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 19px 0;
+}
+
+.insight-empty-mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border-radius: 50%;
+  color: var(--wp-emerald);
+  background: color-mix(in srgb, var(--wp-emerald) 11%, transparent);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.insight-watchlist-empty strong {
+  color: var(--wp-ink);
+  font-size: 0.8rem;
+}
+
+.insight-watchlist-empty p {
+  margin: 3px 0 0;
+  color: var(--wp-ink-muted);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 1080px) {
+  .insight-priority-content {
+    grid-template-columns: minmax(0, 1fr) minmax(130px, 0.55fr);
+  }
+
+  .insight-priority-details {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 15px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--wp-border);
+  }
+}
+
+@media (max-width: 820px) {
+  .insight-metric {
+    padding: 18px 16px;
+  }
+
+  .insight-subject-table-head,
+  .insight-subject-row {
+    grid-template-columns: minmax(125px, 1.25fr) minmax(105px, 1fr) minmax(70px, 0.65fr) minmax(55px, 0.45fr);
+  }
+
+  .insight-subject-table-head > :last-child,
+  .insight-subject-date {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .insight-page {
+    gap: 27px;
+  }
+
+  .insight-page-head {
+    align-items: flex-start;
+  }
+
+  .insight-source-note {
+    font-size: 0.67rem;
+    padding: 6px 9px;
+  }
+
+  .insight-section-heading {
+    gap: 10px;
+  }
+
+  .insight-section-index {
+    width: 26px;
+    height: 26px;
+    flex-basis: 26px;
+    border-radius: 8px;
+  }
+
+  .insight-metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .insight-metric {
+    padding: 16px 15px;
+  }
+
+  .insight-metric:nth-child(3)::before {
+    display: none;
+  }
+
+  .insight-metric:nth-child(n + 3) {
+    border-top: 1px solid var(--wp-border);
+  }
+
+  .insight-metric-value {
+    font-size: 1.55rem;
+  }
+
+  .insight-metric-caption {
+    font-size: 0.67rem;
+  }
+
+  .insight-weekly {
+    padding: 18px 15px;
+  }
+
+  .insight-weekly-stats {
+    gap: 8px;
+  }
+
+  .insight-weekly-stats strong {
+    font-size: 0.78rem;
+  }
+
+  .insight-distribution-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .insight-priority-content {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 17px;
+  }
+
+  .insight-priority-score {
+    padding-left: 14px;
+  }
+
+  .insight-priority-score > strong {
+    font-size: 2.35rem;
+  }
+
+  .insight-priority-details {
+    gap: 10px;
+  }
+
+  .insight-priority-details strong {
+    font-size: 0.73rem;
+  }
+
+  .insight-subject-panel {
+    padding: 4px 12px 0;
+  }
+
+  .insight-subject-table-head {
+    display: none;
+  }
+
+  .insight-subject-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+    min-height: 0;
+    padding: 13px 2px;
+  }
+
+  .insight-subject-name {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .insight-subject-confidence {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-items: flex-end;
+  }
+
+  .insight-subject-time {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: 0.69rem;
+  }
+
+  .insight-subject-time::before {
+    content: "Study time · ";
+    color: var(--wp-ink-muted);
+    font-family: var(--wp-font-sans);
+    font-size: 0.66rem;
+    font-weight: 500;
+  }
+
+  .insight-subject-sessions,
+  .insight-subject-date {
+    display: none;
+  }
+
+  .insight-subject-confidence .insight-confidence-meter {
+    width: 65px;
+  }
+
+  .insight-unexplored {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .insight-unexplored-list {
+    justify-content: flex-start;
+  }
+
+  .insight-watchlist-panel {
+    padding: 2px 13px;
+  }
+
+  .insight-topic-row {
+    grid-template-columns: 5px minmax(0, 1fr);
+    gap: 10px;
+    padding: 13px 0;
+  }
+
+  .insight-topic-action {
+    grid-column: 2;
+    justify-content: flex-start;
+    min-width: 0;
+    margin-top: 1px;
+  }
+
+  .insight-topic-meta {
+    gap: 5px;
+    font-size: 0.65rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .insight-priority-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .insight-priority-score {
+    padding: 13px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--wp-border);
+  }
+
+  .insight-priority-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .insight-weekly-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .insight-stacked-segment,
+  .insight-confidence-segment > span,
+  .insight-review-link,
+  .insight-subject-row,
+  .insight-subject-date svg,
+  .insight-revise-button,
+  .insight-scheduled-status {
+    transition: none !important;
+  }
+}
+
+
+/* Final refinement pass: calmer hierarchy, clearer table rhythm. */
+.insight-page-head {
+  padding-bottom: 7px;
+}
+
+.insight-source-note {
+  background: color-mix(in srgb, var(--wp-surface) 76%, transparent);
+}
+
+.insight-metric {
+  padding-top: 23px;
+  padding-bottom: 22px;
+}
+
+.insight-metric-value {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.insight-weekly-stats > div + div {
+  padding-left: 16px;
+  border-left: 1px solid var(--wp-border);
+}
+
+.insight-stacked-bar {
+  height: 14px;
+  gap: 1px;
+}
+
+.insight-stacked-segment {
+  position: relative;
+}
+
+.insight-stacked-segment::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255,255,255,.20), transparent 70%);
+  pointer-events: none;
+}
+
+.insight-distribution-row {
+  grid-template-columns: minmax(0, 1fr) auto 42px;
+}
+
+.insight-priority-panel {
+  background:
+    radial-gradient(ellipse at 10% 0%, color-mix(in srgb, var(--insight-priority-colour) 18%, transparent), transparent 55%),
+    linear-gradient(145deg, color-mix(in srgb, var(--wp-surface-strong) 90%, var(--insight-priority-colour) 4%), var(--wp-surface));
+}
+
+.insight-priority-glow {
+  opacity: .14;
+  filter: blur(82px);
+}
+
+.insight-priority-score > strong {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.insight-subject-panel {
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+.insight-subject-table-head,
+.insight-subject-row {
+  grid-template-columns: minmax(150px, 1.35fr) minmax(120px, .95fr) minmax(88px, .72fr) minmax(64px, .48fr) minmax(100px, .70fr);
+}
+
+.insight-subject-row {
+  min-height: 72px;
+}
+
+.insight-subject-row:focus-visible,
+.insight-unexplored-chip:focus-visible,
+.insight-review-link:focus-visible,
+.insight-revise-button:focus-visible,
+.insight-scheduled-status:focus-visible {
+  outline: 2px solid var(--wp-cobalt);
+  outline-offset: 3px;
+}
+
+.insight-subject-confidence .insight-confidence-meter {
+  width: 82px;
+}
+
+.insight-subject-name > span {
+  gap: 0;
+}
+
+.insight-subject-date {
+  justify-content: flex-start;
+}
+
+.insight-topic-row {
+  transition: background 160ms ease;
+}
+
+.insight-topic-row:hover {
+  background: color-mix(in srgb, var(--wp-ink) 2.5%, transparent);
+}
+
+.insight-topic-marker {
+  width: 4px;
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.insight-topic-row:hover .insight-topic-marker {
+  opacity: 1;
+  transform: scaleY(1.12);
+}
+
+@media (max-width: 820px) {
+  .insight-subject-table-head,
+  .insight-subject-row {
+    grid-template-columns: minmax(125px, 1.2fr) minmax(105px, 1fr) minmax(72px, .65fr) minmax(54px, .4fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .insight-weekly-stats > div + div {
+    padding-left: 9px;
+  }
+
+  .insight-subject-panel {
+    padding-left: 13px;
+    padding-right: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .insight-topic-row,
+  .insight-topic-marker {
+    transition: none !important;
+  }
+}
