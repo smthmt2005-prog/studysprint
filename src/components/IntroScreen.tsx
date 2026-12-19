@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import './IntroScreen.css';
 import { INTRO_ASSETS } from '@/data/introAssets';
 import { playClickSnap } from '@/utils/introAudio';
 
@@ -342,7 +343,9 @@ export function IntroScreen({ onStartStudying, soundEnabled }: IntroScreenProps)
   ];
 
   return (
-    <div className="relative w-full min-h-screen overflow-hidden">
+    <div className="ss-intro-root">
+      <div className="ss-intro-ambient-bg" aria-hidden="true" />
+      <div className="ss-intro-grain" aria-hidden="true" />
       {/* Concentric Squircle-in-Squircle Tunnel Field */}
       <div className="ss-squircle-field" aria-hidden="true">
         {Array.from({ length: 10 }, (_, i) => {
@@ -364,7 +367,7 @@ export function IntroScreen({ onStartStudying, soundEnabled }: IntroScreenProps)
       </div>
 
       {/* Main Intro Stage */}
-      <main className="fixed inset-0 z-10 flex flex-col items-center justify-center p-8">
+      <main className="ss-intro-stage">
         <div
           ref={plaqueRef}
           onClick={handlePlaqueClick}
@@ -377,7 +380,7 @@ export function IntroScreen({ onStartStudying, soundEnabled }: IntroScreenProps)
           role="button"
           tabIndex={0}
           aria-label="StudySprint emblem — click for ripple pulse"
-          className="ss-glass-plaque focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#12161f]"
+          className="ss-glass-plaque ss-intro-plaque"
         >
           <div ref={auraRef} className="ss-audio-aura" />
           <div ref={sheenRef} className="ss-sheen-sweep" />
@@ -446,11 +449,11 @@ export function IntroScreen({ onStartStudying, soundEnabled }: IntroScreenProps)
                 />
               </>
             ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center text-center select-none">
-                <div className="font-display text-5xl sm:text-6xl font-bold tracking-tight text-[#12161f]">
+              <div className="ss-intro-logo-fallback">
+                <div className="ss-intro-wordmark-study">
                   Study
                 </div>
-                <div className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-[#c97f00] -mt-1">
+                <div className="ss-intro-wordmark-sprint">
                   Sprint
                 </div>
               </div>
