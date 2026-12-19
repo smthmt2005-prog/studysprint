@@ -3,12 +3,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import "./IntroScreen.css";
 import { ALL_INTRO_LAYER_URLS, INTRO_ASSETS, INTRO_WINGS } from "@/data/introAssets";
 import {
-  getIntroAudioEnergy,
-  playClickJingle,
+  getIntroAudioEnvelope,
+  INTRO_AUDIO_DURATION_S,
   playClickSnap,
-  playIntroSwell,
+  playIntroTrack,
   playStartChime,
-  stopIntroSwell,
+  preloadIntroAudio,
+  stopIntroTrack,
 } from "@/utils/introAudio";
 
 interface IntroScreenProps {
@@ -22,7 +23,7 @@ interface IntroScreenProps {
 const EXIT_DURATION_MS = 460;
 const RING_COUNT = 10;
 const SPARK_COUNT = 8;
-const TIMELINE_END_S = 7.6;
+const TIMELINE_END_S = INTRO_AUDIO_DURATION_S;
 
 // Continuous, C1-smooth easing curves (exact original math)
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -80,12 +81,14 @@ export function IntroScreen({
   const startedRef = useRef(false);
   const isPlayingRef = useRef(false);
   const introSettledRef = useRef(false);
-  const jingleTriggeredRef = useRef(false);
   const btnShownRef = useRef(reducedMotion);
   const rafRef = useRef<number | null>(null);
   const clickRafRef = useRef<number | null>(null);
   const exitTimerRef = useRef<number | null>(null);
   const startTimeRef = useRef(0);
+  const activeAudioRef = useRef<HTMLAudioElement | null>(null);
+  const audioTimeStartFallbackRef = useRef(0);
+  const runIdRef = useRef(0);
 
   const renderClickBurst = useCallback((progress: number) => {
     const p = clamp01(progress);
@@ -111,7 +114,6 @@ export function IntroScreen({
 
   const resetVisuals = useCallback(() => {
     introSettledRef.current = false;
-    jingleTriggeredRef.current = false;
     btnShownRef.current = false;
     setBtnVisible(false);
 
@@ -188,11 +190,11 @@ export function IntroScreen({
   }, []);
 
   /**
-   * Exact original C1-continuous choreography:
+   * Exact C1-continuous choreography synced to `StudySprintIntroFinal_621d1570.mp3` (5.80s):
    *  - 0.00s -> 1.15s: Fluid emergence (nib glides up into focus, 5 wings unfurl like liquid gold, cap hovers)
    *  - 1.15s -> 1.63s: Magnetic poise (wings hold a graceful upward breath; diagonal glass sheen sweeps)
-   *  - 1.63s -> 1.70s: THE CLICK & FINAL SHAPE SNAP (cap + wings + SPRINT lock simultaneously at 1.70s)
-   *  - 1.70s -> 7.60s: Critically-damped settle, seamless crossfade into master logo, gentle living breath
+   *  - 1.62s -> 1.70s: THE CLICK & FINAL SHAPE SNAP (cap + wings + SPRINT lock simultaneously at 1.70s)
+   *  - 1.70s -> 5.80s: Critically-damped settle, seamless crossfade into master logo, gentle living breath finishing at 5.80s
    */
   const renderFrame = useCallback(
     (t: number) => {
@@ -247,11 +249,16 @@ export function IntroScreen({
         sprintRef.current.style.transform = `translate3d(${lerp(-18, 0, sprintP).toFixed(2)}px, 0, 0) scale(${lerp(0.95, 1, sprintP).toFixed(4)})`;
       }
 
+      // Smoothly damp idle breathing down to exact rest as the 5.80s track finishes
+      const idleEnv =
+        t >= 2.2
+          ? smoothstep((t - 2.2) / 0.8) * (1 - smoothstep((t - 5.25) / 0.55))
+          : 0;
+
       // 5. Unified Master Logo snaps in with critically-damped spring + subtle living breath
       if (finalLogoRef.current) {
         if (t >= 1.7) {
-          const idleBreath =
-            t >= 2.2 ? Math.sin((t - 2.2) * 1.8) * 0.008 * smoothstep((t - 2.2) / 0.8) : 0;
+          const idleBreath = Math.sin((t - 2.2) * 1.8) * 0.008 * idleEnv;
           const snapScale = 1 + settleSpring * 0.032 + idleBreath;
           const flashBright = 1 + Math.max(0, 1 - (t - 1.7) / 0.22) * 0.32;
           finalLogoRef.current.style.opacity = String(finalAlpha);
@@ -273,14 +280,11 @@ export function IntroScreen({
         }
       }
 
-      // 7. At 1.70s click: Shockwave ring + radial sparks + flash + plaque weighted recoil + lock jingle
-      if (t >= 1.7 && !jingleTriggeredRef.current) {
-        jingleTriggeredRef.current = true;
-        playClickJingle(soundEnabledRef.current);
-      }
+      // 7. At 1.70s click: Shockwave ring + radial sparks + flash + plaque weighted recoil
+      // (Audio transient lives natively inside StudySprintIntroFinal_621d1570.mp3 — no synthetic overlap)
       if (t >= 1.7 && t <= 2.38) {
         renderClickBurst((t - 1.7) / 0.68);
-      } else if (t < 1.7) {
+      } else {
         renderClickBurst(0);
       }
       if (plaqueRef.current) {
@@ -288,16 +292,11 @@ export function IntroScreen({
         plaqueRef.current.style.transform = `translate3d(0, ${(plaqueRecoil * 4.5).toFixed(2)}px, 0) scale(${(1 - plaqueRecoil * 0.016).toFixed(4)})`;
       }
 
-      // 8. Real-time audio-reactive aura glow (falls back cleanly to envelope curve)
+      // 8. Ambient aura glow driven by the measured StudySprintIntroFinal_621d1570.mp3 envelope
       if (audioAuraRef.current) {
-        const energy = getIntroAudioEnergy();
-        const envFallback =
-          t < 1.15
-            ? smoothstep(t / 1.15) * 0.65
-            : Math.max(0, 0.85 * Math.exp(-(t - 1.15) * 0.62));
-        const glow = energy > 0.02 ? energy * 1.15 : envFallback;
-        audioAuraRef.current.style.opacity = clamp01(glow * 0.88).toFixed(3);
-        audioAuraRef.current.style.transform = `scale(${(0.78 + glow * 0.32).toFixed(3)})`;
+        const glow = getIntroAudioEnvelope(t);
+        audioAuraRef.current.style.opacity = clamp01(glow * 0.92).toFixed(3);
+        audioAuraRef.current.style.transform = `scale(${(0.78 + glow * 0.34).toFixed(3)})`;
       }
 
       // 9. Concentric squircle-in-squircle tunnel ripple
@@ -309,10 +308,7 @@ export function IntroScreen({
         const rippleDt = t - (1.7 + i * 0.045);
         const rippleSpring = rippleDt > 0 ? dampedSpring(rippleDt, 14, 8.5) : 0;
         const rippleFlash = rippleDt > 0 ? Math.max(0, 1 - rippleDt / 0.55) : 0;
-        const idleWave =
-          t >= 2.2
-            ? Math.sin((t - 2.2) * 1.6 - i * 0.45) * 0.009 * smoothstep((t - 2.2) / 0.8)
-            : 0;
+        const idleWave = Math.sin((t - 2.2) * 1.6 - i * 0.45) * 0.009 * idleEnv;
         const sc =
           lerp(0.92, 1, easeOutQuart((t - i * 0.065) / 0.85)) * poiseTighten +
           rippleSpring * 0.022 +
@@ -346,26 +342,61 @@ export function IntroScreen({
       }
 
       resetVisuals();
+      activeAudioRef.current = null;
+      const runId = ++runIdRef.current;
 
-      // Start sound right alongside the visual timeline
+      // Start the single MP3 track right at t = 0.00s.
+      // When allowed, audio.currentTime becomes the authoritative clock so the 1.70s click never drifts.
+      let audioEl: HTMLAudioElement | null = null;
       if (soundEnabledRef.current) {
-        const started = await playIntroSwell(true);
-        setNeedsAudioUnlock(!started);
+        audioEl = await playIntroTrack(true);
+        if (runId !== runIdRef.current || startedRef.current) {
+          if (audioEl && !startedRef.current) stopIntroTrack(0);
+          return;
+        }
+        setNeedsAudioUnlock(audioEl === null);
       } else {
+        stopIntroTrack(0);
         setNeedsAudioUnlock(false);
       }
 
-      // Guard if component unmounted or started exiting during async audio unlock
-      if (startedRef.current) return;
+      // Guard if component unmounted, restarted, or started exiting during async audio start
+      if (runId !== runIdRef.current || startedRef.current) {
+        if (audioEl) stopIntroTrack(0);
+        return;
+      }
 
+      activeAudioRef.current = audioEl;
       isPlayingRef.current = true;
       startTimeRef.current = performance.now();
+      audioTimeStartFallbackRef.current = 0;
 
       const tick = (now: number) => {
         if (!isPlayingRef.current || startedRef.current) return;
-        const t = (now - startTimeRef.current) / 1000;
-        renderFrame(t);
-        if (t < TIMELINE_END_S) {
+
+        const audio = activeAudioRef.current;
+        let t: number;
+
+        if (audio && !audio.ended) {
+          if (!audio.paused) {
+            t = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+            audioTimeStartFallbackRef.current = t;
+            startTimeRef.current = now;
+          } else {
+            // Audio was paused externally (e.g., tab switch/OS interruption); keep timeline moving cleanly.
+            t = audioTimeStartFallbackRef.current + (now - startTimeRef.current) / 1000;
+          }
+        } else if (audio && audio.ended) {
+          t = TIMELINE_END_S;
+        } else {
+          // Fallback clock used only when muted or browser autoplay is blocked until first tap/click.
+          t = (now - startTimeRef.current) / 1000;
+        }
+
+        const clampedT = Math.min(TIMELINE_END_S, Math.max(0, t));
+        renderFrame(clampedT);
+
+        if (clampedT < TIMELINE_END_S && !(audio && audio.ended)) {
           rafRef.current = requestAnimationFrame(tick);
         } else {
           isPlayingRef.current = false;
@@ -373,8 +404,7 @@ export function IntroScreen({
         }
       };
 
-      // First frame right away so zero flicker occurs after gesture replay
-      if (fromUserGesture) {
+      if (fromUserGesture || audioEl) {
         renderFrame(0);
       }
       rafRef.current = requestAnimationFrame(tick);
@@ -382,7 +412,7 @@ export function IntroScreen({
     [applySettledFrame, reducedMotion, renderFrame, resetVisuals],
   );
 
-  // Preload & decode the 9 local PNG layers cleanly before starting t = 0
+  // Preload & decode the 9 local PNG layers + intro MP3 cleanly before starting t = 0
   useEffect(() => {
     let cancelled = false;
 
@@ -390,6 +420,8 @@ export function IntroScreen({
       applySettledFrame();
       return;
     }
+
+    preloadIntroAudio();
 
     const preloadLayers = () => {
       const decoders = ALL_INTRO_LAYER_URLS.map(
@@ -416,8 +448,10 @@ export function IntroScreen({
 
     return () => {
       cancelled = true;
+      runIdRef.current += 1;
       isPlayingRef.current = false;
-      stopIntroSwell(0.08);
+      activeAudioRef.current = null;
+      stopIntroTrack(0.08);
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
       if (clickRafRef.current !== null) cancelAnimationFrame(clickRafRef.current);
       if (exitTimerRef.current !== null) window.clearTimeout(exitTimerRef.current);
@@ -427,8 +461,10 @@ export function IntroScreen({
   const handleLaunch = useCallback(() => {
     if (startedRef.current) return;
     startedRef.current = true;
+    runIdRef.current += 1;
     isPlayingRef.current = false;
-    stopIntroSwell(0.12);
+    activeAudioRef.current = null;
+    stopIntroTrack(0.14);
     if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     if (clickRafRef.current !== null) cancelAnimationFrame(clickRafRef.current);
 
@@ -499,8 +535,27 @@ export function IntroScreen({
     }
   }, [btnVisible]);
 
+  const handleBackdropPointerDown = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      if (!needsAudioUnlock || !soundEnabledRef.current || startedRef.current) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target?.closest(".ss-start-btn") ||
+        target?.closest(".ss-glass-plaque") ||
+        target?.closest(".ss-intro-sound-prompt")
+      ) {
+        return;
+      }
+      void startIntro(true);
+    },
+    [needsAudioUnlock, startIntro],
+  );
+
   return (
-    <div className={`ss-intro-root ${dark ? "is-dark" : ""} ${isExiting ? "is-exiting" : ""}`}>
+    <div
+      className={`ss-intro-root ${dark ? "is-dark" : ""} ${isExiting ? "is-exiting" : ""}`}
+      onPointerDown={handleBackdropPointerDown}
+    >
       <div className="ss-intro-ambient-bg" aria-hidden="true" />
       <div className="ss-intro-grain" aria-hidden="true" />
 

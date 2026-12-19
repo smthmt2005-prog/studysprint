@@ -8,6 +8,7 @@ export const INTRO_ASSETS = {
   cap: "/assets/intro/cap.png",
   sprint: "/assets/intro/sprint.png",
   finalLogo: "/assets/intro/final-logo.png",
+  introAudio: "/assets/aistudio/StudySprintIntroFinal_621d1570.mp3",
 } as const;
 
 export const INTRO_WINGS = [
