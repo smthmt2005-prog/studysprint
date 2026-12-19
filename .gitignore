@@ -1,5 +1,10 @@
 node_modules/
 dist/
+coverage/
+.env
+.env.local
+.env.*.local
+!.env.example
 .DS_Store
 *.log
 .studysprint-source.tar.gz

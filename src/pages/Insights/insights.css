@@ -15,24 +15,11 @@
 }
 
 .insight-source-note {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
   color: var(--wp-ink-muted);
-  font-size: 0.76rem;
-  padding: 8px 11px;
-  border: 1px solid var(--wp-border);
-  border-radius: 999px;
-  background: var(--wp-surface);
+  font-size: 0.8rem;
+  font-weight: 500;
   white-space: nowrap;
-}
-
-.insight-source-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--wp-emerald);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--wp-emerald) 13%, transparent);
+  padding-bottom: 4px;
 }
 
 .insight-section {
@@ -239,7 +226,7 @@
   display: block;
   height: 100%;
   min-width: 0;
-  transition: width 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: width 420ms var(--ss-ease-silk);
 }
 
 .insight-stacked-segment:first-child {
@@ -329,14 +316,17 @@
 .insight-priority-glow {
   position: absolute;
   z-index: -1;
-  width: 300px;
-  height: 220px;
-  top: -145px;
-  left: 18%;
+  width: 440px;
+  height: 320px;
+  top: -175px;
+  left: 12%;
   border-radius: 50%;
-  background: var(--insight-priority-colour);
-  opacity: 0.11;
-  filter: blur(75px);
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    color-mix(in srgb, var(--insight-priority-colour) 26%, transparent) 0%,
+    color-mix(in srgb, var(--insight-priority-colour) 10%, transparent) 38%,
+    transparent 72%
+  );
   pointer-events: none;
 }
 
@@ -401,12 +391,19 @@
   font-size: 0.78rem;
   font-weight: 700;
   text-decoration: none;
-  transition: gap 180ms ease, color 180ms ease;
+  transition: color 180ms var(--ss-ease-silk);
+}
+
+.insight-review-link svg {
+  transition: transform 200ms var(--ss-ease-silk);
 }
 
 .insight-review-link:hover {
-  gap: 12px;
   color: var(--insight-priority-colour);
+}
+
+.insight-review-link:hover svg {
+  transform: translate3d(4px, 0, 0);
 }
 
 .insight-priority-score {
@@ -456,7 +453,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  transition: width 550ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: width 420ms var(--ss-ease-silk);
 }
 
 .insight-priority-details {
@@ -535,7 +532,7 @@
   color: inherit;
   text-decoration: none;
   border-bottom: 1px solid color-mix(in srgb, var(--wp-border) 76%, transparent);
-  transition: background 160ms ease, padding 160ms ease;
+  transition: background 160ms ease;
 }
 
 .insight-subject-row:last-child {
@@ -741,7 +738,7 @@
 }
 
 .insight-topic-dot {
-  opacity: 0.55;
+  opacity: 0.78;
 }
 
 .insight-topic-action {
@@ -859,8 +856,9 @@
   }
 
   .insight-source-note {
-    font-size: 0.67rem;
-    padding: 6px 9px;
+    font-size: 0.74rem;
+    padding-bottom: 0;
+    white-space: normal;
   }
 
   .insight-section-heading {
@@ -970,7 +968,7 @@
   .insight-subject-time::before {
     content: "Study time · ";
     color: var(--wp-ink-muted);
-    font-family: var(--wp-font-sans);
+    font-family: var(--wp-font-ui);
     font-size: 0.66rem;
     font-weight: 500;
   }
@@ -1040,6 +1038,7 @@
   .insight-stacked-segment,
   .insight-confidence-segment > span,
   .insight-review-link,
+  .insight-review-link svg,
   .insight-subject-row,
   .insight-subject-date svg,
   .insight-revise-button,
@@ -1055,7 +1054,7 @@
 }
 
 .insight-source-note {
-  background: color-mix(in srgb, var(--wp-surface) 76%, transparent);
+  background: transparent;
 }
 
 .insight-metric {
@@ -1100,8 +1099,7 @@
 }
 
 .insight-priority-glow {
-  opacity: .14;
-  filter: blur(82px);
+  opacity: 0.92;
 }
 
 .insight-priority-score > strong {
@@ -1184,4 +1182,17 @@
   .insight-topic-marker {
     transition: none !important;
   }
+}
+
+.ss-reduced-motion .insight-stacked-segment,
+.ss-reduced-motion .insight-confidence-segment > span,
+.ss-reduced-motion .insight-review-link,
+.ss-reduced-motion .insight-review-link svg,
+.ss-reduced-motion .insight-subject-row,
+.ss-reduced-motion .insight-subject-date svg,
+.ss-reduced-motion .insight-revise-button,
+.ss-reduced-motion .insight-scheduled-status,
+.ss-reduced-motion .insight-topic-row,
+.ss-reduced-motion .insight-topic-marker {
+  transition: none !important;
 }

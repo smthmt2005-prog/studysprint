@@ -37,10 +37,7 @@ export function CommandModal() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "j") {
-        e.preventDefault();
-        if (commandOpen) closeCommandModal();
-      } else if (e.key === "Escape" && commandOpen) {
+      if (e.key === "Escape" && commandOpen) {
         e.preventDefault();
         closeCommandModal();
       }
@@ -136,6 +133,7 @@ export function CommandModal() {
               variant="page"
               placeholder="Type a destination or action…"
               value={filter}
+              onClear={() => setFilter("")}
               onChange={(e) => setFilter(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && visible.length > 0) {

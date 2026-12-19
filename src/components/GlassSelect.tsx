@@ -431,7 +431,6 @@ export function GlassSelect({
                         opacity: 0,
                         scale: 0.96,
                         y: coords.placement === "bottom" ? -5 : 5,
-                        filter: "blur(3px)",
                       }
                 }
                 animate={
@@ -441,8 +440,7 @@ export function GlassSelect({
                         opacity: 1,
                         scale: 1,
                         y: 0,
-                        filter: "blur(0px)",
-                        transition: { duration: 0.2, ease: APPLE_EASE_SILK },
+                        transition: { duration: 0.16, ease: APPLE_EASE_SILK },
                       }
                 }
                 exit={
@@ -452,15 +450,9 @@ export function GlassSelect({
                         opacity: 0,
                         scale: 0.97,
                         y: coords.placement === "bottom" ? -4 : 4,
-                        filter: "blur(2px)",
-                        transition: { duration: 0.14, ease: APPLE_EASE_GENTLE },
+                        transition: { duration: 0.11, ease: APPLE_EASE_GENTLE },
                       }
                 }
-                onAnimationComplete={() => {
-                  if (menuRef.current) {
-                    menuRef.current.style.filter = "";
-                  }
-                }}
               >
                 <GlassCoat variant="overlay" />
                 <div

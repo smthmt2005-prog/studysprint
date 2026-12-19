@@ -474,7 +474,7 @@ export function GoalsPage() {
             const labelDate = parseLocalDateKey(cell.key).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
             const classes = ["ss-study-day", fill === 0 ? "is-empty" : "is-partial", fill === 100 ? "is-complete" : "", future ? "is-future" : "", isToday ? "is-today" : ""].filter(Boolean).join(" ");
             return (
-              <button key={cell.key} type="button" className={classes} style={{ "--day-fill": `${fill}%` } as CSSProperties} data-level={fill} disabled={future} aria-label={`${labelDate}: ${minutes} minutes studied, ${fill}% of daily target`} title={`${minutes} min studied · ${fill}% of daily target`}>
+              <button key={cell.key} type="button" className={classes} style={{ "--day-fill": `${fill}%`, "--day-scale": fill / 100 } as CSSProperties} data-level={fill} disabled={future} aria-label={`${labelDate}: ${minutes} minutes studied, ${fill}% of daily target`} title={`${minutes} min studied · ${fill}% of daily target`}>
                 <span className="ss-study-day-number">{cell.day}</span>
               </button>
             );

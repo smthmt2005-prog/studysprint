@@ -684,7 +684,10 @@ export function RecallPage() {
               </div>
             ) : (
               <div className="wp-empty">
-                <strong>No revisions due today</strong>
+                <span className="wp-empty-icon" aria-hidden="true">
+                  <Check size={18} />
+                </span>
+                <strong>All caught up for today</strong>
                 <p>Add a topic on the right or review your upcoming schedule below.</p>
               </div>
             )}
@@ -822,7 +825,7 @@ export function RecallPage() {
             <LoadingSlot
               triggerKey={`${cardFilterSubject}|${dueOnly ? "due" : "all"}|${shuffleEpoch}`}
               skipInitial
-              durationMs={620}
+              durationMs={0}
               minHeight={340}
               size="sm"
               label={shuffledOrder ? "Shuffling deck…" : "Loading deck…"}
@@ -988,6 +991,9 @@ export function RecallPage() {
                 </div>
               ) : (
                 <div className="wp-empty" style={{ minHeight: 260, justifyContent: "center" }}>
+                  <span className="wp-empty-icon" aria-hidden="true">
+                    {dueOnly && subjectCards.length > 0 ? <Check size={18} /> : <Plus size={18} />}
+                  </span>
                   <strong>
                     {dueOnly && subjectCards.length > 0
                       ? "All due flashcards reviewed"
@@ -995,8 +1001,8 @@ export function RecallPage() {
                   </strong>
                   <p>
                     {dueOnly && subjectCards.length > 0
-                      ? "You cleared every card scheduled for today. Switch back to review the full deck anytime."
-                      : "Create your first question-and-answer card on the right to start active recall."}
+                      ? "Every card scheduled for today is complete. Review the full deck anytime."
+                      : "Create your first question-and-answer card to start active recall."}
                   </p>
                   {dueOnly && subjectCards.length > 0 ? (
                     <button

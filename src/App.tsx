@@ -8,6 +8,7 @@ import { LiquidGlassEngine } from "@/components/LiquidGlassEngine";
 import { ToastBanner } from "@/components/ToastBanner";
 import { WorkspaceProvider, useWorkspace } from "@/context/WorkspaceContext";
 import { HomePage } from "@/pages/Home/HomePage";
+import { PAGE_LOADERS, scheduleIdleRoutePrefetch } from "@/utils/routePrefetch";
 
 const MemoLiquidGlassEngine = memo(LiquidGlassEngine);
 
@@ -28,31 +29,31 @@ const PerfDiagnosticsHUD = lazy(() =>
 );
 
 const DailyPlanPage = lazy(() =>
-  import("@/pages/DailyPlan/DailyPlanPage").then((m) => ({ default: m.DailyPlanPage })),
+  PAGE_LOADERS["/plan"]().then((m) => ({ default: m.DailyPlanPage })),
 );
 const FocusPage = lazy(() =>
-  import("@/pages/Focus/FocusPage").then((m) => ({ default: m.FocusPage })),
+  PAGE_LOADERS["/focus"]().then((m) => ({ default: m.FocusPage })),
 );
 const GoalsPage = lazy(() =>
-  import("@/pages/Goals/GoalsPage").then((m) => ({ default: m.GoalsPage })),
+  PAGE_LOADERS["/goals"]().then((m) => ({ default: m.GoalsPage })),
 );
 const InsightsPage = lazy(() =>
-  import("@/pages/Insights/InsightsPage").then((m) => ({ default: m.InsightsPage })),
+  PAGE_LOADERS["/insights"]().then((m) => ({ default: m.InsightsPage })),
 );
 const RecallPage = lazy(() =>
-  import("@/pages/Recall/RecallPage").then((m) => ({ default: m.RecallPage })),
+  PAGE_LOADERS["/recall"]().then((m) => ({ default: m.RecallPage })),
 );
 const SettingsPage = lazy(() =>
-  import("@/pages/Settings/SettingsPage").then((m) => ({ default: m.SettingsPage })),
+  PAGE_LOADERS["/settings"]().then((m) => ({ default: m.SettingsPage })),
 );
 const StudyLogPage = lazy(() =>
-  import("@/pages/StudyLog/StudyLogPage").then((m) => ({ default: m.StudyLogPage })),
+  PAGE_LOADERS["/log"]().then((m) => ({ default: m.StudyLogPage })),
 );
 const StudySpacePage = lazy(() =>
-  import("@/pages/StudySpace/StudySpacePage").then((m) => ({ default: m.StudySpacePage })),
+  PAGE_LOADERS["/space"]().then((m) => ({ default: m.StudySpacePage })),
 );
 const TrackerPage = lazy(() =>
-  import("@/pages/Tracker/TrackerPage").then((m) => ({ default: m.TrackerPage })),
+  PAGE_LOADERS["/tracker"]().then((m) => ({ default: m.TrackerPage })),
 );
 
 function StudySprintShell() {
@@ -78,14 +79,16 @@ function StudySprintShell() {
   if (taskModalOpen && !mountTask) setMountTask(true);
   if (commandOpen && !mountCommand) setMountCommand(true);
 
+  useEffect(() => scheduleIdleRoutePrefetch(), []);
+
   useEffect(() => {
     if (prevPathRef.current !== pathname) {
       prevPathRef.current = pathname;
       if (window.scrollY > 8) {
-        window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+        window.scrollTo({ top: 0, behavior: "auto" });
       }
     }
-  }, [pathname, reducedMotion]);
+  }, [pathname]);
 
   return (
     <MotionConfig reducedMotion={reducedMotion ? "always" : "user"}>

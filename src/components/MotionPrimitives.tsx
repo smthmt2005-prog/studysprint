@@ -16,7 +16,7 @@ export const APPLE_EASE_GENTLE = [0.32, 0.72, 0, 1] as const;
 export const APPLE_SPRING_SETTLE: Transition = {
   type: "spring",
   bounce: 0,
-  duration: 0.68,
+  duration: 0.44,
 };
 
 /**
@@ -25,7 +25,7 @@ export const APPLE_SPRING_SETTLE: Transition = {
 export const APPLE_SPRING_SNAPPY: Transition = {
   type: "spring",
   bounce: 0,
-  duration: 0.5,
+  duration: 0.32,
 };
 
 /**
@@ -33,16 +33,15 @@ export const APPLE_SPRING_SNAPPY: Transition = {
  */
 export const APPLE_SPRING_MOMENTUM: Transition = {
   type: "spring",
-  bounce: 0.06,
-  duration: 0.7,
+  bounce: 0.05,
+  duration: 0.48,
 };
 
 /**
  * Unified route-entry transition (paired with staggered CSS section rise).
  */
 export const PAGE_TRANSITION: Transition = {
-  duration: 0.58,
-  delay: 0.03,
+  duration: 0.28,
   ease: APPLE_EASE_SILK,
 };
 
@@ -50,7 +49,7 @@ export const PAGE_TRANSITION: Transition = {
  * Soft backdrop dim transition for modals, drawers, and command palette.
  */
 export const BACKDROP_TRANSITION: Transition = {
-  duration: 0.42,
+  duration: 0.24,
   ease: APPLE_EASE_GENTLE,
 };
 
@@ -60,8 +59,7 @@ export const BACKDROP_TRANSITION: Transition = {
 export const TOAST_TRANSITION: Transition = {
   type: "spring",
   bounce: 0,
-  duration: 0.62,
-  delay: 0.03,
+  duration: 0.38,
 };
 
 /**
@@ -197,7 +195,7 @@ export function FluidSheet({
       animate(y, 0, {
         type: "spring",
         bounce: Math.abs(velocity) > 350 ? 0.06 : 0,
-        duration: 0.62,
+        duration: 0.48,
         velocity,
       });
     }
@@ -221,40 +219,32 @@ export function FluidSheet({
           ? { opacity: 0 }
           : isDrawer
             ? { y: "100%" }
-            : { opacity: 0, scale: 1.045, y: 10, filter: "blur(14px)" }
+            : { opacity: 0, scale: 0.965, y: 12 }
       }
       animate={
         reducedMotion
           ? { opacity: 1 }
           : isDrawer
-            ? { y: 0, transition: { ...APPLE_SPRING_SETTLE, delay: 0.04 } }
+            ? { y: 0, transition: APPLE_SPRING_SETTLE }
             : {
                 opacity: 1,
                 scale: 1,
                 y: 0,
-                filter: "blur(0px)",
-                transition: { duration: 0.32, ease: APPLE_EASE_SILK },
+                transition: { duration: 0.24, ease: APPLE_EASE_SILK },
               }
       }
       exit={
         reducedMotion
-          ? { opacity: 0, transition: { duration: 0.14 } }
+          ? { opacity: 0, transition: { duration: 0.12 } }
           : isDrawer
-            ? { y: "100%", transition: { duration: 0.38, ease: APPLE_EASE_GENTLE } }
+            ? { y: "100%", transition: { duration: 0.24, ease: APPLE_EASE_GENTLE } }
             : {
                 opacity: 0,
-                scale: 0.98,
+                scale: 0.975,
                 y: 8,
-                filter: "blur(6px)",
-                transition: { duration: 0.24, ease: APPLE_EASE_GENTLE },
+                transition: { duration: 0.16, ease: APPLE_EASE_GENTLE },
               }
       }
-      onAnimationComplete={() => {
-        // Clear inline filter after materialize settles so Chromium's backdrop-filter: url(#ss-lg-N) stays active.
-        if (sheetRef.current) {
-          sheetRef.current.style.filter = "";
-        }
-      }}
       onClick={(e) => e.stopPropagation()}
     >
       <GlassCoat variant="overlay" />

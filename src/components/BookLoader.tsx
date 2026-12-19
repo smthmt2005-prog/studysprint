@@ -8,10 +8,7 @@ import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 
 export type BookLoaderSize = "sm" | "md" | "lg" | "full";
 
-const BOOK_PAGE_PATH =
-  "M90,0 L90,120 L11,120 C4.92486775,120 0,115.075132 0,109 L0,11 C0,4.92486775 4.92486775,0 11,0 L90,0 Z M71.5,81 L18.5,81 C17.1192881,81 16,82.1192881 16,83.5 C16,84.8254834 17.0315359,85.9100387 18.3356243,85.9946823 L18.5,86 L71.5,86 C72.8807119,86 74,84.8807119 74,83.5 C74,82.1745166 72.9684641,81.0899613 71.6643757,81.0053177 L71.5,81 Z M71.5,57 L18.5,57 C17.1192881,57 16,58.1192881 16,59.5 C16,60.8254834 17.0315359,61.9100387 18.3356243,61.9946823 L18.5,62 L71.5,62 C72.8807119,62 74,60.8807119 74,59.5 C74,58.1192881 72.8807119,57 71.5,57 Z M71.5,33 L18.5,33 C17.1192881,33 16,34.1192881 16,35.5 C16,36.8254834 17.0315359,37.9100387 18.3356243,37.9946823 L18.5,38 L71.5,38 C72.8807119,38 74,36.8807119 74,35.5 C74,34.1192881 72.8807119,33 71.5,33 Z";
-
-const BOOK_PAGES = [0, 1, 2, 3, 4, 5] as const;
+const BOOK_FLIP_PAGES = [0, 1, 2, 3] as const;
 const warmedPanels = new Set<string>();
 
 export interface BookLoaderProps {
@@ -22,6 +19,21 @@ export interface BookLoaderProps {
   /** Whether to show the visible caption below the book. Defaults to true. */
   showLabel?: boolean;
   className?: string;
+}
+
+function PageLines({ variant = "body" }: { variant?: "chapter" | "body" | "flip" }) {
+  return (
+    <span className={`ss-book-lines ss-book-lines--${variant}`} aria-hidden="true">
+      {variant === "chapter" && <i className="is-title" />}
+      <i />
+      <i />
+      <i className="is-short" />
+      <i />
+      <i className="is-med" />
+      <i />
+      <i className="is-short" />
+    </span>
+  );
 }
 
 export const BookLoader = memo(function BookLoader({
@@ -40,12 +52,33 @@ export const BookLoader = memo(function BookLoader({
       <div className="ss-book-loader-frame" aria-hidden="true">
         <div className="ss-book-loader-stage">
           <div className="ss-book-loader-book">
+            {/* Overhanging matte black hardcover boards & rounded center spine */}
+            <div className="ss-book-cover" />
+            <div className="ss-book-spine" />
+            <div className="ss-book-ribbon" />
+
+            {/* Opaque white stacked page blocks resting inside the black cover */}
+            <div className="ss-book-block ss-book-block--left">
+              <div className="ss-book-sheet ss-book-sheet--left">
+                <PageLines variant="chapter" />
+              </div>
+            </div>
+            <div className="ss-book-block ss-book-block--right">
+              <div className="ss-book-sheet ss-book-sheet--right">
+                <PageLines variant="body" />
+              </div>
+            </div>
+
+            {/* Flipping opaque white leaves hinged cleanly at the center gutter */}
             <ul className="ss-book-loader-pages">
-              {BOOK_PAGES.map((index) => (
-                <li key={index}>
-                  <svg fill="currentColor" viewBox="0 0 90 120" focusable="false">
-                    <path d={BOOK_PAGE_PATH} />
-                  </svg>
+              {BOOK_FLIP_PAGES.map((index) => (
+                <li key={index} className={`ss-book-leaf ss-book-leaf--${index + 1}`}>
+                  <span className="ss-book-leaf-face ss-book-leaf-face--front">
+                    <PageLines variant="flip" />
+                  </span>
+                  <span className="ss-book-leaf-face ss-book-leaf-face--back">
+                    <PageLines variant="flip" />
+                  </span>
                 </li>
               ))}
             </ul>

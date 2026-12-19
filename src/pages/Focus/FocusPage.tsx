@@ -155,7 +155,7 @@ export function FocusPage() {
                 setFocusSelection({ subject: selectedSubject?.name ?? focus.subject, subjectId: selectedSubject?.id, chapterId: nextChapter?.id ?? null, topicId: nextTopic?.id ?? null, topic: nextTopic?.name ?? "" });
               }} options={activeChapters.map((item) => ({ value: item.id, label: item.name }))} ariaLabel="Focus chapter" placeholder="Choose a chapter" disabled={selectionLocked || activeChapters.length === 0} />
             </label>
-            <label className="wp-field">Focus topic
+            <label className="wp-field span-2">Focus topic
               <GlassSelect value={selectedTopic?.id ?? ""} onChange={(topicId) => {
                 const nextTopic = activeTopics.find((item) => item.id === topicId);
                 setFocusSelection({ subject: selectedSubject?.name ?? focus.subject, subjectId: selectedSubject?.id, chapterId: selectedChapter?.id ?? null, topicId: nextTopic?.id ?? null, topic: nextTopic?.name ?? "" });

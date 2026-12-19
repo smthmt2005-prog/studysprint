@@ -1,7 +1,7 @@
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { Download, Trash2, Upload } from "@/components/AppleIcons";
 import { useEffect, useRef, useState } from "react";
-import { LoadingSlot, waitMinDuration } from "@/components/BookLoader";
+import { LoadingSlot } from "@/components/BookLoader";
 import { PAGE_TRANSITION } from "@/components/MotionPrimitives";
 import { useWorkspace } from "@/context/WorkspaceContext";
 
@@ -9,8 +9,6 @@ export function SettingsPage() {
   const { snapshot, updatePreferences, exportBackup, importBackup, clearSampleData } = useWorkspace();
   const { dark, reducedMotion, reducedTransparency, soundEffects, weeklyGoal, dailyGoal, dailySessionGoal, examDate } =
     snapshot.preferences;
-  const prefersReduced = useReducedMotion();
-  const skipDelay = Boolean(reducedMotion || prefersReduced);
   const [backupBusy, setBackupBusy] = useState<"import" | "export" | null>(null);
   const mountedRef = useRef(true);
 
@@ -21,24 +19,16 @@ export function SettingsPage() {
     };
   }, []);
 
-  const handleExportBackup = async () => {
+  const handleExportBackup = () => {
     if (backupBusy) return;
-    setBackupBusy("export");
-    try {
-      await waitMinDuration(650, skipDelay);
-      if (mountedRef.current) {
-        exportBackup();
-      }
-    } finally {
-      if (mountedRef.current) setBackupBusy(null);
-    }
+    exportBackup();
   };
 
   const handleImportBackup = async (file: File) => {
     if (backupBusy) return;
     setBackupBusy("import");
     try {
-      await Promise.all([importBackup(file), waitMinDuration(900, skipDelay)]);
+      await importBackup(file);
     } finally {
       if (mountedRef.current) setBackupBusy(null);
     }
@@ -78,11 +68,11 @@ export function SettingsPage() {
                 type="button"
                 role="switch"
                 aria-checked={dark}
-                className={`wp-btn ${dark ? "wp-btn-primary" : "wp-btn-secondary"}`}
-                style={{ minHeight: 34, padding: "4px 12px" }}
+                aria-label="Dark appearance"
+                className={`wp-switch ${dark ? "is-checked" : ""}`}
                 onClick={() => updatePreferences({ dark: !dark })}
               >
-                {dark ? "On" : "Off"}
+                <span className="wp-switch-thumb" aria-hidden="true" />
               </button>
             </div>
 
@@ -95,11 +85,11 @@ export function SettingsPage() {
                 type="button"
                 role="switch"
                 aria-checked={reducedMotion}
-                className={`wp-btn ${reducedMotion ? "wp-btn-primary" : "wp-btn-secondary"}`}
-                style={{ minHeight: 34, padding: "4px 12px" }}
+                aria-label="Reduce motion"
+                className={`wp-switch ${reducedMotion ? "is-checked" : ""}`}
                 onClick={() => updatePreferences({ reducedMotion: !reducedMotion })}
               >
-                {reducedMotion ? "On" : "Off"}
+                <span className="wp-switch-thumb" aria-hidden="true" />
               </button>
             </div>
 
@@ -112,11 +102,11 @@ export function SettingsPage() {
                 type="button"
                 role="switch"
                 aria-checked={reducedTransparency}
-                className={`wp-btn ${reducedTransparency ? "wp-btn-primary" : "wp-btn-secondary"}`}
-                style={{ minHeight: 34, padding: "4px 12px" }}
+                aria-label="Reduce transparency"
+                className={`wp-switch ${reducedTransparency ? "is-checked" : ""}`}
                 onClick={() => updatePreferences({ reducedTransparency: !reducedTransparency })}
               >
-                {reducedTransparency ? "On" : "Off"}
+                <span className="wp-switch-thumb" aria-hidden="true" />
               </button>
             </div>
 
@@ -129,11 +119,11 @@ export function SettingsPage() {
                 type="button"
                 role="switch"
                 aria-checked={soundEffects}
-                className={`wp-btn ${soundEffects ? "wp-btn-primary" : "wp-btn-secondary"}`}
-                style={{ minHeight: 34, padding: "4px 12px" }}
+                aria-label="Completion chimes"
+                className={`wp-switch ${soundEffects ? "is-checked" : ""}`}
                 onClick={() => updatePreferences({ soundEffects: !soundEffects })}
               >
-                {soundEffects ? "On" : "Off"}
+                <span className="wp-switch-thumb" aria-hidden="true" />
               </button>
             </div>
           </div>

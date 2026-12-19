@@ -1,5 +1,4 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useRef } from "react";
 import { CheckCircle2, X } from "@/components/AppleIcons";
 import { GlassCoat } from "@/components/GlassCoat";
 import { APPLE_EASE_GENTLE, APPLE_EASE_SILK } from "@/components/MotionPrimitives";
@@ -9,13 +8,11 @@ export function ToastBanner() {
   const { toast, dismissToast, snapshot } = useWorkspace();
   const prefersReduced = useReducedMotion();
   const isReduced = Boolean(snapshot.preferences.reducedMotion || prefersReduced);
-  const toastRef = useRef<HTMLDivElement>(null);
 
   return (
     <AnimatePresence>
       {toast && (
         <motion.div
-          ref={toastRef}
           key={toast.message}
           className="wp-toast ss-coat-host wp-liquid-overlay"
           role="status"
@@ -23,7 +20,7 @@ export function ToastBanner() {
           initial={
             isReduced
               ? { opacity: 0 }
-              : { opacity: 0, y: 12, scale: 1.04, filter: "blur(12px)" }
+              : { opacity: 0, y: 12, scale: 0.98 }
           }
           animate={
             isReduced
@@ -32,8 +29,7 @@ export function ToastBanner() {
                   opacity: 1,
                   y: 0,
                   scale: 1,
-                  filter: "blur(0px)",
-                  transition: { duration: 0.32, ease: APPLE_EASE_SILK },
+                  transition: { duration: 0.24, ease: APPLE_EASE_SILK },
                 }
           }
           exit={
@@ -43,15 +39,9 @@ export function ToastBanner() {
                   opacity: 0,
                   y: 8,
                   scale: 0.97,
-                  filter: "blur(6px)",
-                  transition: { duration: 0.24, ease: APPLE_EASE_GENTLE },
+                  transition: { duration: 0.16, ease: APPLE_EASE_GENTLE },
                 }
           }
-          onAnimationComplete={() => {
-            if (toastRef.current) {
-              toastRef.current.style.filter = "";
-            }
-          }}
         >
           <GlassCoat variant="overlay" />
           <CheckCircle2 size={17} style={{ color: "var(--wp-cobalt)", flexShrink: 0 }} />

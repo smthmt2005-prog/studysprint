@@ -120,6 +120,10 @@ export function StudyLogPage() {
               variant="page"
               name="study-log-search"
               value={searchQuery}
+              onClear={() => {
+                setSearchQuery("");
+                searchInputRef.current?.focus();
+              }}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search quadratic, biology, revision…"
             />
@@ -166,7 +170,7 @@ export function StudyLogPage() {
             className="wp-btn wp-btn-secondary"
             disabled={!hasFilters}
             onClick={resetFilters}
-            style={{ opacity: hasFilters ? 1 : 0.55 }}
+            style={{ minHeight: 44 }}
           >
             <RotateCcw size={14} /> Clear
           </button>
@@ -196,7 +200,7 @@ export function StudyLogPage() {
         <LoadingSlot
           triggerKey={`${subject}|${dateFrom}|${dateTo}`}
           skipInitial
-          durationMs={520}
+          durationMs={0}
           minHeight={190}
           size="sm"
           label="Filtering sessions…"
@@ -297,11 +301,14 @@ export function StudyLogPage() {
           </div>
         ) : (
           <div className="wp-empty">
-            <strong>No matching study sessions</strong>
+            <span className="wp-empty-icon" aria-hidden="true">
+              {hasFilters ? <RotateCcw size={18} /> : <Edit3 size={18} />}
+            </span>
+            <strong>{hasFilters ? "No matching sessions" : "No sessions logged yet"}</strong>
             <p>
               {hasFilters
                 ? "Try clearing your search or widening the selected date range."
-                : "Your study history is empty. Log your first session to begin tracking."}
+                : "Log your first study session to start tracking time and confidence."}
             </p>
             {hasFilters ? (
               <button type="button" className="wp-btn wp-btn-secondary" onClick={resetFilters}>

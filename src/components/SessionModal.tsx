@@ -282,19 +282,7 @@ export function SessionModal() {
                   />
                 </label>
 
-                <label className="wp-field">
-                  Topic
-                  <GlassSelect
-                    value={selectedTopic?.id ?? ""}
-                    onChange={handleTopicChange}
-                    options={activeTopics.map((item) => ({ value: item.id, label: item.name }))}
-                    ariaLabel="Topic"
-                    placeholder="Choose a topic"
-                    disabled={activeTopics.length === 0}
-                  />
-                </label>
-
-                <div className="wp-field span-2">
+                <div className="wp-field">
                   <span>Study topic</span>
                   <GlassSelect value={selectedTopic?.id ?? ""} onChange={handleTopicChange}
                     options={topicOptions.map((item) => ({ value: item.id, label: item.status === "archived" ? `Archived · ${item.name}` : item.name }))}

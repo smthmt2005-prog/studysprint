@@ -44,63 +44,98 @@ const RARITY_RANK: Record<RarityTierKey, number> = {
 };
 
 export function getAchievementHoldDuration(rarity: string, reducedMotion: boolean): number {
-  if (reducedMotion) return 2200;
+  if (reducedMotion) return 2000;
   const key = rarity.toLowerCase() as RarityTierKey;
   switch (key) {
     case "common":
-      return 5200;
+      return 4200;
     case "uncommon":
-      return 5600;
+      return 4600;
     case "rare":
-      return 6000;
+      return 5000;
     case "epic":
-      return 6400;
+      return 5400;
     case "legendary":
-      return 7000;
+      return 5900;
     case "mythic":
-      return 7600;
+      return 6400;
     case "secret":
-      return 8400;
+      return 6800;
     default:
-      return 5800;
+      return 4800;
   }
 }
 
 export function getShowcaseStepDuration(rarity: string, reducedMotion: boolean): number {
-  if (reducedMotion) return 1800;
+  if (reducedMotion) return 1600;
   const key = rarity.toLowerCase() as RarityTierKey;
   switch (key) {
     case "common":
-      return 3000;
+      return 2600;
     case "uncommon":
-      return 3200;
+      return 2800;
     case "rare":
-      return 3400;
+      return 3000;
     case "epic":
-      return 3600;
+      return 3200;
     case "legendary":
-      return 3900;
+      return 3500;
     case "mythic":
-      return 4300;
+      return 3800;
     case "secret":
-      return 4800;
+      return 4200;
     default:
-      return 3400;
+      return 3000;
   }
 }
 
-/** Deterministic ambient dust motes (compositor-only drift). */
+function seededUnit(seed: number): number {
+  const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;
+  return value - Math.floor(value);
+}
+
+/** Deterministic radial spark burst ignited behind the medallion on unlock. */
+function buildSparks(count: number, tier: number) {
+  return Array.from({ length: count }, (_, i) => {
+    const baseAngle = (i / Math.max(1, count)) * Math.PI * 2;
+    const jitter = (seededUnit(i * 3.1 + tier) - 0.5) * 0.28;
+    const angle = baseAngle + jitter;
+    const minDist = 92 + tier * 6;
+    const dist = minDist + seededUnit(i * 7.3 + 2.1) * (58 + tier * 10);
+    const sx = Math.cos(angle) * dist;
+    const sy = Math.sin(angle) * dist;
+    const size = 2.4 + seededUnit(i * 5.7 + 9.4) * (tier >= 5 ? 3.2 : 2.1);
+    const delay = 0.14 + seededUnit(i * 11.2) * 0.14;
+    const duration = 0.68 + seededUnit(i * 13.7) * 0.42;
+    const isAlt = tier >= 7 && i % 2 === 1;
+    const isShard = tier >= 5 && i % 3 === 0;
+    return {
+      key: i,
+      isAlt,
+      isShard,
+      style: {
+        "--sx": `${sx.toFixed(1)}px`,
+        "--sy": `${sy.toFixed(1)}px`,
+        "--s-rot": `${((angle * 180) / Math.PI + 90).toFixed(1)}deg`,
+        "--s-size": `${size.toFixed(1)}px`,
+        "--s-delay": `${delay.toFixed(2)}s`,
+        "--s-dur": `${duration.toFixed(2)}s`,
+      } as CSSProperties,
+    };
+  });
+}
+
+/** Deterministic ambient stardust motes (pure compositor transform + opacity drift). */
 function buildMotes(count: number) {
   return Array.from({ length: count }, (_, i) => {
     const seed = (i + 1) * 73.137;
-    const fx = (n: number) => Math.abs(Math.sin(n) * 43758.5453) % 1;
-    const mx = 14 + fx(seed) * 72;
-    const my = 32 + fx(seed + 1.7) * 54;
-    const ms = 2 + fx(seed + 3.1) * 2.0;
-    const md = 3.6 + fx(seed + 5.3) * 3.0;
-    const ml = fx(seed + 7.9) * 1.6;
-    const mdx = (fx(seed + 9.2) - 0.5) * 24;
-    const mo = 0.34 + fx(seed + 11.4) * 0.38;
+    const mx = 10 + seededUnit(seed) * 80;
+    const my = 26 + seededUnit(seed + 1.7) * 60;
+    const ms = 2 + seededUnit(seed + 3.1) * 2.2;
+    const md = 3.2 + seededUnit(seed + 5.3) * 2.8;
+    const ml = seededUnit(seed + 7.9) * 1.4;
+    const mdx = (seededUnit(seed + 9.2) - 0.5) * 32;
+    const mo = 0.32 + seededUnit(seed + 11.4) * 0.42;
     return {
       key: i,
       style: {
@@ -116,17 +151,17 @@ function buildMotes(count: number) {
   });
 }
 
-/** Razor-sharp SVG hairline sunburst rays for Legendary / Mythic / Secret. */
+/** Razor-sharp SVG hairline sunburst rays for Rare+ (escalates with tier). */
 function SunburstLattice({ tier }: { tier: number }) {
-  const rayCount = tier >= 7 ? 24 : tier >= 6 ? 20 : 16;
+  const rayCount = tier >= 7 ? 28 : tier >= 6 ? 24 : tier >= 5 ? 20 : 12;
   const rays = useMemo(
     () =>
       Array.from({ length: rayCount }, (_, i) => {
         const angle = (i * 360) / rayCount;
         const isPrimary = i % 2 === 0;
         const rad = (angle * Math.PI) / 180;
-        const r1 = 84;
-        const r2 = isPrimary ? 196 : 162;
+        const r1 = 82;
+        const r2 = isPrimary ? (tier >= 5 ? 198 : 178) : tier >= 5 ? 164 : 148;
         return {
           i,
           x1: 200 + r1 * Math.cos(rad),
@@ -136,7 +171,7 @@ function SunburstLattice({ tier }: { tier: number }) {
           isPrimary,
         };
       }),
-    [rayCount],
+    [rayCount, tier],
   );
 
   return (
@@ -150,8 +185,9 @@ function SunburstLattice({ tier }: { tier: number }) {
             x2={ray.x2}
             y2={ray.y2}
             stroke={ray.isPrimary ? "var(--ar-accent-core)" : "var(--ar-accent)"}
-            strokeOpacity={ray.isPrimary ? 0.44 : 0.22}
-            strokeWidth={ray.isPrimary ? 0.9 : 0.55}
+            strokeOpacity={ray.isPrimary ? (tier >= 5 ? 0.52 : 0.3) : tier >= 5 ? 0.26 : 0.14}
+            strokeWidth={ray.isPrimary ? 0.95 : 0.55}
+            strokeLinecap="round"
           />
         ))}
       </svg>
@@ -159,18 +195,18 @@ function SunburstLattice({ tier }: { tier: number }) {
   );
 }
 
-/** Precision Swiss-watchmaker geometric SVG emblem (pure CSS stroke-dashoffset). */
+/** Precision geometric SVG emblem with normalized pathLength="1" stroke choreography. */
 function CategoryEmblem({ category, tier }: { category: string; tier: number }) {
-  const sw = tier >= 5 ? 1.65 : 1.5;
+  const sw = tier >= 5 ? 1.7 : 1.55;
 
   switch (category) {
     case "The Foundation":
       return (
         <svg viewBox="0 0 80 80" fill="none" className="ss-ar-emblem-svg" aria-hidden="true">
-          <path className="ss-ar-emblem-draw" d="M40 12 L64 40 L40 68 L16 40 Z" stroke="currentColor" strokeWidth={sw} />
-          <path className="ss-ar-emblem-draw-2" d="M40 23 L53 40 L40 57 L27 40 Z" stroke="currentColor" strokeWidth={1.1} />
-          <path className="ss-ar-emblem-draw-2" d="M40 8 V72 M10 40 H70" stroke="currentColor" strokeWidth={0.75} strokeOpacity="0.45" />
-          <circle className="ss-ar-emblem-dot" cx="40" cy="40" r="3.4" fill="currentColor" />
+          <path className="ss-ar-emblem-draw" pathLength={1} d="M40 12 L64 40 L40 68 L16 40 Z" stroke="currentColor" strokeWidth={sw} strokeLinejoin="round" />
+          <path className="ss-ar-emblem-draw-2" pathLength={1} d="M40 23 L53 40 L40 57 L27 40 Z" stroke="currentColor" strokeWidth={1.15} strokeLinejoin="round" />
+          <path className="ss-ar-emblem-draw-2" pathLength={1} d="M40 8 V72 M10 40 H70" stroke="currentColor" strokeWidth={0.75} strokeOpacity="0.45" strokeLinecap="round" />
+          <circle className="ss-ar-emblem-dot" cx="40" cy="40" r="3.6" fill="currentColor" />
         </svg>
       );
 
@@ -178,39 +214,39 @@ function CategoryEmblem({ category, tier }: { category: string; tier: number }) 
       return (
         <svg viewBox="0 0 80 80" fill="none" className="ss-ar-emblem-svg" aria-hidden="true">
           <circle className="ss-ar-emblem-arc" cx="40" cy="40" r="26" stroke="currentColor" strokeWidth={sw} strokeDasharray="116 48" strokeLinecap="round" />
-          <circle className="ss-ar-emblem-arc" cx="40" cy="40" r="18" stroke="currentColor" strokeWidth={1.15} strokeDasharray="78 36" strokeLinecap="round" transform="rotate(140 40 40)" />
-          <circle className="ss-ar-emblem-draw-2" cx="40" cy="40" r="9.5" stroke="currentColor" strokeWidth={1.1} />
-          <path className="ss-ar-emblem-draw-2" d="M40 10 V15 M40 65 V70 M10 40 H15 M65 40 H70" stroke="currentColor" strokeWidth={1.2} strokeLinecap="round" />
-          <circle className="ss-ar-emblem-dot" cx="40" cy="40" r="2.8" fill="currentColor" />
+          <circle className="ss-ar-emblem-arc is-rev" cx="40" cy="40" r="18" stroke="currentColor" strokeWidth={1.2} strokeDasharray="78 36" strokeLinecap="round" transform="rotate(140 40 40)" />
+          <circle className="ss-ar-emblem-draw-2" pathLength={1} cx="40" cy="40" r="9.5" stroke="currentColor" strokeWidth={1.15} />
+          <path className="ss-ar-emblem-draw-2" pathLength={1} d="M40 9 V15 M40 65 V71 M9 40 H15 M65 40 H71" stroke="currentColor" strokeWidth={1.25} strokeLinecap="round" />
+          <circle className="ss-ar-emblem-dot" cx="40" cy="40" r="3" fill="currentColor" />
         </svg>
       );
 
     case "Academic Explorer":
       return (
         <svg viewBox="0 0 80 80" fill="none" className="ss-ar-emblem-svg" aria-hidden="true">
-          <circle className="ss-ar-emblem-draw-2" cx="40" cy="40" r="25" stroke="currentColor" strokeWidth={0.95} strokeOpacity="0.68" />
-          <path className="ss-ar-emblem-draw" d="M40 11 L47 33 L69 40 L47 47 L40 69 L33 47 L11 40 L33 33 Z" stroke="currentColor" strokeWidth={sw} strokeLinejoin="round" />
-          <path className="ss-ar-emblem-draw-2" d="M23 23 L57 57 M57 23 L23 57" stroke="currentColor" strokeWidth={0.75} strokeOpacity="0.42" />
-          <circle className="ss-ar-emblem-dot" cx="40" cy="40" r="3" fill="currentColor" />
+          <circle className="ss-ar-emblem-draw-2" pathLength={1} cx="40" cy="40" r="25" stroke="currentColor" strokeWidth={0.95} strokeOpacity="0.68" />
+          <path className="ss-ar-emblem-draw" pathLength={1} d="M40 11 L47 33 L69 40 L47 47 L40 69 L33 47 L11 40 L33 33 Z" stroke="currentColor" strokeWidth={sw} strokeLinejoin="round" />
+          <path className="ss-ar-emblem-draw-2" pathLength={1} d="M23 23 L57 57 M57 23 L23 57" stroke="currentColor" strokeWidth={0.75} strokeOpacity="0.42" strokeLinecap="round" />
+          <circle className="ss-ar-emblem-dot" cx="40" cy="40" r="3.2" fill="currentColor" />
         </svg>
       );
 
     case "Planning & Execution":
       return (
         <svg viewBox="0 0 80 80" fill="none" className="ss-ar-emblem-svg" aria-hidden="true">
-          <rect className="ss-ar-emblem-draw" x="18" y="18" width="44" height="44" rx="5" stroke="currentColor" strokeWidth={sw} />
-          <rect className="ss-ar-emblem-draw-2" x="26" y="26" width="28" height="28" rx="3" stroke="currentColor" strokeWidth={0.9} strokeOpacity="0.58" transform="rotate(45 40 40)" />
-          <path className="ss-ar-emblem-draw" d="M30 41 L37.5 48.5 L51.5 32.5" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" />
+          <rect className="ss-ar-emblem-draw" pathLength={1} x="18" y="18" width="44" height="44" rx="6" stroke="currentColor" strokeWidth={sw} />
+          <rect className="ss-ar-emblem-draw-2" pathLength={1} x="26" y="26" width="28" height="28" rx="4" stroke="currentColor" strokeWidth={0.95} strokeOpacity="0.58" transform="rotate(45 40 40)" />
+          <path className="ss-ar-emblem-draw-check" pathLength={1} d="M29.5 41 L37.5 49 L51.5 32.5" stroke="currentColor" strokeWidth={2.05} strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       );
 
     case "Active Recall":
       return (
         <svg viewBox="0 0 80 80" fill="none" className="ss-ar-emblem-svg" aria-hidden="true">
-          <circle className="ss-ar-emblem-draw" cx="32" cy="40" r="18" stroke="currentColor" strokeWidth={sw} />
-          <circle className="ss-ar-emblem-draw" cx="48" cy="40" r="18" stroke="currentColor" strokeWidth={sw} />
-          <path className="ss-ar-emblem-draw-2" d="M40 24.5 V55.5" stroke="currentColor" strokeWidth={0.95} strokeOpacity="0.62" />
-          <circle className="ss-ar-emblem-dot" cx="40" cy="40" r="3.4" fill="currentColor" />
+          <circle className="ss-ar-emblem-draw" pathLength={1} cx="32" cy="40" r="18" stroke="currentColor" strokeWidth={sw} />
+          <circle className="ss-ar-emblem-draw" pathLength={1} cx="48" cy="40" r="18" stroke="currentColor" strokeWidth={sw} />
+          <path className="ss-ar-emblem-draw-2" pathLength={1} d="M40 24.5 V55.5" stroke="currentColor" strokeWidth={0.95} strokeOpacity="0.62" strokeLinecap="round" />
+          <circle className="ss-ar-emblem-dot" cx="40" cy="40" r="3.6" fill="currentColor" />
         </svg>
       );
 
@@ -218,26 +254,27 @@ function CategoryEmblem({ category, tier }: { category: string; tier: number }) 
     default:
       return (
         <svg viewBox="0 0 80 80" fill="none" className="ss-ar-emblem-svg" aria-hidden="true">
-          <circle className="ss-ar-emblem-draw" cx="40" cy="40" r="26" stroke="currentColor" strokeWidth={sw} />
-          <ellipse className="ss-ar-emblem-draw-2" cx="40" cy="40" rx="26" ry="10.5" stroke="currentColor" strokeWidth={1.08} transform="rotate(-24 40 40)" />
-          <ellipse className="ss-ar-emblem-draw-2" cx="40" cy="40" rx="10.5" ry="26" stroke="currentColor" strokeWidth={1.08} strokeOpacity="0.72" transform="rotate(-24 40 40)" />
-          <path className="ss-ar-emblem-dot" d="M40 8 L43.5 14 L36.5 14 Z" fill="currentColor" />
-          <circle className="ss-ar-emblem-dot" cx="40" cy="40" r="3.8" fill="currentColor" />
+          <circle className="ss-ar-emblem-draw" pathLength={1} cx="40" cy="40" r="26" stroke="currentColor" strokeWidth={sw} />
+          <ellipse className="ss-ar-emblem-draw-2" pathLength={1} cx="40" cy="40" rx="26" ry="10.5" stroke="currentColor" strokeWidth={1.12} transform="rotate(-24 40 40)" />
+          <ellipse className="ss-ar-emblem-draw-2" pathLength={1} cx="40" cy="40" rx="10.5" ry="26" stroke="currentColor" strokeWidth={1.12} strokeOpacity="0.72" transform="rotate(-24 40 40)" />
+          <path className="ss-ar-emblem-dot" d="M40 7.5 L44 14 L36 14 Z" fill="currentColor" />
+          <circle className="ss-ar-emblem-dot" cx="40" cy="40" r="3.9" fill="currentColor" />
         </svg>
       );
   }
 }
 
-/** Machined horological SVG tick ring (lean tick count + pure CSS rotation). */
+/** Machined horological SVG astrolabe dial (pure compositor rotation). */
 function HorologicalDial({ tier }: { tier: number }) {
-  const tickCount = tier >= 4 ? 48 : tier >= 2 ? 36 : 24;
+  const tickCount = tier >= 5 ? 60 : tier >= 3 ? 48 : 36;
+  const majorStep = tickCount / 12;
   const ticks = useMemo(
     () =>
       Array.from({ length: tickCount }, (_, i) => {
         const angle = (i * 360) / tickCount;
-        const isMajor = i % (tickCount / 12) === 0;
-        const rOuter = 148;
-        const rInner = isMajor ? (tier >= 5 ? 131 : 135) : 142;
+        const isMajor = i % majorStep === 0;
+        const rOuter = 149;
+        const rInner = isMajor ? (tier >= 5 ? 129 : 134) : 142;
         const rad = ((angle - 90) * Math.PI) / 180;
         return {
           i,
@@ -248,7 +285,7 @@ function HorologicalDial({ tier }: { tier: number }) {
           isMajor,
         };
       }),
-    [tickCount, tier],
+    [tickCount, majorStep, tier],
   );
 
   return (
@@ -259,7 +296,7 @@ function HorologicalDial({ tier }: { tier: number }) {
         r="124"
         fill="none"
         stroke="var(--ar-accent)"
-        strokeOpacity={tier >= 5 ? 0.48 : 0.28}
+        strokeOpacity={tier >= 5 ? 0.52 : 0.3}
         strokeWidth="0.75"
       />
       <g className="ss-ar-spin-cw">
@@ -271,8 +308,9 @@ function HorologicalDial({ tier }: { tier: number }) {
             x2={t.x2}
             y2={t.y2}
             stroke={t.isMajor ? "var(--ar-accent-core)" : "var(--ar-accent)"}
-            strokeOpacity={t.isMajor ? 0.78 : 0.34}
-            strokeWidth={t.isMajor ? 1.2 : 0.65}
+            strokeOpacity={t.isMajor ? 0.85 : 0.34}
+            strokeWidth={t.isMajor ? 1.25 : 0.65}
+            strokeLinecap="round"
           />
         ))}
       </g>
@@ -281,12 +319,27 @@ function HorologicalDial({ tier }: { tier: number }) {
           <circle
             cx="160"
             cy="160"
-            r="112"
+            r="111"
             fill="none"
             stroke="var(--ar-accent)"
-            strokeOpacity={tier >= 5 ? 0.72 : 0.45}
-            strokeWidth="1.05"
-            strokeDasharray={tier >= 5 ? "72 44 20 44" : "64 112"}
+            strokeOpacity={tier >= 5 ? 0.78 : 0.48}
+            strokeWidth="1.15"
+            strokeDasharray={tier >= 5 ? "68 42 18 42" : "60 114"}
+            strokeLinecap="round"
+          />
+        </g>
+      )}
+      {tier >= 4 && (
+        <g className="ss-ar-spin-cw is-fast">
+          <circle
+            cx="160"
+            cy="160"
+            r="158"
+            fill="none"
+            stroke="var(--ar-accent-core)"
+            strokeOpacity={tier >= 6 ? 0.45 : 0.28}
+            strokeWidth="0.75"
+            strokeDasharray="10 22 4 22"
             strokeLinecap="round"
           />
         </g>
@@ -327,6 +380,7 @@ export function AchievementReveal({
   onToggleShowcase,
 }: AchievementRevealProps) {
   const tiltElRef = useRef<HTMLDivElement | null>(null);
+  const glintElRef = useRef<HTMLDivElement | null>(null);
   const rafRef = useRef<number | null>(null);
   const swipeStartXRef = useRef<number | null>(null);
 
@@ -334,8 +388,8 @@ export function AchievementReveal({
   const categoryLabel = achievement?.category ?? "The Foundation";
   const rarityKey = rarityLabel.toLowerCase() as RarityTierKey;
   const tier = RARITY_RANK[rarityKey] ?? 1;
-  const holdDurationMs = achievement ? getAchievementHoldDuration(rarityLabel, reducedMotion) : 5800;
-  const showcaseStepMs = achievement ? getShowcaseStepDuration(rarityLabel, reducedMotion) : 3400;
+  const holdDurationMs = achievement ? getAchievementHoldDuration(rarityLabel, reducedMotion) : 4800;
+  const showcaseStepMs = achievement ? getShowcaseStepDuration(rarityLabel, reducedMotion) : 3000;
 
   const indexNum = useMemo(() => {
     if (!achievement) return "01";
@@ -343,12 +397,17 @@ export function AchievementReveal({
     return String(found >= 0 ? found + 1 : 1).padStart(2, "0");
   }, [achievement]);
 
-  const motes = useMemo(
-    () => buildMotes(tier >= 7 ? 11 : tier >= 6 ? 9 : tier >= 5 ? 7 : tier >= 4 ? 5 : 0),
+  const sparks = useMemo(
+    () => buildSparks(tier >= 7 ? 24 : tier >= 6 ? 20 : tier >= 5 ? 16 : tier >= 4 ? 14 : tier >= 3 ? 10 : tier >= 2 ? 8 : 6, tier),
     [tier],
   );
 
-  // Pause background WebGL shader & CSS loops + lock scroll while reveal is open
+  const motes = useMemo(
+    () => buildMotes(tier >= 7 ? 14 : tier >= 6 ? 11 : tier >= 5 ? 9 : tier >= 4 ? 6 : tier >= 3 ? 4 : 0),
+    [tier],
+  );
+
+  // Pause background loops + lock scroll while reveal is open
   useEffect(() => {
     if (!open || typeof document === "undefined") return;
     const prevOverflow = document.body.style.overflow;
@@ -374,10 +433,14 @@ export function AchievementReveal({
     };
   }, [open, achievement?.id, rarityLabel, soundEnabled, replayKey]);
 
-  // Cancel any pending rAF tilt frame on unmount/switch
+  // Reset tilt & cancel pending rAF frame on unmount/switch
   useEffect(() => {
     if (tiltElRef.current) {
-      tiltElRef.current.style.transform = "perspective(1000px) rotateX(0deg) rotateY(0deg)";
+      tiltElRef.current.style.transform = "perspective(1100px) rotateX(0deg) rotateY(0deg)";
+    }
+    if (glintElRef.current) {
+      glintElRef.current.style.transform = "translate3d(0%, 0%, 0)";
+      glintElRef.current.style.opacity = "0";
     }
     return () => {
       if (rafRef.current !== null) {
@@ -412,17 +475,23 @@ export function AchievementReveal({
     return () => window.removeEventListener("keydown", onKey);
   }, [open, previewMode, onClose, onPreviewNext, onPreviewPrev, onPreviewReplay, onToggleShowcase]);
 
-  // Zero-React-render direct GPU transform tilt via rAF
+  // Zero-re-render direct GPU transform tilt + live sapphire specular glint via rAF
   const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (reducedMotion || !tiltElRef.current) return;
     const nx = (event.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
     const ny = (event.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
-    const rx = (-ny * 7.5).toFixed(2);
-    const ry = (nx * 9.5).toFixed(2);
+    const rx = (-ny * 9).toFixed(2);
+    const ry = (nx * 11).toFixed(2);
+    const gx = (nx * 36).toFixed(1);
+    const gy = (ny * 36).toFixed(1);
     if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
     rafRef.current = window.requestAnimationFrame(() => {
       if (tiltElRef.current) {
-        tiltElRef.current.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+        tiltElRef.current.style.transform = `perspective(1100px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+      }
+      if (glintElRef.current) {
+        glintElRef.current.style.transform = `translate3d(${gx}%, ${gy}%, 0)`;
+        glintElRef.current.style.opacity = "0.52";
       }
       rafRef.current = null;
     });
@@ -434,11 +503,14 @@ export function AchievementReveal({
       rafRef.current = null;
     }
     if (tiltElRef.current) {
-      tiltElRef.current.style.transition = "transform 320ms cubic-bezier(0.16, 1, 0.3, 1)";
-      tiltElRef.current.style.transform = "perspective(1000px) rotateX(0deg) rotateY(0deg)";
+      tiltElRef.current.style.transition = "transform 360ms cubic-bezier(0.16, 1, 0.3, 1)";
+      tiltElRef.current.style.transform = "perspective(1100px) rotateX(0deg) rotateY(0deg)";
       window.setTimeout(() => {
         if (tiltElRef.current) tiltElRef.current.style.transition = "";
-      }, 340);
+      }, 380);
+    }
+    if (glintElRef.current) {
+      glintElRef.current.style.opacity = "0";
     }
   };
 
@@ -473,8 +545,8 @@ export function AchievementReveal({
           aria-modal="true"
           aria-label={`Achievement unlocked: ${achievement.title}`}
           initial={{ opacity: 0 }}
-          animate={{ opacity: 1, transition: { duration: reducedMotion ? 0.12 : 0.24 } }}
-          exit={{ opacity: 0, transition: { duration: reducedMotion ? 0.12 : 0.28 } }}
+          animate={{ opacity: 1, transition: { duration: reducedMotion ? 0.12 : 0.2 } }}
+          exit={{ opacity: 0, transition: { duration: reducedMotion ? 0.12 : 0.22 } }}
           onClick={onClose}
           onPointerMove={handlePointerMove}
           onPointerDown={handlePointerDown}
@@ -485,6 +557,7 @@ export function AchievementReveal({
           }}
         >
           <div className="ss-ar-backdrop" aria-hidden="true" />
+          {!reducedMotion && tier >= 7 && <div className="ss-ar-aurora" aria-hidden="true" />}
           <div className="ss-ar-vignette" aria-hidden="true" />
 
           <button
@@ -515,9 +588,9 @@ export function AchievementReveal({
               <div className="ss-ar-optical-field">
                 <div className="ss-ar-halo" aria-hidden="true" />
 
-                {!reducedMotion && tier >= 5 && <SunburstLattice tier={tier} />}
+                {!reducedMotion && tier >= 3 && <SunburstLattice tier={tier} />}
 
-                {!reducedMotion && tier >= 3 && (
+                {!reducedMotion && tier >= 2 && (
                   <div className="ss-ar-flare-wrap" aria-hidden="true">
                     <div className="ss-ar-flare" />
                   </div>
@@ -527,7 +600,7 @@ export function AchievementReveal({
                   <>
                     <div className="ss-ar-pulse-ring" aria-hidden="true" />
                     {tier >= 3 && <div className="ss-ar-pulse-ring ring-2" aria-hidden="true" />}
-                    {tier >= 6 && <div className="ss-ar-pulse-ring ring-3" aria-hidden="true" />}
+                    {tier >= 5 && <div className="ss-ar-pulse-ring ring-3" aria-hidden="true" />}
                   </>
                 )}
 
@@ -556,6 +629,18 @@ export function AchievementReveal({
                   </div>
                 )}
 
+                {!reducedMotion && (
+                  <div className="ss-ar-sparks" aria-hidden="true">
+                    {sparks.map((spark) => (
+                      <span
+                        key={spark.key}
+                        className={`ss-ar-spark ${spark.isAlt ? "is-alt" : ""} ${spark.isShard ? "is-shard" : ""}`}
+                        style={spark.style}
+                      />
+                    ))}
+                  </div>
+                )}
+
                 {!reducedMotion && motes.length > 0 && (
                   <div className="ss-ar-motes" aria-hidden="true">
                     {motes.map((mote) => (
@@ -565,13 +650,17 @@ export function AchievementReveal({
                 )}
 
                 <div className="ss-ar-medallion-entry">
-                  <div ref={tiltElRef} className="ss-ar-medallion-tilt">
-                    <div className="ss-ar-bezel-wrap">
-                      {!reducedMotion && tier >= 3 && <div className="ss-ar-bezel-light" aria-hidden="true" />}
-                      <div className="ss-ar-medallion">
-                        {!reducedMotion && <div className="ss-ar-sheen" aria-hidden="true" />}
-                        <CategoryEmblem category={categoryLabel} tier={tier} />
-                        <span className="ss-ar-medallion-num">{indexNum}</span>
+                  <div className="ss-ar-medallion-float">
+                    <div ref={tiltElRef} className="ss-ar-medallion-tilt">
+                      <div className="ss-ar-bezel-wrap">
+                        {!reducedMotion && tier >= 2 && <div className="ss-ar-bezel-light" aria-hidden="true" />}
+                        <div className="ss-ar-medallion">
+                          {!reducedMotion && <div ref={glintElRef} className="ss-ar-glint" aria-hidden="true" />}
+                          {!reducedMotion && <div className="ss-ar-sheen" aria-hidden="true" />}
+                          {!reducedMotion && tier >= 5 && <div className="ss-ar-sheen is-secondary" aria-hidden="true" />}
+                          <CategoryEmblem category={categoryLabel} tier={tier} />
+                          <span className="ss-ar-medallion-num">{indexNum}</span>
+                        </div>
                       </div>
                     </div>
                   </div>

@@ -15,13 +15,13 @@ export const BrandLogo = memo(function BrandLogo({ className = "wp-sidebar-logo"
         <img
           src={LOGO_WORDMARK_SRC}
           alt="StudySprint"
-          width={8404}
-          height={2992}
+          width={2101}
+          height={748}
           className="ss-brand-logo-img"
+          loading="eager"
           decoding="async"
           fetchPriority="high"
           draggable={false}
-          referrerPolicy="no-referrer"
           onError={() => setFailed(true)}
         />
       ) : (

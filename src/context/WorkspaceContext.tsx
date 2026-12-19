@@ -484,11 +484,55 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const didMountPersistRef = useRef(false);
+  const pendingPersistRef = useRef<WorkspaceSnapshot | null>(null);
+  const persistTimerRef = useRef<number | null>(null);
+
   useEffect(() => {
-    const saved = saveWorkspaceSnapshot(snapshot);
-    if (!saved) {
-      setToast({ message: "Browser storage is full. Export a backup or clear older records." });
+    const flushPersist = () => {
+      if (persistTimerRef.current !== null) {
+        window.clearTimeout(persistTimerRef.current);
+        persistTimerRef.current = null;
+      }
+      const pending = pendingPersistRef.current;
+      if (!pending) return;
+      pendingPersistRef.current = null;
+      const saved = saveWorkspaceSnapshot(pending);
+      if (!saved) {
+        setToast({ message: "Browser storage is full. Export a backup or clear older records." });
+      }
+    };
+    const onVisibilityHide = () => {
+      if (document.visibilityState === "hidden") flushPersist();
+    };
+    window.addEventListener("pagehide", flushPersist);
+    document.addEventListener("visibilitychange", onVisibilityHide);
+    return () => {
+      window.removeEventListener("pagehide", flushPersist);
+      document.removeEventListener("visibilitychange", onVisibilityHide);
+      flushPersist();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!didMountPersistRef.current) {
+      didMountPersistRef.current = true;
+      return;
     }
+    pendingPersistRef.current = snapshot;
+    if (persistTimerRef.current !== null) {
+      window.clearTimeout(persistTimerRef.current);
+    }
+    persistTimerRef.current = window.setTimeout(() => {
+      persistTimerRef.current = null;
+      const pending = pendingPersistRef.current;
+      if (!pending) return;
+      pendingPersistRef.current = null;
+      const saved = saveWorkspaceSnapshot(pending);
+      if (!saved) {
+        setToast({ message: "Browser storage is full. Export a backup or clear older records." });
+      }
+    }, 180);
   }, [snapshot]);
 
   useEffect(() => {

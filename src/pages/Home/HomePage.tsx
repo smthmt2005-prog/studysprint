@@ -1,7 +1,6 @@
 import { motion } from "framer-motion";
 import {
   ArrowRight,
-  Bell,
   BookOpen,
   CalendarCheck2,
   Clock,
@@ -37,7 +36,6 @@ export function HomePage() {
     subjectSummaries,
     nextUsefulStep,
     recentActivity,
-    alerts,
     revisionQueue,
     openNewSessionModal,
     openSessionForTask,
@@ -173,26 +171,33 @@ export function HomePage() {
         >
           <div style={{ position: "relative", width: 88, height: 88, flexShrink: 0 }}>
             <svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true">
+              <defs>
+                <linearGradient id="wp-goal-ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="var(--wp-cobalt)" stopOpacity="0.88" />
+                  <stop offset="100%" stopColor="var(--wp-gold)" stopOpacity="1" />
+                </linearGradient>
+              </defs>
               <circle
                 cx="44"
                 cy="44"
                 r={ringRadius}
                 fill="none"
                 stroke="var(--wp-border-strong)"
-                strokeWidth="7"
+                strokeOpacity="0.45"
+                strokeWidth="6.5"
               />
               <motion.circle
                 cx="44"
                 cy="44"
                 r={ringRadius}
                 fill="none"
-                stroke="var(--wp-cobalt)"
-                strokeWidth="7"
+                stroke="url(#wp-goal-ring-grad)"
+                strokeWidth="6.5"
                 strokeLinecap="round"
                 strokeDasharray={ringCircumference}
                 initial={shouldReduceMotion ? false : { strokeDashoffset: ringCircumference }}
                 animate={{ strokeDashoffset: ringOffset }}
-                transition={{ duration: 1.25, delay: 0.2, ease: APPLE_EASE_SMOOTH }}
+                transition={{ duration: 1.15, delay: 0.16, ease: APPLE_EASE_SMOOTH }}
                 transform="rotate(-90 44 44)"
               />
             </svg>
@@ -275,17 +280,12 @@ export function HomePage() {
           </div>
           <div className="wp-kpi-foot">
             <span>{formatShortDate(dailyActivity.startKey)} – {formatShortDate(dailyActivity.endKey)}</span>
-            <div style={{ display: "flex", gap: 5 }} aria-hidden="true">
+            <div className="wp-mini-week" aria-hidden="true">
               {dailyActivity.days.map((d) => (
                 <span
                   key={d.dateKey}
                   title={`${d.shortLabel}: ${formatMinutes(d.minutes)}`}
-                  style={{
-                    flex: 1,
-                    height: 6,
-                    borderRadius: 99,
-                    background: d.minutes > 0 ? "var(--wp-cobalt)" : "var(--wp-border)",
-                  }}
+                  className={`wp-mini-week-bar ${d.minutes > 0 ? "is-active" : ""} ${d.isToday ? "is-today" : ""}`.trim()}
                 />
               ))}
             </div>
@@ -406,6 +406,21 @@ export function HomePage() {
                     }}
                   >
                     <div className="wp-chart-bar-slot">
+                      <span
+                        className={`wp-chart-tooltip wp-tabular ${isActive ? "is-visible" : ""} ${
+                          idx === 0 ? "align-start" : idx === dailyActivity.days.length - 1 ? "align-end" : ""
+                        }`.trim()}
+                        style={{ bottom: `calc(${pct}% + 10px)` }}
+                        aria-hidden="true"
+                      >
+                        <strong>{day.isToday ? "Today" : day.dayLabel}</strong>
+                        <span>{formatMinutes(day.minutes)}</span>
+                        {day.sessionCount > 0 && (
+                          <small>
+                            {day.sessionCount} {day.sessionCount === 1 ? "session" : "sessions"}
+                          </small>
+                        )}
+                      </span>
                       <motion.div
                         className={`wp-chart-bar ${day.isToday ? "today" : ""} ${isActive ? "active" : ""} ${
                           day.minutes === 0 ? "zero" : ""
@@ -422,9 +437,6 @@ export function HomePage() {
                             ? APPLE_SPRING_SNAPPY
                             : { ...APPLE_SPRING_SETTLE, delay: chartInteracted ? 0 : idx * 0.055 }
                         }
-                        title={`${day.shortLabel} · ${formatMinutes(day.minutes)} (${day.sessionCount} session${
-                          day.sessionCount === 1 ? "" : "s"
-                        })`}
                       />
                     </div>
                     <span className={`wp-chart-day ${day.isToday ? "today" : ""} ${isActive ? "active" : ""}`}>
@@ -491,11 +503,7 @@ export function HomePage() {
                     >
                       <Link
                         to={`/subjects/${encodeURIComponent(subject.name)}`}
-                        style={{
-                          color: "var(--wp-ink)",
-                          fontWeight: 600,
-                          textDecoration: "none",
-                        }}
+                        className="wp-subject-name-link"
                       >
                         {subject.name}
                       </Link>
@@ -521,7 +529,11 @@ export function HomePage() {
             </div>
           ) : (
             <div className="wp-empty">
-              <p>Log a study session to see how your weekly hours distribute across subjects.</p>
+              <span className="wp-empty-icon" aria-hidden="true">
+                <Clock size={18} />
+              </span>
+              <strong>No weekly subjects yet</strong>
+              <p>Log a study session to see how your hours distribute across subjects.</p>
               <button
                 type="button"
                 className="wp-btn wp-btn-secondary"
@@ -589,7 +601,11 @@ export function HomePage() {
             </div>
           ) : (
             <div className="wp-empty">
-              <p>No sessions recorded yet. Start by adding your latest study block.</p>
+              <span className="wp-empty-icon" aria-hidden="true">
+                <BookOpen size={18} />
+              </span>
+              <strong>No sessions logged yet</strong>
+              <p>Start by recording your latest study block to build momentum.</p>
             </div>
           )}
         </section>
@@ -697,7 +713,7 @@ export function HomePage() {
                 </span>
               </div>
             </div>
-            <Link to="/recall" className="wp-btn wp-btn-secondary">
+            <Link to="/recall" className="wp-btn wp-btn-secondary wp-btn-compact">
               Review <ArrowRight size={14} />
             </Link>
           </div>
@@ -711,40 +727,23 @@ export function HomePage() {
               paddingTop: 14,
             }}
           >
-            <div>
-              <strong style={{ display: "block", fontSize: "0.9rem" }}>Today&apos;s plan</strong>
-              <span className="wp-tabular" style={{ fontSize: "0.81rem", color: "var(--wp-ink-muted)" }}>
-                {completedTodayTasks} of {todayTasks.length} tasks completed
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <span className="wp-kpi-icon emerald" style={{ flexShrink: 0 }}>
+                <CalendarCheck2 size={16} />
               </span>
+              <div>
+                <strong style={{ display: "block", fontSize: "0.9rem" }}>Today&apos;s plan</strong>
+                <span className="wp-tabular" style={{ fontSize: "0.81rem", color: "var(--wp-ink-muted)" }}>
+                  {completedTodayTasks} of {todayTasks.length} tasks completed
+                </span>
+              </div>
             </div>
-            <Link to="/plan" className="wp-btn wp-btn-secondary">
+            <Link to="/plan" className="wp-btn wp-btn-secondary wp-btn-compact">
               View plan <ArrowRight size={14} />
             </Link>
           </div>
         </section>
       </div>
-
-      {/* Data-driven Alerts */}
-      <section aria-label="Study reminders and alerts">
-        <div className="wp-alerts-grid">
-          {alerts.map((alert) => (
-            <article className="wp-card wp-alert-card" key={alert.id}>
-              <div className="wp-alert-body">
-                <span className={`wp-alert-icon ${alert.severity}`}>
-                  {alert.kind === "goal" ? <Target size={17} /> : <Bell size={17} />}
-                </span>
-                <div className="wp-alert-copy">
-                  <strong>{alert.title}</strong>
-                  <p>{alert.message}</p>
-                </div>
-              </div>
-              <Link to={alert.actionTo} className="wp-link-btn" style={{ marginTop: 2 }}>
-                {alert.actionLabel} <ArrowRight size={14} />
-              </Link>
-            </article>
-          ))}
-        </div>
-      </section>
     </motion.div>
   );
 }

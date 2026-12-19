@@ -169,7 +169,7 @@
     inset 0 2px 4px rgba(255, 255, 255, 0.65),
     0 18px 42px rgba(48, 36, 20, 0.11),
     0 3px 10px rgba(48, 36, 20, 0.05);
-  transition: box-shadow 260ms ease;
+  transition: transform 260ms var(--ss-ease-silk);
 }
 
 .ss-tracker-dial.is-running {
@@ -461,10 +461,9 @@
   cursor: pointer;
   transition:
     transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
-    background 150ms ease,
+    background-color 150ms ease,
     border-color 150ms ease,
-    color 150ms ease,
-    box-shadow 150ms ease;
+    color 150ms ease;
 }
 
 .ss-tracker-mode-btn:hover {
@@ -660,4 +659,41 @@
   .ss-tracker-mode-btn {
     flex: 1 0 calc(50% - 4px);
   }
+}
+
+@media (max-width: 380px) {
+  .ss-tracker-dial {
+    width: 204px;
+    height: 204px;
+  }
+
+  .ss-tracker-metric {
+    padding: 0 4px;
+  }
+
+  .ss-tracker-metric-label {
+    font-size: 0.67rem;
+  }
+
+  .ss-tracker-metric-value {
+    font-size: 0.94rem;
+  }
+
+  .ss-tracker-controls .wp-btn {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-tracker-head-link,
+  .ss-tracker-mode-btn {
+    transition: none !important;
+  }
+}
+
+.ss-reduced-motion .ss-tracker-head-link,
+.ss-reduced-motion .ss-tracker-mode-btn {
+  transition: none !important;
 }

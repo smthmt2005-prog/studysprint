@@ -49,7 +49,7 @@ export const CONFIDENCE_LABELS: Record<number, string> = {
 };
 
 export const LOGO_EMBLEM_SRC = "/assets/aistudio/Study_Sprint_Logo_77aa9b6c.png";
-export const LOGO_WORDMARK_SRC = "/assets/aistudio/Raw_Study_Sprint_text_logo__1___1__049b9ae1.png";
+export const LOGO_WORDMARK_SRC = "/assets/aistudio/Final_Logo_Text_314ec3b3.png";
 export const STORAGE_KEY = "studysprint.iaib.v1";
 
 export const SUBJECT_STARTER_CHAPTERS: Record<string, string[]> = {

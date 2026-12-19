@@ -4,7 +4,6 @@ import {
   BookOpen,
   CalendarDays,
   ChevronRight,
-  Command,
   Layers,
   LayoutGrid,
   ListChecks,
@@ -33,6 +32,7 @@ import { SearchInput } from "@/components/SearchInput";
 import { XPNotifications } from "@/components/XPNotifications";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { ACHIEVEMENT_DEFINITIONS } from "@/utils/achievements";
+import { prefetchRoute } from "@/utils/routePrefetch";
 import type { EvaluatedAchievement } from "@/types/study";
 import "./AchievementNotifications.css";
 
@@ -79,7 +79,9 @@ function formatClockBrief(ms: number): string {
 export function AppShell({ children }: { children: ReactNode }) {
   const {
     openNewSessionModal,
+    commandOpen,
     openCommandModal,
+    closeCommandModal,
     searchQuery,
     setSearchQuery,
     tracker,
@@ -100,7 +102,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const topbarSearchRef = useRef<HTMLInputElement>(null);
-  const sidebarRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -296,29 +297,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Reveal the minimal sidebar scrollbar pill while actively scrolling without React re-renders
-  useEffect(() => {
-    const el = sidebarRef.current;
-    if (!el) return;
-    let hideTimer: number | null = null;
-    const onSidebarScroll = () => {
-      if (el.dataset.scrolling !== "true") {
-        el.dataset.scrolling = "true";
-      }
-      if (hideTimer !== null) window.clearTimeout(hideTimer);
-      hideTimer = window.setTimeout(() => {
-        delete el.dataset.scrolling;
-        hideTimer = null;
-      }, 900);
-    };
-    el.addEventListener("scroll", onSidebarScroll, { passive: true });
-    return () => {
-      el.removeEventListener("scroll", onSidebarScroll);
-      if (hideTimer !== null) window.clearTimeout(hideTimer);
-      delete el.dataset.scrolling;
-    };
-  }, []);
-
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
@@ -326,14 +304,15 @@ export function AppShell({ children }: { children: ReactNode }) {
         topbarSearchRef.current?.focus();
       } else if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "j") {
         event.preventDefault();
-        openCommandModal();
+        if (commandOpen) closeCommandModal();
+        else openCommandModal();
       } else if (event.key === "Escape" && mobileMoreOpen) {
         setMobileMoreOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [mobileMoreOpen, openCommandModal]);
+  }, [mobileMoreOpen, commandOpen, openCommandModal, closeCommandModal]);
 
   const isNavItemActive = (to: string, end: boolean) => {
     if (to === "/space" && location.pathname.startsWith("/subjects/")) return true;
@@ -360,7 +339,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <BrandLogo className="wp-sidebar-logo" />
         </Link>
 
-        <div ref={sidebarRef} className="wp-sidebar ss-coat-host wp-liquid-glass">
+        <div className="wp-sidebar ss-coat-host wp-liquid-glass">
           <GlassCoat variant="chrome" />
 
           <nav className="wp-nav" aria-label="Main navigation">
@@ -376,6 +355,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                       to={item.to}
                       end={item.end}
                       className={`wp-nav-link ${active ? "active" : ""}`}
+                      onMouseEnter={() => prefetchRoute(item.to)}
+                      onFocus={() => prefetchRoute(item.to)}
+                      onTouchStart={() => prefetchRoute(item.to)}
                       onClick={item.to === "/goals" ? openAchievementCelebration : undefined}
                     >
                       {active && (
@@ -387,12 +369,18 @@ export function AppShell({ children }: { children: ReactNode }) {
                         />
                       )}
                       <span className="wp-nav-link-inner">
-                        <Icon size={18} />
+                        <Icon size={16} />
                         <span>{item.label}</span>
                       </span>
-                      {item.to === "/goals" && pendingUnlocks.length > 0 && !celebrationOpen && <span className="ss-achievement-nav-dot" aria-label="New achievement" title="New achievement" />}
+                      {item.to === "/goals" && pendingUnlocks.length > 0 && !celebrationOpen && (
+                        <span
+                          className="ss-achievement-nav-dot"
+                          aria-label="New achievement"
+                          title="New achievement"
+                        />
+                      )}
                       {item.count !== null && (
-                        <span className="wp-nav-count">{item.count}</span>
+                        <span className="wp-nav-count wp-tabular">{item.count}</span>
                       )}
                     </NavLink>
                   );
@@ -400,30 +388,6 @@ export function AppShell({ children }: { children: ReactNode }) {
               </div>
             ))}
           </nav>
-
-          <div className="wp-sidebar-footer">
-            <div className="wp-local-note">
-              <strong>Local-first storage</strong>
-              <span>Saved privately in your browser</span>
-            </div>
-            <NavLink
-              to="/settings"
-              className={({ isActive }) => `wp-nav-link ${isActive ? "active" : ""}`}
-            >
-              {location.pathname === "/settings" && (
-                <motion.span
-                  layoutId="wp-sidebar-pill"
-                  className="wp-nav-pill"
-                  transition={APPLE_SPRING_SNAPPY}
-                  aria-hidden="true"
-                />
-              )}
-              <span className="wp-nav-link-inner">
-                <Settings size={18} />
-                <span>Settings</span>
-              </span>
-            </NavLink>
-          </div>
         </div>
       </aside>
 
@@ -459,26 +423,40 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             )}
 
-            <Link
-              to="/goals#progression"
-              className="ss-xp-capsule"
-              aria-label={`Level ${xpLevel.level} ${xpLevel.rank.label}, ${xpLevel.totalXP} Study XP. View progression.`}
-              title={`Level ${xpLevel.level} · ${xpLevel.rank.label} · ${xpLevel.totalXP.toLocaleString()} XP`}
-            >
-              <RankEmblem rankId={xpLevel.rank.id} accent={xpLevel.rank.accent} size={24} />
-              <span className="ss-xp-capsule-body">
-                <span className="ss-xp-capsule-row">
-                  <strong className="wp-tabular">Lv {xpLevel.level}</strong>
-                  <span className="ss-xp-capsule-xp wp-tabular">{xpLevel.totalXP.toLocaleString()} XP</span>
-                </span>
-                <span className="ss-xp-capsule-track" aria-hidden="true">
+            <div className="ss-xp-wrap">
+              <Link
+                to="/goals#progression"
+                className="ss-xp-capsule"
+                aria-label={`Level ${xpLevel.level} ${xpLevel.rank.label}, ${xpLevel.totalXP} Study XP. View progression.`}
+                onMouseEnter={() => prefetchRoute("/goals")}
+                onFocus={() => prefetchRoute("/goals")}
+              >
+                <RankEmblem rankId={xpLevel.rank.id} accent={xpLevel.rank.accent} size={22} />
+                <strong className="ss-xp-capsule-level wp-tabular">Lv {xpLevel.level}</strong>
+              </Link>
+              <div className="ss-xp-popover wp-liquid-overlay" aria-hidden="true">
+                <div className="ss-xp-popover-head">
+                  <span className="ss-xp-popover-rank">
+                    <span
+                      className="ss-xp-popover-dot"
+                      style={{ background: xpLevel.rank.accent }}
+                    />
+                    {xpLevel.rank.label}
+                  </span>
+                  <strong className="wp-tabular">{xpLevel.totalXP.toLocaleString()} XP</strong>
+                </div>
+                <div className="ss-xp-popover-track">
                   <span
-                    className="ss-xp-capsule-fill"
+                    className="ss-xp-popover-fill"
                     style={{ width: `${Math.min(100, xpLevel.progressPercent)}%` }}
                   />
-                </span>
-              </span>
-            </Link>
+                </div>
+                <div className="ss-xp-popover-foot wp-tabular">
+                  <span>{xpLevel.xpRemaining.toLocaleString()} XP to Lv {xpLevel.level + 1}</span>
+                  <span>{Math.round(xpLevel.progressPercent)}%</span>
+                </div>
+              </div>
+            </div>
 
             <SearchInput
               ref={topbarSearchRef}
@@ -486,7 +464,12 @@ export function AppShell({ children }: { children: ReactNode }) {
               name="global-search"
               aria-label="Search study sessions"
               placeholder="Search sessions…"
+              shortcutHint="⌘K"
               value={searchQuery}
+              onClear={() => {
+                setSearchQuery("");
+                topbarSearchRef.current?.focus();
+              }}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
                 if (location.pathname !== "/log") {
@@ -500,20 +483,26 @@ export function AppShell({ children }: { children: ReactNode }) {
               }}
             />
 
-            <button
-              type="button"
-              className="wp-icon-btn"
-              onClick={openCommandModal}
-              aria-label="Open quick jump palette (Cmd+J)"
-              title="Quick Jump (⌘J)"
+            <NavLink
+              to="/settings"
+              className={({ isActive }) =>
+                `wp-icon-btn wp-settings-btn${isActive ? " active" : ""}`
+              }
+              aria-label="Settings"
+              title="Settings"
+              onMouseEnter={() => prefetchRoute("/settings")}
+              onFocus={() => prefetchRoute("/settings")}
+              onTouchStart={() => prefetchRoute("/settings")}
             >
-              <Command size={15} />
-            </button>
+              <Settings size={16} />
+            </NavLink>
 
             <button
               type="button"
-              className="wp-btn wp-btn-primary"
+              className="wp-btn wp-btn-primary wp-topbar-cta"
               onClick={() => openNewSessionModal()}
+              aria-label="Log session"
+              title="Log session"
             >
               <Plus size={16} />
               <span>Log session</span>
@@ -539,6 +528,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               end={item.to === "/"}
               className={`wp-mobile-tab ${active ? "active" : ""}`}
               style={{ position: "relative", isolation: "isolate" }}
+              onTouchStart={() => prefetchRoute(item.to)}
+              onFocus={() => prefetchRoute(item.to)}
             >
               {active && !mobileMoreOpen && (
                 <motion.span
@@ -620,6 +611,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                     key={item.to}
                     to={item.to}
                     className={({ isActive }) => `wp-nav-link ${isActive ? "active" : ""}`}
+                    onTouchStart={() => prefetchRoute(item.to)}
+                    onFocus={() => prefetchRoute(item.to)}
                     onClick={item.to === "/goals" ? openAchievementCelebration : undefined}
                   >
                     <span className="wp-nav-link-inner">
@@ -638,10 +631,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       <AnimatePresence>
         {achievementToast && (
           <motion.button type="button" className={`ss-achievement-toast rarity-${(achievementToast.rarity ?? "Common").toLowerCase()}`}
-            initial={{ opacity: 0, y: -18, scale: .96, filter: "blur(8px)" }}
-            animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
-            exit={{ opacity: 0, y: -12, scale: .97, filter: "blur(6px)" }}
-            transition={{ duration: .42, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ opacity: 0, y: -18, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -12, scale: 0.96 }}
+            transition={{ type: "spring", stiffness: 460, damping: 32, mass: 0.85 }}
             onClick={() => { navigate("/goals"); openAchievementCelebration(); }}
             aria-label={`Achievement unlocked: ${achievementToast.title}. View achievement.`}>
             <span className="ss-achievement-toast-gem">✦</span>

@@ -18,6 +18,233 @@ import "./notebook.css";
 
 type NotebookPage = { id: string; title: string; content: string };
 
+type SpaceDialogState =
+  | {
+      kind: "input";
+      kicker: string;
+      title: string;
+      description?: string;
+      fieldLabel: string;
+      placeholder?: string;
+      initialValue: string;
+      submitLabel: string;
+      onSubmit: (value: string) => string | null | void;
+    }
+  | {
+      kind: "confirm";
+      kicker: string;
+      title: string;
+      description: string;
+      confirmLabel: string;
+      danger?: boolean;
+      onConfirm: () => void;
+    }
+  | {
+      kind: "move-topic";
+      kicker: string;
+      title: string;
+      description: string;
+      destinations: Array<{ id: string; name: string; orderLabel: string }>;
+      onSelect: (chapterId: string) => void;
+    };
+
+function StudySpaceDialog({
+  dialog,
+  reducedMotion,
+  onClose,
+}: {
+  dialog: SpaceDialogState | null;
+  reducedMotion: boolean;
+  onClose: () => void;
+}) {
+  const [value, setValue] = useState("");
+  const [error, setError] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!dialog) return;
+    setValue(dialog.kind === "input" ? dialog.initialValue : "");
+    setError("");
+    const frame =
+      dialog.kind === "input"
+        ? requestAnimationFrame(() => {
+            inputRef.current?.focus();
+            inputRef.current?.select();
+          })
+        : null;
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => {
+      if (frame !== null) cancelAnimationFrame(frame);
+      window.removeEventListener("keydown", handleKey);
+    };
+  }, [dialog, onClose]);
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    if (!dialog || dialog.kind !== "input") return;
+    const trimmed = value.trim();
+    if (!trimmed) {
+      setError("Please enter a name.");
+      return;
+    }
+    const err = dialog.onSubmit(trimmed);
+    if (typeof err === "string" && err) {
+      setError(err);
+      return;
+    }
+    onClose();
+  };
+
+  return (
+    <AnimatePresence>
+      {dialog && (
+        <motion.div
+          className="wp-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={BACKDROP_TRANSITION}
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) onClose();
+          }}
+        >
+          <FluidSheet
+            open={Boolean(dialog)}
+            onClose={onClose}
+            className="wp-modal wp-liquid-overlay"
+            ariaLabelledBy="space-dialog-title"
+            reducedMotion={reducedMotion}
+          >
+            {dialog.kind === "input" && (
+              <form onSubmit={handleSubmit} noValidate style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                <div className="wp-modal-head">
+                  <div>
+                    <div className="wp-kicker">{dialog.kicker}</div>
+                    <h2 id="space-dialog-title">{dialog.title}</h2>
+                    {dialog.description && <p>{dialog.description}</p>}
+                  </div>
+                  <button type="button" className="wp-icon-btn" onClick={onClose} aria-label="Close dialog">
+                    <X size={16} />
+                  </button>
+                </div>
+
+                <label className="wp-field">
+                  {dialog.fieldLabel}
+                  <input
+                    ref={inputRef}
+                    className="wp-input"
+                    type="text"
+                    value={value}
+                    onChange={(event) => {
+                      setValue(event.currentTarget.value);
+                      if (error) setError("");
+                    }}
+                    placeholder={dialog.placeholder}
+                    maxLength={100}
+                    autoComplete="off"
+                  />
+                  {error && <span className="wp-field-error">{error}</span>}
+                </label>
+
+                <div className="wp-modal-actions">
+                  <button type="button" className="wp-btn wp-btn-secondary" onClick={onClose}>
+                    Cancel
+                  </button>
+                  <button type="submit" className="wp-btn wp-btn-primary">
+                    {dialog.submitLabel}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {dialog.kind === "confirm" && (
+              <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                <div className="wp-modal-head">
+                  <div>
+                    <div className="wp-kicker">{dialog.kicker}</div>
+                    <h2 id="space-dialog-title">{dialog.title}</h2>
+                    <p>{dialog.description}</p>
+                  </div>
+                  <button type="button" className="wp-icon-btn" onClick={onClose} aria-label="Close dialog">
+                    <X size={16} />
+                  </button>
+                </div>
+
+                <div className="wp-modal-actions">
+                  <button type="button" className="wp-btn wp-btn-secondary" onClick={onClose}>
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    className={`wp-btn ${dialog.danger ? "wp-btn-danger" : "wp-btn-primary"}`}
+                    onClick={() => {
+                      dialog.onConfirm();
+                      onClose();
+                    }}
+                  >
+                    {dialog.confirmLabel}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {dialog.kind === "move-topic" && (
+              <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                <div className="wp-modal-head">
+                  <div>
+                    <div className="wp-kicker">{dialog.kicker}</div>
+                    <h2 id="space-dialog-title">{dialog.title}</h2>
+                    <p>{dialog.description}</p>
+                  </div>
+                  <button type="button" className="wp-icon-btn" onClick={onClose} aria-label="Close dialog">
+                    <X size={16} />
+                  </button>
+                </div>
+
+                {dialog.destinations.length > 0 ? (
+                  <div className="wp-move-chapter-list" role="listbox" aria-label="Destination chapters">
+                    {dialog.destinations.map((dest) => (
+                      <button
+                        key={dest.id}
+                        type="button"
+                        className="wp-move-chapter-option"
+                        onClick={() => {
+                          dialog.onSelect(dest.id);
+                          onClose();
+                        }}
+                      >
+                        <span className="wp-tabular wp-move-chapter-num">{dest.orderLabel}</span>
+                        <span className="wp-move-chapter-name">{dest.name}</span>
+                        <ChevronRight size={15} />
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--wp-ink-muted)" }}>
+                    Add another chapter in this subject first to move this topic.
+                  </p>
+                )}
+
+                <div className="wp-modal-actions">
+                  <button type="button" className="wp-btn wp-btn-secondary" onClick={onClose}>
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+          </FluidSheet>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
 function SubjectMark({ subject }: { subject: string }) {
   const iconProps = { size: 23, strokeWidth: 1.8, "aria-hidden": true as const };
   const marks: Record<string, React.ReactNode> = {
@@ -202,8 +429,14 @@ export function StudySpacePage() {
   const [newNoteOpen, setNewNoteOpen] = useState(false);
   const [newNoteTitle, setNewNoteTitle] = useState("");
   const [newNoteError, setNewNoteError] = useState("");
+  const [spaceDialog, setSpaceDialog] = useState<SpaceDialogState | null>(null);
   const newNoteInputRef = useRef<HTMLInputElement>(null);
+  const saveStateTimerRef = useRef<number | null>(null);
   const activeSubjects = snapshot.catalogue.subjects.filter((item) => item.status === "active");
+
+  useEffect(() => () => {
+    if (saveStateTimerRef.current !== null) window.clearTimeout(saveStateTimerRef.current);
+  }, []);
 
   useEffect(() => {
     setSelectedChapter(null);
@@ -212,6 +445,7 @@ export function StudySpacePage() {
     setNewNoteOpen(false);
     setNewNoteTitle("");
     setNewNoteError("");
+    setSpaceDialog(null);
   }, [decodedSubject]);
 
   useEffect(() => {
@@ -263,7 +497,11 @@ export function StudySpacePage() {
     const savePages = (nextPages: NotebookPage[]) => {
       setSaveState("saving");
       setTopicNote(noteKey, JSON.stringify({ format: "studysprint-notebook-v1", pages: nextPages }));
-      window.setTimeout(() => setSaveState("saved"), 450);
+      if (saveStateTimerRef.current !== null) window.clearTimeout(saveStateTimerRef.current);
+      saveStateTimerRef.current = window.setTimeout(() => {
+        saveStateTimerRef.current = null;
+        setSaveState("saved");
+      }, 450);
     };
 
     const updatePage = (patch: Partial<NotebookPage>) => {
@@ -282,10 +520,20 @@ export function StudySpacePage() {
     };
 
     const deletePage = () => {
-      if (pages.length <= 1 || !window.confirm("Delete this notebook page? This cannot be undone.")) return;
-      const next = pages.filter((_, index) => index !== safePageIndex);
-      savePages(next);
-      setActivePage(Math.max(0, safePageIndex - 1));
+      if (pages.length <= 1) return;
+      setSpaceDialog({
+        kind: "confirm",
+        kicker: decodedSubject,
+        title: "Delete notebook page?",
+        description: `Remove “${currentPage.title || `Page ${safePageIndex + 1}`}” from this topic. This cannot be undone.`,
+        confirmLabel: "Delete page",
+        danger: true,
+        onConfirm: () => {
+          const next = pages.filter((_, index) => index !== safePageIndex);
+          savePages(next);
+          setActivePage(Math.max(0, safePageIndex - 1));
+        },
+      });
     };
 
     const openNewNoteModal = () => {
@@ -350,14 +598,53 @@ export function StudySpacePage() {
               </span>
             </div>
           </div>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-            <button type="button" className="wp-btn wp-btn-secondary" onClick={() => {
-              const next = window.prompt("Rename subject", decodedSubject);
-              if (next && renameCatalogueSubject(subjectRecord?.id ?? "", next)) navigate(`/subjects/${encodeURIComponent(next.trim())}`);
-            }}>Rename subject</button>
-            <button type="button" className="wp-btn wp-btn-ghost" onClick={() => {
-              if (subjectRecord && window.confirm(`Archive ${decodedSubject}? Study history and notes will remain.`)) { archiveCatalogueSubject(subjectRecord.id); navigate("/space"); }
-            }}>Archive</button>
+          <div className="wp-space-header-actions">
+            <button
+              type="button"
+              className="wp-btn wp-btn-secondary"
+              onClick={() => {
+                if (!subjectRecord) return;
+                setSpaceDialog({
+                  kind: "input",
+                  kicker: "Subject workspace",
+                  title: "Rename subject",
+                  description: "Updates this subject everywhere across StudySprint.",
+                  fieldLabel: "Subject name",
+                  initialValue: decodedSubject,
+                  submitLabel: "Save name",
+                  onSubmit: (next) => {
+                    if (next === decodedSubject) return null;
+                    if (!renameCatalogueSubject(subjectRecord.id, next)) {
+                      return "A subject with that name already exists.";
+                    }
+                    navigate(`/subjects/${encodeURIComponent(next)}`);
+                    return null;
+                  },
+                });
+              }}
+            >
+              Rename
+            </button>
+            <button
+              type="button"
+              className="wp-btn wp-btn-ghost"
+              onClick={() => {
+                if (!subjectRecord) return;
+                setSpaceDialog({
+                  kind: "confirm",
+                  kicker: "Archive subject",
+                  title: `Archive ${decodedSubject}?`,
+                  description: "Study history, revision logs, and notebook entries will remain safe.",
+                  confirmLabel: "Archive subject",
+                  onConfirm: () => {
+                    archiveCatalogueSubject(subjectRecord.id);
+                    navigate("/space");
+                  },
+                });
+              }}
+            >
+              Archive
+            </button>
             <button type="button" className="wp-btn wp-btn-primary" onClick={() => openNewSessionModal({ subject: decodedSubject, topic: activeTopic })}>
               <Plus size={15} /> Log {decodedSubject}
             </button>
@@ -387,54 +674,157 @@ export function StudySpacePage() {
 
           {chapters.length > 0 ? (
             <>
-              <div className="study-notebook__chapter-list" aria-label="Notebook chapters">
-                {chapters.map((chapter, index) => (
-                  <button
-                    key={chapter.id}
-                    type="button"
-                    className="study-notebook__chapter-chip"
-                    aria-pressed={currentChapter?.id === chapter.id}
-                    onClick={() => { setSelectedChapter(chapter.id); setSelectedTopic(null); setActivePage(0); }}
-                  >
-                    {String(index + 1).padStart(2, "0")} · {chapter.name}
-                  </button>
-                ))}
-              </div>
-
-              {currentChapter && (
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", padding: "8px 0 14px" }}>
-                  <span className="wp-kicker">Topics</span>
-                  {topics.map((topic) => (
-                    <button key={topic.id} type="button" className="study-notebook__chapter-chip" aria-pressed={activeTopicRecord?.id === topic.id} onClick={() => { setSelectedTopic(topic.id); setActivePage(0); }}>
-                      {topic.name}
+              <div className="study-notebook__shelf">
+                <div className="study-notebook__chapter-list" aria-label="Notebook chapters">
+                  <span className="study-notebook__shelf-label">Chapters</span>
+                  {chapters.map((chapter, index) => (
+                    <button
+                      key={chapter.id}
+                      type="button"
+                      className="study-notebook__chapter-chip"
+                      aria-pressed={currentChapter?.id === chapter.id}
+                      onClick={() => { setSelectedChapter(chapter.id); setSelectedTopic(null); setActivePage(0); }}
+                    >
+                      {String(index + 1).padStart(2, "0")} · {chapter.name}
                     </button>
                   ))}
-                  {activeTopicRecord && <>
-                    <button type="button" className="wp-btn wp-btn-ghost" onClick={() => {
-                      const name = window.prompt("Rename topic", activeTopicRecord.name);
-                      if (name) renameCatalogueTopic(activeTopicRecord.id, name);
-                    }}>Rename topic</button>
-                    <button type="button" className="wp-btn wp-btn-ghost" onClick={() => {
-                      const destination = window.prompt("Move to chapter number:\n" + chapters.map((item, index) => `${index + 1}. ${item.name}`).join("\n"));
-                      const index = Number(destination) - 1;
-                      if (Number.isInteger(index) && chapters[index] && chapters[index].id !== currentChapter.id) {
-                        moveCatalogueTopic(activeTopicRecord.id, chapters[index].id);
-                        setSelectedChapter(chapters[index].id);
-                      }
-                    }}>Move</button>
-                    <button type="button" className="wp-btn wp-btn-ghost" onClick={() => {
-                      if (window.confirm("Archive this topic? Its history and notes remain.")) { archiveCatalogueTopic(activeTopicRecord.id); setSelectedTopic(null); }
-                    }}>Archive</button>
-                  </>}
-                  <button type="button" className="wp-btn wp-btn-ghost" onClick={() => {
-                    const name = window.prompt("Rename chapter", currentChapter.name);
-                    if (name) renameCatalogueChapter(currentChapter.id, name);
-                  }}>Rename chapter</button>
-                  <button type="button" className="wp-btn wp-btn-ghost" onClick={() => {
-                    if (window.confirm("Archive this chapter and its topics?")) { archiveCatalogueChapter(currentChapter.id); setSelectedChapter(null); setSelectedTopic(null); }
-                  }}>Archive chapter</button>
                 </div>
-              )}
+
+                {currentChapter && (
+                  <div className="study-notebook__meta-bar">
+                    <div className="study-notebook__topic-strip" aria-label="Topics in chapter">
+                      <span className="study-notebook__shelf-label">Topics</span>
+                      {topics.map((topic) => (
+                        <button
+                          key={topic.id}
+                          type="button"
+                          className="study-notebook__chapter-chip is-compact"
+                          aria-pressed={activeTopicRecord?.id === topic.id}
+                          onClick={() => { setSelectedTopic(topic.id); setActivePage(0); }}
+                        >
+                          {topic.name}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="study-notebook__meta-actions">
+                      {activeTopicRecord && (
+                        <>
+                          <button
+                            type="button"
+                            className="study-notebook__inline-action"
+                            onClick={() => {
+                              setSpaceDialog({
+                                kind: "input",
+                                kicker: currentChapter.name,
+                                title: "Rename topic",
+                                fieldLabel: "Topic name",
+                                initialValue: activeTopicRecord.name,
+                                submitLabel: "Save name",
+                                onSubmit: (name) => {
+                                  if (name !== activeTopicRecord.name && !renameCatalogueTopic(activeTopicRecord.id, name)) {
+                                    return "Could not rename topic. Try a different name.";
+                                  }
+                                  return null;
+                                },
+                              });
+                            }}
+                          >
+                            Rename topic
+                          </button>
+                          <button
+                            type="button"
+                            className="study-notebook__inline-action"
+                            onClick={() => {
+                              const destinations = chapters
+                                .map((item, index) => ({
+                                  id: item.id,
+                                  name: item.name,
+                                  orderLabel: String(index + 1).padStart(2, "0"),
+                                }))
+                                .filter((item) => item.id !== currentChapter.id);
+                              setSpaceDialog({
+                                kind: "move-topic",
+                                kicker: activeTopicRecord.name,
+                                title: "Move topic to chapter",
+                                description: `Choose the destination chapter inside ${decodedSubject}.`,
+                                destinations,
+                                onSelect: (targetChapterId) => {
+                                  moveCatalogueTopic(activeTopicRecord.id, targetChapterId);
+                                  setSelectedChapter(targetChapterId);
+                                },
+                              });
+                            }}
+                          >
+                            Move
+                          </button>
+                          <button
+                            type="button"
+                            className="study-notebook__inline-action"
+                            onClick={() => {
+                              setSpaceDialog({
+                                kind: "confirm",
+                                kicker: currentChapter.name,
+                                title: `Archive “${activeTopicRecord.name}”?`,
+                                description: "Its study history and notes remain preserved.",
+                                confirmLabel: "Archive topic",
+                                onConfirm: () => {
+                                  archiveCatalogueTopic(activeTopicRecord.id);
+                                  setSelectedTopic(null);
+                                },
+                              });
+                            }}
+                          >
+                            Archive topic
+                          </button>
+                        </>
+                      )}
+                      <button
+                        type="button"
+                        className="study-notebook__inline-action"
+                        onClick={() => {
+                          setSpaceDialog({
+                            kind: "input",
+                            kicker: decodedSubject,
+                            title: "Rename chapter",
+                            fieldLabel: "Chapter name",
+                            initialValue: currentChapter.name,
+                            submitLabel: "Save name",
+                            onSubmit: (name) => {
+                              if (name !== currentChapter.name && !renameCatalogueChapter(currentChapter.id, name)) {
+                                return "Could not rename chapter. Try a different name.";
+                              }
+                              return null;
+                            },
+                          });
+                        }}
+                      >
+                        Rename chapter
+                      </button>
+                      <button
+                        type="button"
+                        className="study-notebook__inline-action is-subtle"
+                        onClick={() => {
+                          setSpaceDialog({
+                            kind: "confirm",
+                            kicker: decodedSubject,
+                            title: `Archive “${currentChapter.name}”?`,
+                            description: "This chapter and its topics will be hidden from active notes while keeping history intact.",
+                            confirmLabel: "Archive chapter",
+                            onConfirm: () => {
+                              archiveCatalogueChapter(currentChapter.id);
+                              setSelectedChapter(null);
+                              setSelectedTopic(null);
+                            },
+                          });
+                        }}
+                      >
+                        Archive chapter
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
 
               <section className="study-notebook" aria-label={`${activeTopic} notebook`}>
                 <header className="study-notebook__top">
@@ -555,8 +945,11 @@ export function StudySpacePage() {
             </>
           ) : (
             <div className="wp-empty" style={{ marginTop: 10 }}>
+              <span className="wp-empty-icon" aria-hidden="true">
+                <ScrollText size={20} />
+              </span>
               <strong>No notes in {decodedSubject} yet</strong>
-              <p>Create your first note to add a chapter and canonical topic connected across Focus, Tracker, Log, Recall, Flashcards, and Analytics.</p>
+              <p>Create your first note to add a chapter and canonical topic connected across StudySprint.</p>
               <button
                 type="button"
                 className="wp-btn wp-btn-primary"
@@ -623,7 +1016,7 @@ export function StudySpacePage() {
                     {newNoteError && <span className="wp-field-error">{newNoteError}</span>}
                   </label>
 
-                  <div className="wp-modal-foot">
+                  <div className="wp-modal-actions">
                     <button type="button" className="wp-btn wp-btn-secondary" onClick={() => setNewNoteOpen(false)}>
                       Cancel
                     </button>
@@ -636,6 +1029,12 @@ export function StudySpacePage() {
             </motion.div>
           )}
         </AnimatePresence>
+
+        <StudySpaceDialog
+          dialog={spaceDialog}
+          reducedMotion={snapshot.preferences.reducedMotion}
+          onClose={() => setSpaceDialog(null)}
+        />
       </motion.div>
     );
   }
@@ -649,10 +1048,30 @@ export function StudySpacePage() {
           <p>One catalogue for every subject, chapter, topic, note and future study session.</p>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <button type="button" className="wp-btn wp-btn-secondary" onClick={() => {
-            const name = window.prompt("New subject name");
-            if (name) { const id = addCatalogueSubject(name); if (id) navigate(`/subjects/${encodeURIComponent(name.trim())}`); }
-          }}><Plus size={15} /> Add subject</button>
+          <button
+            type="button"
+            className="wp-btn wp-btn-secondary"
+            onClick={() => {
+              setSpaceDialog({
+                kind: "input",
+                kicker: "Study Space",
+                title: "Add new subject",
+                description: "Create a dedicated workspace for chapters, notes, sessions, and recall.",
+                fieldLabel: "Subject name",
+                placeholder: "e.g. Physics, Economics",
+                initialValue: "",
+                submitLabel: "Create subject",
+                onSubmit: (name) => {
+                  const id = addCatalogueSubject(name);
+                  if (!id) return "A subject with that name already exists.";
+                  navigate(`/subjects/${encodeURIComponent(name)}`);
+                  return null;
+                },
+              });
+            }}
+          >
+            <Plus size={15} /> Add subject
+          </button>
           <button type="button" className="wp-btn wp-btn-primary" onClick={() => openNewSessionModal()}>
             <Plus size={16} /> Log session
           </button>
@@ -671,37 +1090,33 @@ export function StudySpacePage() {
             badge: "var(--wp-cobalt)",
           };
           const progressPct = Math.min(100, Math.round((subject.totalMinutes / 240) * 100));
-          const subjectAccent = {
-            Mathematics: "#66849a",
-            "Science 1": "#648c84",
-            "Science 2": "#648c84",
-            History: "#ad806e",
-            Geography: "#8a9271",
-            English: "#7f829f",
-            Marathi: "#9a7b8c",
-            Hindi: "#ad8961",
-          }[subject.name] ?? "#788a91";
           return (
             <button
               key={subject.name}
               type="button"
               className="wp-card wp-subject-tile"
-              style={{ ["--subject-accent" as string]: subjectAccent } as React.CSSProperties}
+              style={{ ["--subject-accent" as string]: palette.cobalt } as React.CSSProperties}
               onClick={() => navigate(`/subjects/${encodeURIComponent(subject.name)}`)}
             >
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
-                <span className="wp-subject-dot" style={{ background: palette.tint, color: palette.cobalt }}><SubjectMark subject={subject.name} /></span>
-                <ChevronRight size={16} style={{ color: "var(--wp-ink-muted)" }} />
+              <div className="wp-subject-tile__top">
+                <span className="wp-subject-dot" style={{ background: palette.tint, color: palette.cobalt }}>
+                  <SubjectMark subject={subject.name} />
+                </span>
+                <span className="wp-subject-tile__chevron" aria-hidden="true">
+                  <ChevronRight size={15} />
+                </span>
               </div>
-              <div>
-                <strong style={{ display: "block", fontSize: "1.02rem", fontFamily: "var(--wp-font-display)" }}>{subject.name}</strong>
-                <span className="wp-tabular" style={{ fontSize: "0.82rem", color: "var(--wp-ink-muted)" }}>
+              <div className="wp-subject-tile__body">
+                <strong>{subject.name}</strong>
+                <span className="wp-tabular wp-subject-tile__meta">
                   {subject.sessionCount} session{subject.sessionCount === 1 ? "" : "s"} · {subject.averageConfidence !== null ? `Confidence ${subject.averageConfidence.toFixed(1)}/5` : "No ratings yet"}
                 </span>
               </div>
-              <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 6 }}>
-                <div className="wp-progress-track"><span className="wp-progress-fill" style={{ width: `${progressPct}%`, background: palette.cobalt }} /></div>
-                <span className="wp-tabular" style={{ fontSize: "0.79rem", color: "var(--wp-ink-secondary)", fontWeight: 600 }}>
+              <div className="wp-subject-tile__footer">
+                <div className="wp-progress-track">
+                  <span className="wp-progress-fill" style={{ width: `${progressPct}%`, background: palette.cobalt }} />
+                </div>
+                <span className="wp-tabular wp-subject-tile__stat">
                   {subject.totalMinutes > 0 ? `${formatMinutes(subject.totalMinutes)} total · ${formatMinutes(subject.weekMinutes)} this week` : "Ready for your first session"}
                 </span>
               </div>
@@ -709,6 +1124,12 @@ export function StudySpacePage() {
           );
         })}
       </div>
+
+      <StudySpaceDialog
+        dialog={spaceDialog}
+        reducedMotion={snapshot.preferences.reducedMotion}
+        onClose={() => setSpaceDialog(null)}
+      />
     </motion.div>
   );
 }

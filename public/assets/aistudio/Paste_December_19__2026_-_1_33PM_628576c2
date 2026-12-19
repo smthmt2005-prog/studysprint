@@ -1,0 +1,945 @@
+# STUDYSPRINT — INCREMENTAL UI IMPROVEMENT, REFINEMENT & PERFORMANCE OPTIMISATION MASTER PROMPT
+
+## 1. YOUR MISSION
+
+You are working on **StudySprint**, an existing, functional study productivity application.
+
+Your task is to **IMPROVE, REFINE, OPTIMISE, ENHANCE, POLISH, STREAMLINE, TUNE, HARMONISE, CLEAN UP and PERFECT the existing application.**
+
+This is an incremental improvement task, NOT a redesign or rebuild.
+
+Think of yourself as a senior product designer and frontend performance engineer joining an existing project. Your responsibility is to understand what is already there, identify areas that can be made better, and carefully improve them without destroying the work that already exists.
+
+### THE MOST IMPORTANT RULE
+
+**IMPROVE THE EXISTING PRODUCT. DO NOT RECREATE IT.**
+
+The existing application already has its own:
+- Visual identity and design language.
+- Page layouts and navigation structure.
+- Components and interactions.
+- Features and functionality.
+- Animations and visual effects.
+- Data structures and storage mechanisms.
+- Established user experience.
+
+Treat all of these as the starting foundation.
+
+Do not replace the application's identity with a new design concept. Do not independently imagine a different product. Do not rebuild components simply because you believe a completely different implementation would look more impressive.
+
+The goal is to make the current StudySprint feel more cohesive, polished, responsive, visually balanced, reliable and smooth.
+
+**EVOLUTION, NOT REVOLUTION.**
+
+---
+
+## 2. PROJECT BASELINE AND SOURCE OF TRUTH
+
+Work with the existing StudySprint codebase.
+
+The authoritative baseline is:
+
+- Repository: `spdyblox/Study-Sprint-Ahh-Website`
+- Branch: `main`
+- Baseline commit: `6d70b062037670e6e6cfd56a5dc6f6cf1a5c5dda`
+- Production reference: `https://study-sprint-ahh-website-red.vercel.app`
+
+Do not accidentally work from an outdated branch or version.
+
+Before changing anything:
+
+1. Inspect the entire existing project structure.
+2. Understand the current visual design and component architecture.
+3. Examine the existing routes and pages.
+4. Inspect shared components, stylesheets, animations and design tokens.
+5. Identify existing performance bottlenecks and UI inconsistencies.
+6. Understand how the application's features interact.
+7. Read the project documentation and supplied design instructions.
+8. Identify which areas genuinely need improvement and which are already working well.
+
+Do not start making sweeping changes before completing this inspection.
+
+Create an internal improvement checklist based on actual findings. Prioritise changes according to their impact, risk and usefulness.
+
+---
+
+## 3. STRICT SCOPE: REFINE, DON'T REBUILD
+
+This section takes priority over any instruction that could be interpreted as permission to redesign the application.
+
+### DO:
+
+- Improve existing layouts while retaining their fundamental structure.
+- Refine spacing, alignment, sizing, typography and proportions.
+- Improve existing components instead of unnecessarily replacing them.
+- Make existing interactions feel more responsive.
+- Optimise animations that are inefficient or visually inconsistent.
+- Improve the consistency of cards, buttons, inputs, dropdowns and modals.
+- Remove unnecessary visual clutter.
+- Improve responsive behaviour.
+- Reduce unnecessary rendering and computational work.
+- Fix existing visual bugs and awkward interactions.
+- Make pages feel like parts of the same coherent product.
+- Preserve established patterns wherever they work well.
+- Reuse existing components, tokens and utilities.
+- Make carefully scoped improvements that are easy to review and maintain.
+
+### DO NOT:
+
+- Rebuild the application from scratch.
+- Replace the existing design with a completely new design system.
+- Reimagine every page independently.
+- Replace the navigation or change the application's information architecture without a demonstrated necessity.
+- Remove existing pages or routes.
+- Remove features because they appear visually inconvenient.
+- Replace existing components wholesale without a clear technical reason.
+- Introduce unrelated features.
+- Change the application's core identity.
+- Rewrite large sections of code just to make them look different.
+- Simplify sophisticated existing effects into ordinary CSS.
+- Change the underlying data model or storage architecture as part of this UI refinement task.
+- Add authentication, databases, cloud sync or backend services.
+- Replace working functionality with decorative mockups or placeholder interactions.
+
+**A working component that needs only a small improvement should receive a small improvement.**
+
+Avoid unnecessary rewrites. Prefer targeted modifications and incremental refactoring.
+
+---
+
+## 4. PRESERVE THE EXISTING STUDYSPRINT IDENTITY
+
+StudySprint already has an established visual direction called **Warm Precision**.
+
+Preserve and refine that identity.
+
+The existing design language includes:
+
+- Warm cream and peach visual tones.
+- Carefully balanced blue and gold brand accents.
+- Existing StudySprint logos and supplied brand assets.
+- Refined, SF Pro-inspired typography and proportions.
+- Subtle atmospheric backgrounds.
+- The existing Paper Grain / Gradient visual treatment.
+- Project Aether Liquid Glass and refraction effects.
+- A balance between expressive visual effects and calm, readable content.
+- A polished, Apple-inspired interaction philosophy.
+
+Do not replace this with:
+- A generic SaaS dashboard.
+- A generic AI-generated productivity template.
+- An unrelated dark neon interface.
+- Excessive gradients and glowing borders.
+- Oversized typography everywhere.
+- Excessive glass panels.
+- Unnecessary decorative elements.
+
+Preserve the existing colours, visual hierarchy and personality.
+
+You may improve how these elements work together, but their original identity must remain recognisable.
+
+### Visual refinement priorities
+
+Pay attention to:
+
+- More consistent spacing.
+- Better alignment.
+- More balanced proportions.
+- Clearer hierarchy.
+- More predictable component sizing.
+- Cleaner card compositions.
+- Better contrast and readability.
+- Less unnecessary visual noise.
+- More consistent use of borders, shadows and surfaces.
+- Better relationships between headings, descriptions and content.
+- Consistent interaction states.
+- Appropriate visual separation between sections.
+
+The result should look like a more carefully finished version of the existing StudySprint, not a different application.
+
+---
+
+## 5. APPLICATION-WIDE UI REFINEMENT
+
+Examine every existing route and improve its interface without changing what the page is fundamentally designed to do.
+
+### Home / Overview
+
+Refine:
+- Existing dashboard composition.
+- Spacing between summary sections.
+- Metric card alignment.
+- Chart readability.
+- Text hierarchy.
+- Visual balance.
+- Existing activity and recommendation sections.
+- Loading, empty and populated states.
+
+Keep existing information and functionality. Make the dashboard easier to scan and more visually organised.
+
+### Study Space
+
+Refine:
+- Subject and chapter presentation.
+- Existing notebook layout.
+- Navigation between study content.
+- Reading and editing experience.
+- Existing content hierarchy.
+- Note editor spacing and readability.
+- Transitions between sections.
+- Responsive behaviour.
+
+Do not compromise existing notebook functionality or saved content.
+
+### Recall & Revision
+
+Refine:
+- Revision card presentation.
+- Flashcard interactions.
+- Question and answer readability.
+- Confidence indicators.
+- Empty states.
+- Progress feedback.
+- Existing revision workflows.
+
+Make the learning interactions feel immediate, clear and comfortable.
+
+### Study Tracker
+
+Refine:
+- Timer presentation.
+- Timer controls.
+- Start, pause, resume and completion states.
+- Subject and topic selection controls.
+- Session information.
+- Progress feedback.
+- Responsive timer layout.
+
+Timer accuracy, background behaviour and session-saving logic must remain intact.
+
+### Focus Mode
+
+Refine:
+- Focus screen composition.
+- Timer visibility.
+- Control placement.
+- Session status.
+- Completion feedback.
+- Visual distractions.
+- Transitions and animations.
+
+Focus Mode should remain focused. Avoid adding unnecessary elements that compete for attention.
+
+### Daily Plan
+
+Improve its existing presentation and interactions without independently changing its functional purpose or introducing a new planning system.
+
+### Goals & Achievements
+
+Give attention to:
+- Achievement cards.
+- Rarity presentation.
+- Unlock animations.
+- Progress indicators.
+- Achievement detail views.
+- Notifications and reveal interactions.
+- Consistent visual hierarchy.
+
+Preserve the existing rarity system and all achievement data.
+
+### Insights
+
+Refine:
+- Chart layouts.
+- Analytical summaries.
+- Metric cards.
+- Labels and legends.
+- Date information.
+- Data readability.
+- Empty states.
+- Responsiveness.
+
+Do not change analytical calculations simply to make a chart easier to style.
+
+### Study Log
+
+Refine:
+- Session list layout.
+- Search and filter controls.
+- Session information hierarchy.
+- Date presentation.
+- Editing and deleting interactions.
+- Empty and populated states.
+
+Preserve all existing session-management functionality.
+
+### Settings
+
+Refine:
+- Grouping and organisation.
+- Setting descriptions.
+- Control alignment.
+- Backup and restore presentation.
+- Toggle interactions.
+- Confirmation dialogs.
+- Overall readability.
+
+Preserve every existing setting and data-management capability.
+
+### Global application shell
+
+Give special attention to the shared application shell:
+
+- Sidebar and navigation.
+- Active navigation indicators.
+- Page transitions.
+- Header layout.
+- Content margins.
+- Shared cards and surfaces.
+- Global buttons and inputs.
+- Modals and overlays.
+- Notifications.
+- Responsive navigation.
+
+Shared components should feel consistent throughout the application.
+
+---
+
+## 6. SPACING, ALIGNMENT AND GEOMETRY
+
+One of the most important goals is to make the interface feel carefully measured.
+
+Inspect the entire application for inconsistent geometry.
+
+Refine:
+
+- Page margins.
+- Content widths.
+- Section spacing.
+- Card padding.
+- Card heights.
+- Border radii.
+- Button heights.
+- Input heights.
+- Dropdown dimensions.
+- Modal widths.
+- Icon sizes.
+- Grid gaps.
+- Text spacing.
+- Vertical alignment.
+- Horizontal alignment.
+
+Use a consistent spacing and sizing approach based on the project's existing design tokens.
+
+Avoid arbitrary values scattered throughout components when an existing token or shared value can be reused.
+
+### Layout quality requirements
+
+- Align cards and related elements precisely.
+- Avoid uneven card heights where consistent heights would improve the composition.
+- Avoid unnecessary gaps between related content.
+- Avoid cramped controls and excessive padding.
+- Keep headings and descriptions visually connected.
+- Prevent labels from becoming detached from their controls.
+- Use appropriate maximum content widths.
+- Keep large screens balanced instead of stretching content excessively.
+- Ensure multi-column layouts remain visually stable.
+- Use tabular numerals for metrics where appropriate.
+- Maintain consistent control heights across pages.
+
+Do not force every page into an identical layout. Consistency is important, but each page should retain the layout that best suits its purpose.
+
+---
+
+## 7. TYPOGRAPHY AND READABILITY
+
+Refine the existing typography instead of replacing the font identity.
+
+Inspect:
+
+- Heading sizes.
+- Body text.
+- Secondary descriptions.
+- Labels.
+- Card titles.
+- Metric values.
+- Navigation labels.
+- Button text.
+- Helper text.
+- Empty-state messages.
+- Data labels.
+
+Improve the type scale and visual hierarchy where needed.
+
+Avoid:
+- Too many font sizes.
+- Excessively bold text.
+- Tiny secondary text.
+- Inconsistent heading weights.
+- Awkward line wrapping.
+- Poorly aligned numerical values.
+- Long lines that are difficult to read.
+
+Keep typography readable, balanced and consistent with the existing StudySprint aesthetic.
+
+---
+
+## 8. PROJECT AETHER: LIQUID GLASS REFINEMENT
+
+Project Aether is an important part of the existing StudySprint visual experience.
+
+It must be preserved.
+
+Existing glass and refraction behaviour should be refined only where there is a genuine improvement to make.
+
+Preserve:
+- Existing refraction behaviour.
+- Analytic rounded-rectangle SDF normals.
+- Displacement mapping.
+- Cached map behaviour.
+- Main-thread and worker consistency.
+- Existing worker synchronisation.
+- Existing cleanup logic.
+- Transparency handling.
+- Reduced-motion and reduced-transparency fallbacks.
+- Existing selectors and component contracts.
+
+Do not:
+- Disable the Liquid Glass engine.
+- Replace it with ordinary translucent backgrounds.
+- Remove its complex rendering logic.
+- Introduce unnecessary blur layers.
+- Apply glass effects to every card.
+- Increase GPU workload without a measurable visual benefit.
+- Break existing engine assumptions or optical tests.
+
+Use glass selectively.
+
+Navigation, overlays and functional floating surfaces may retain expressive glass effects. Content areas should remain readable and visually calm.
+
+The objective is better visual integration and performance, not more effects.
+
+---
+
+## 9. ANIMATIONS AND INTERACTION QUALITY
+
+Make the application feel responsive, natural and stable.
+
+Refine existing animations where necessary.
+
+Prioritise:
+- Immediate visual feedback.
+- Smooth transitions.
+- Consistent easing.
+- Appropriate spring motion.
+- Interruptible animations.
+- Consistent animation durations.
+- Subtle hover feedback.
+- Clear pressed states.
+- Natural modal transitions.
+- Smooth page changes.
+- Appropriate loading feedback.
+
+Animations should communicate an action or state change. They should not exist merely to make the interface look busy.
+
+Avoid:
+- Unnecessary motion.
+- Excessive bounce.
+- Large page movements.
+- Animations that delay interaction.
+- Repeated animations that become distracting.
+- Expensive layout-triggering animations.
+- Animations that cause elements to jump or flicker.
+
+Prefer efficient transforms and opacity transitions when appropriate.
+
+Respect reduced-motion preferences.
+
+### Interaction details
+
+Every interactive component should have well-designed:
+- Default states.
+- Hover states.
+- Focus states.
+- Pressed states.
+- Disabled states.
+- Loading states.
+- Success feedback.
+- Error feedback.
+
+Make sure the feedback is consistent across the application.
+
+A button should feel responsive. A dropdown should behave predictably. A modal should open and close cleanly. A saved action should provide clear confirmation.
+
+---
+
+## 10. PERFORMANCE OPTIMISATION
+
+Do not optimise randomly. Identify actual performance problems first.
+
+Inspect the existing code for:
+
+- Unnecessary React re-renders.
+- Expensive calculations during rendering.
+- Repeated data transformations.
+- Inefficient event listeners.
+- Unnecessary effects.
+- Unstable component props.
+- Excessive DOM nodes.
+- Heavy animation workloads.
+- Large assets.
+- Unnecessary imports.
+- Inefficient chart rendering.
+- Excessive state updates.
+- Memory leaks.
+- Timer-related performance problems.
+
+Implement targeted improvements.
+
+### React and rendering
+
+- Preserve the existing architecture.
+- Reuse shared components.
+- Extract genuinely reusable logic where useful.
+- Avoid unnecessary component remounting.
+- Use memoisation only where it provides a real benefit.
+- Avoid creating complex abstractions for trivial components.
+- Keep state changes predictable.
+- Avoid unnecessary global state updates.
+- Preserve existing timer accuracy.
+- Ensure cleanup functions run correctly.
+- Avoid introducing stale closures or race conditions.
+
+Do not add memoisation everywhere just because it sounds like optimisation.
+
+### Asset optimisation
+
+- Preserve existing logos and important brand assets.
+- Avoid loading duplicate assets.
+- Use appropriate image sizing.
+- Lazy-load non-critical assets where beneficial.
+- Avoid unnecessary large background images.
+- Keep visual quality intact.
+
+### Bundle optimisation
+
+- Inspect the existing build output.
+- Identify unusually large dependencies or bundles.
+- Use code splitting only where it makes sense.
+- Avoid adding heavyweight libraries for functionality the project already supports.
+
+**Performance improvements must not degrade the visual experience or remove existing capabilities.**
+
+---
+
+## 11. RESPONSIVENESS
+
+Improve the existing responsive layouts across different screen sizes.
+
+Test at approximately:
+
+- 320px
+- 360px
+- 375px
+- 390px
+- 430px
+- 768px
+- 1024px
+- 1280px
+- 1440px
+
+Check:
+
+- Navigation.
+- Sidebar behaviour.
+- Page content.
+- Cards.
+- Grids.
+- Charts.
+- Modals.
+- Forms.
+- Dropdowns.
+- Timer layouts.
+- Typography.
+- Buttons.
+- Touch targets.
+
+Fix:
+- Horizontal overflow.
+- Clipped elements.
+- Overlapping text.
+- Uncomfortable spacing.
+- Distorted cards.
+- Unusable controls.
+- Awkward mobile navigation.
+- Poorly scaled charts.
+
+Do not simply shrink the desktop interface to fit a mobile screen.
+
+Use the existing responsive design patterns and improve them where necessary.
+
+The mobile experience should feel deliberately arranged, not like a compressed desktop interface.
+
+---
+
+## 12. ACCESSIBILITY AND USABILITY
+
+Improve accessibility without changing the overall design.
+
+Verify:
+
+- Semantic HTML.
+- Keyboard navigation.
+- Visible focus indicators.
+- Appropriate ARIA labels.
+- Colour contrast.
+- Accessible form labels.
+- Correct button semantics.
+- Modal focus management.
+- Focus restoration.
+- Screen-reader-friendly status updates.
+- Appropriate touch-target sizes.
+- Reduced-motion support.
+- Reduced-transparency support.
+
+Do not remove visual focus indicators to make the interface appear cleaner.
+
+Ensure that important information is not communicated through colour alone.
+
+Preserve the existing light and dark appearance behaviour where supported. Do not introduce a new theme system unnecessarily.
+
+---
+
+## 13. STRICT FUNCTIONALITY PRESERVATION
+
+The application must remain functionally equivalent to the current baseline.
+
+Do not break or remove:
+
+- Study session creation.
+- Study session editing.
+- Study session deletion.
+- Session validation.
+- Local storage persistence.
+- Study notes and notebook content.
+- Revision tracking.
+- Flashcards.
+- Study timers.
+- Focus timers.
+- Daily planning functionality.
+- Weekly goals.
+- Achievement calculations.
+- Rarity-based achievements.
+- Achievement unlock history.
+- Notifications and reveal effects.
+- Charts and analytics.
+- Search and filtering.
+- Smart alerts.
+- Data export.
+- Data import.
+- Existing preferences.
+- Existing navigation and routes.
+
+Preserve the 24 existing achievements and their rarity categories:
+
+Common, Uncommon, Rare, Epic, Legendary, Mythic and Secret.
+
+Do not change achievement identifiers, unlock history or reward logic as part of visual refinement.
+
+Preserve the existing local-first architecture.
+
+The application must continue working without requiring a backend, account system, database or cloud service.
+
+### Data safety
+
+- Do not clear localStorage.
+- Do not rename storage keys unnecessarily.
+- Do not reset existing settings.
+- Do not discard sample-data distinctions.
+- Do not overwrite saved notes.
+- Do not alter saved session records.
+- Do not change backup formats without a compelling compatibility requirement.
+- Do not introduce a migration as part of an unrelated visual improvement.
+- Preserve JSON export and import functionality.
+
+If an existing component needs internal refactoring, retain its external behaviour and data contracts.
+
+---
+
+## 14. CODE QUALITY AND MAINTAINABILITY
+
+The objective is to improve the existing codebase, not inflate it.
+
+Use:
+
+- Existing React and TypeScript patterns.
+- Existing project conventions.
+- Existing design tokens.
+- Existing shared components.
+- Existing utility functions.
+- Existing animation libraries.
+- Existing CSS architecture.
+
+Improve code where it is genuinely beneficial.
+
+Look for:
+- Duplicate styling.
+- Repeated component structures.
+- Inconsistent design values.
+- Unnecessary complexity.
+- Poor component boundaries.
+- Dead code introduced by previous changes.
+- Incorrect dependency arrays.
+- Missing cleanup.
+- Type safety issues.
+- Fragile styling selectors.
+
+Avoid creating excessive abstractions.
+
+Do not duplicate existing functionality with a new implementation.
+
+Do not replace the existing stack.
+
+Do not add dependencies unless they solve a clear problem that cannot be addressed reasonably with the current stack.
+
+Keep the code understandable, type-safe and maintainable.
+
+---
+
+## 15. IMPLEMENTATION METHOD
+
+Follow this sequence.
+
+### Phase 1: Inspect
+
+Study the current application thoroughly.
+
+Identify:
+- What already works well.
+- What looks inconsistent.
+- What feels awkward.
+- What is unnecessarily complicated.
+- What performs poorly.
+- What is difficult to use.
+- What breaks on smaller screens.
+
+Do not modify code yet.
+
+### Phase 2: Prioritise
+
+Create an improvement checklist.
+
+Classify potential improvements into:
+
+**High priority**
+- Functional UI bugs.
+- Broken layouts.
+- Responsiveness problems.
+- Unintuitive interactions.
+- Accessibility issues.
+- Measurable performance issues.
+
+**Medium priority**
+- Inconsistent spacing.
+- Typography inconsistencies.
+- Uneven card composition.
+- Awkward transitions.
+- Repeated styling.
+- Minor interaction inconsistencies.
+
+**Low priority**
+- Small cosmetic refinements.
+- Minor icon adjustments.
+- Subtle surface improvements.
+- Optional decorative details.
+
+Prioritise improvements that make a noticeable difference to actual usability.
+
+### Phase 3: Refine shared components
+
+Start with components used across several pages.
+
+Examples:
+- Buttons.
+- Inputs.
+- Dropdowns.
+- Cards.
+- Modals.
+- Navigation.
+- Page containers.
+- Typography utilities.
+- Loading states.
+- Notification elements.
+
+Improve shared components carefully so that their changes benefit the application consistently.
+
+Check for unintended visual regressions on other pages after modifying a shared component.
+
+### Phase 4: Refine individual pages
+
+Work through each route.
+
+Make focused improvements based on actual issues identified during inspection.
+
+Do not force unrelated changes into every page.
+
+Do not change a page that is already working well merely to make it look different.
+
+### Phase 5: Optimise
+
+Address identified performance bottlenecks.
+
+Verify that animations remain smooth and timers remain accurate.
+
+Avoid regressions in the Liquid Glass engine.
+
+### Phase 6: Verify
+
+Run the full test and build process.
+
+Inspect the application across desktop, tablet and mobile layouts.
+
+Fix regressions before considering the work complete.
+
+### Phase 7: Summarise
+
+Provide a clear summary of:
+- What was improved.
+- Which files were changed.
+- Which performance issues were addressed.
+- Which visual inconsistencies were fixed.
+- Which existing components were preserved.
+- Tests and builds completed.
+- Any remaining issues that need attention.
+
+---
+
+## 16. TESTING AND REGRESSION PREVENTION
+
+Preserve the existing build and test pipeline.
+
+The project's build command must continue performing type-checking, logic verification and production compilation.
+
+Run:
+
+`npm run typecheck`
+
+`npm test`
+
+`npm run build`
+
+Do not bypass, delete or weaken existing tests to make the build pass.
+
+In particular, preserve the existing logic tests and the eight Project Aether optical regression checks.
+
+Check that:
+- All routes still load.
+- Navigation still works.
+- Forms still validate.
+- Modals still open and close.
+- Data remains saved after reload.
+- Study sessions still save correctly.
+- Timers still behave correctly.
+- Notes remain intact.
+- Flashcards and revisions still work.
+- Achievements remain available.
+- Backup and restore still function.
+- Charts still display correctly.
+- Search and filters still work.
+- Reduced-motion behaviour still works.
+- Mobile layouts do not overflow.
+- No new console errors appear.
+
+Where possible, compare the application before and after changes.
+
+A visual improvement that breaks functionality is not an improvement.
+
+---
+
+## 17. CHANGE CONTROL: AVOID UNNECESSARY LARGE REWRITES
+
+This is a strict engineering requirement.
+
+For every significant modification, ask:
+
+1. What exact problem does this solve?
+2. Is there a smaller change that solves it?
+3. Does an existing component already handle this?
+4. Could this break another page?
+5. Does this affect saved data or existing functionality?
+6. Can the change be verified?
+
+Prefer the smallest effective change.
+
+When a component only needs spacing adjustments, do not rewrite its internal architecture.
+
+When a card only needs visual refinement, do not replace the entire page.
+
+When an animation only needs smoother easing, do not replace the animation system.
+
+When a stylesheet only needs a few corrections, do not rewrite the entire stylesheet.
+
+When a component is already excellent, leave it alone.
+
+If a significant architectural change genuinely appears necessary, explain the problem and the minimum viable solution before implementing it. Do not treat a normal UI refinement task as permission for a major refactor.
+
+---
+
+## 18. FINAL DESIGN QUALITY BAR
+
+The completed application should feel:
+
+- More polished.
+- More consistent.
+- More responsive.
+- More fluid.
+- More readable.
+- More balanced.
+- More intuitive.
+- More stable.
+- More performant.
+- More accessible.
+- Less cluttered.
+- More carefully finished.
+
+But it must still unmistakably look and behave like the existing StudySprint.
+
+The improvements should be noticeable without making the user feel that the entire application has been replaced.
+
+The visual language should remain familiar. Existing workflows should remain familiar. Existing features should remain available.
+
+The difference should be in the quality of execution.
+
+**The final result should be StudySprint, refined. Not StudySprint, reinvented.**
+
+---
+
+# FINAL INSTRUCTIONS
+
+Before making changes, thoroughly inspect the current codebase and understand the existing application.
+
+Then perform the improvements directly in the existing project.
+
+Do not stop after producing a design proposal or a checklist. Implement the justified improvements.
+
+Do not generate a completely new application.
+
+Do not replace entire pages unnecessarily.
+
+Do not remove or fake existing functionality.
+
+Do not introduce unrelated features.
+
+Do not change the core architecture.
+
+Do not compromise saved data.
+
+Do not deploy to production.
+
+Work incrementally, carefully and intelligently.
+
+Use your judgement to distinguish between a genuine improvement and a change that merely looks different.
+
+When uncertain, preserve the existing working implementation rather than replacing it.
+
+**YOUR GUIDING PRINCIPLE: IMPROVE WHAT EXISTS. REFINE WHAT NEEDS REFINEMENT. OPTIMISE WHAT IS SLOW. POLISH WHAT FEELS UNFINISHED. PRESERVE EVERYTHING THAT ALREADY WORKS.**

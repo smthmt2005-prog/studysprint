@@ -121,7 +121,6 @@ export function InsightsPage() {
           <p>A clearer picture of your learning patterns, subject coverage and revision priorities.</p>
         </div>
         <div className="insight-source-note">
-          <span className="insight-source-dot" />
           Based on your saved study sessions
         </div>
       </header>
@@ -193,7 +192,7 @@ export function InsightsPage() {
             {weeklySubjects.length > 0 ? (
               <LoadingSlot
                 panelKey="insights-weekly-distribution"
-                durationMs={650}
+                durationMs={0}
                 minHeight={104}
                 size="sm"
                 label="Calculating study distribution…"
