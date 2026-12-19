@@ -1,13 +1,11 @@
-import { ArrowRight, Volume2 } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./IntroScreen.css";
 import { ALL_INTRO_LAYER_URLS, INTRO_ASSETS, INTRO_WINGS } from "@/data/introAssets";
 import {
   getIntroAudioEnvelope,
   INTRO_AUDIO_DURATION_S,
-  playClickSnap,
   playIntroTrack,
-  playStartChime,
   preloadIntroAudio,
   stopIntroTrack,
 } from "@/utils/introAudio";
@@ -59,9 +57,8 @@ export function IntroScreen({
   const [btnVisible, setBtnVisible] = useState(reducedMotion);
   const [isExiting, setIsExiting] = useState(false);
   const [logoFallback, setLogoFallback] = useState(false);
-  const [needsAudioUnlock, setNeedsAudioUnlock] = useState(false);
 
-  const plaqueRef = useRef<HTMLButtonElement>(null);
+  const plaqueRef = useRef<HTMLDivElement>(null);
   const startBtnRef = useRef<HTMLButtonElement>(null);
   const audioAuraRef = useRef<HTMLDivElement>(null);
   const sheenRef = useRef<HTMLDivElement>(null);
@@ -83,7 +80,6 @@ export function IntroScreen({
   const introSettledRef = useRef(false);
   const btnShownRef = useRef(reducedMotion);
   const rafRef = useRef<number | null>(null);
-  const clickRafRef = useRef<number | null>(null);
   const exitTimerRef = useRef<number | null>(null);
   const startTimeRef = useRef(0);
   const activeAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -142,7 +138,6 @@ export function IntroScreen({
     });
     if (plaqueRef.current) {
       plaqueRef.current.style.transform = "translate3d(0, 0, 0) scale(1)";
-      plaqueRef.current.style.cursor = "default";
     }
     if (audioAuraRef.current) audioAuraRef.current.style.opacity = "0";
     if (sheenRef.current) {
@@ -175,7 +170,6 @@ export function IntroScreen({
     }
     if (plaqueRef.current) {
       plaqueRef.current.style.transform = "translate3d(0, 0, 0) scale(1)";
-      plaqueRef.current.style.cursor = "pointer";
     }
     if (audioAuraRef.current) {
       audioAuraRef.current.style.opacity = "0.28";
@@ -318,23 +312,13 @@ export function IntroScreen({
         ring.style.borderColor = `rgba(255, 250, 236, ${(0.34 + rippleFlash * 0.46 - i * 0.02).toFixed(3)})`;
       });
 
-      if (t >= 1.85 && !btnShownRef.current) {
-        btnShownRef.current = true;
-        setBtnVisible(true);
-      }
-
-      if (t >= 2.25 && !introSettledRef.current) {
-        introSettledRef.current = true;
-        if (plaqueRef.current) plaqueRef.current.style.cursor = "pointer";
-      }
     },
     [renderClickBurst],
   );
 
   const startIntro = useCallback(
-    async (fromUserGesture = false) => {
+    async () => {
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-      if (clickRafRef.current !== null) cancelAnimationFrame(clickRafRef.current);
 
       if (reducedMotion) {
         applySettledFrame();
@@ -345,31 +329,24 @@ export function IntroScreen({
       activeAudioRef.current = null;
       const runId = ++runIdRef.current;
 
-      // Start the single MP3 track right at t = 0.00s.
-      // When allowed, audio.currentTime becomes the authoritative clock so the 1.70s click never drifts.
-      let audioEl: HTMLAudioElement | null = null;
-      if (soundEnabledRef.current) {
-        audioEl = await playIntroTrack(true);
-        if (runId !== runIdRef.current || startedRef.current) {
-          if (audioEl && !startedRef.current) stopIntroTrack(0);
-          return;
-        }
-        setNeedsAudioUnlock(audioEl === null);
-      } else {
-        stopIntroTrack(0);
-        setNeedsAudioUnlock(false);
-      }
-
-      // Guard if component unmounted, restarted, or started exiting during async audio start
+      // Attempt the soundtrack automatically. If browser autoplay is blocked,
+      // the visual sequence continues silently without a separate sound prompt.
+      const audioEl = soundEnabledRef.current ? await playIntroTrack(true) : null;
       if (runId !== runIdRef.current || startedRef.current) {
         if (audioEl) stopIntroTrack(0);
         return;
       }
+      if (!soundEnabledRef.current) stopIntroTrack(0);
 
       activeAudioRef.current = audioEl;
       isPlayingRef.current = true;
+      const initialAudioTime =
+        audioEl && !audioEl.paused && Number.isFinite(audioEl.currentTime)
+          ? Math.min(TIMELINE_END_S, Math.max(0, audioEl.currentTime))
+          : 0;
       startTimeRef.current = performance.now();
-      audioTimeStartFallbackRef.current = 0;
+      audioTimeStartFallbackRef.current = initialAudioTime;
+      renderFrame(initialAudioTime);
 
       const tick = (now: number) => {
         if (!isPlayingRef.current || startedRef.current) return;
@@ -377,42 +354,38 @@ export function IntroScreen({
         const audio = activeAudioRef.current;
         let t: number;
 
-        if (audio && !audio.ended) {
-          if (!audio.paused) {
-            t = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
-            audioTimeStartFallbackRef.current = t;
-            startTimeRef.current = now;
-          } else {
-            // Audio was paused externally (e.g., tab switch/OS interruption); keep timeline moving cleanly.
-            t = audioTimeStartFallbackRef.current + (now - startTimeRef.current) / 1000;
-          }
+        if (audio && !audio.ended && !audio.paused) {
+          t = Number.isFinite(audio.currentTime) ? audio.currentTime : audioTimeStartFallbackRef.current;
+          audioTimeStartFallbackRef.current = t;
+          startTimeRef.current = now;
         } else if (audio && audio.ended) {
           t = TIMELINE_END_S;
         } else {
-          // Fallback clock used only when muted or browser autoplay is blocked until first tap/click.
-          t = (now - startTimeRef.current) / 1000;
+          // Keep the visual sequence moving at a stable pace when sound cannot autoplay.
+          t = audioTimeStartFallbackRef.current + (now - startTimeRef.current) / 1000;
         }
 
         const clampedT = Math.min(TIMELINE_END_S, Math.max(0, t));
         renderFrame(clampedT);
 
-        if (clampedT < TIMELINE_END_S && !(audio && audio.ended)) {
+        if (clampedT < TIMELINE_END_S) {
           rafRef.current = requestAnimationFrame(tick);
         } else {
           isPlayingRef.current = false;
           rafRef.current = null;
+          introSettledRef.current = true;
+          btnShownRef.current = true;
+          setBtnVisible(true);
         }
       };
 
-      if (fromUserGesture || audioEl) {
-        renderFrame(0);
-      }
       rafRef.current = requestAnimationFrame(tick);
     },
     [applySettledFrame, reducedMotion, renderFrame, resetVisuals],
   );
 
-  // Preload & decode the 9 local PNG layers + intro MP3 cleanly before starting t = 0
+  // Decode the full logo rig before starting its animation timeline. Failed images
+  // fall through to the existing wordmark fallback rather than blocking forever.
   useEffect(() => {
     let cancelled = false;
 
@@ -423,27 +396,38 @@ export function IntroScreen({
 
     preloadIntroAudio();
 
-    const preloadLayers = () => {
-      const decoders = ALL_INTRO_LAYER_URLS.map(
-        (src) =>
-          new Promise<void>((resolve) => {
-            const img = new Image();
-            img.decoding = "sync";
-            img.src = src;
-            if (typeof img.decode === "function") {
-              img.decode().then(() => resolve()).catch(() => resolve());
-            } else {
-              img.onload = () => resolve();
-              img.onerror = () => resolve();
-            }
-          }),
+    const preloadLayers = async () => {
+      await Promise.all(
+        ALL_INTRO_LAYER_URLS.map(async (src) => {
+          const img = new Image();
+          img.decoding = "async";
+          img.src = src;
+
+          if (typeof img.decode === "function") {
+            await img.decode().then(() => undefined).catch(() => undefined);
+            return;
+          }
+
+          if (img.complete) return;
+          await new Promise<void>((resolve) => {
+            img.onload = () => resolve();
+            img.onerror = () => resolve();
+          });
+        }),
       );
-      const timeout = new Promise<void>((resolve) => window.setTimeout(resolve, 420));
-      return Promise.race([Promise.all(decoders), timeout]);
+
+      if (document.fonts?.ready) {
+        await document.fonts.ready.catch(() => undefined);
+      }
+
+      // Let layout and the compositor paint the decoded layers before animation.
+      await new Promise<void>((resolve) => {
+        window.requestAnimationFrame(() => window.requestAnimationFrame(() => resolve()));
+      });
     };
 
     void preloadLayers().then(() => {
-      if (!cancelled) void startIntro(false);
+      if (!cancelled) void startIntro();
     });
 
     return () => {
@@ -453,22 +437,19 @@ export function IntroScreen({
       activeAudioRef.current = null;
       stopIntroTrack(0.08);
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-      if (clickRafRef.current !== null) cancelAnimationFrame(clickRafRef.current);
       if (exitTimerRef.current !== null) window.clearTimeout(exitTimerRef.current);
     };
   }, [applySettledFrame, reducedMotion, startIntro]);
 
   const handleLaunch = useCallback(() => {
-    if (startedRef.current) return;
+    if (startedRef.current || !btnShownRef.current) return;
     startedRef.current = true;
     runIdRef.current += 1;
     isPlayingRef.current = false;
     activeAudioRef.current = null;
     stopIntroTrack(0.14);
     if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-    if (clickRafRef.current !== null) cancelAnimationFrame(clickRafRef.current);
 
-    playStartChime(soundEnabledRef.current);
     setIsExiting(true);
     onStartBegin?.();
 
@@ -478,46 +459,10 @@ export function IntroScreen({
     }, delay);
   }, [onStartBegin, onStartComplete, reducedMotion]);
 
-  const handlePlaqueClick = useCallback(() => {
-    if (startedRef.current) return;
-
-    // If browser autoplay blocked the opening sound, tapping the emblem unlocks & replays with sound.
-    if (needsAudioUnlock && soundEnabledRef.current) {
-      void startIntro(true);
-      return;
-    }
-
-    if (!introSettledRef.current || isPlayingRef.current) return;
-    playClickSnap(soundEnabledRef.current);
-
-    if (clickRafRef.current !== null) cancelAnimationFrame(clickRafRef.current);
-    const start = performance.now();
-    const step = (now: number) => {
-      const elapsed = (now - start) / 1000;
-      const p = clamp01(elapsed / 0.58);
-      renderClickBurst(p);
-      const spring = dampedSpring(elapsed, 18, 10);
-      if (plaqueRef.current) {
-        plaqueRef.current.style.transform = `translate3d(0, ${(spring * 4).toFixed(2)}px, 0) scale(${(1 - spring * 0.018).toFixed(4)})`;
-      }
-      if (finalLogoRef.current) {
-        finalLogoRef.current.style.transform = `scale(${(1 + spring * 0.038).toFixed(4)})`;
-      }
-      if (p < 1) {
-        clickRafRef.current = requestAnimationFrame(step);
-      } else {
-        if (plaqueRef.current) plaqueRef.current.style.transform = "translate3d(0, 0, 0) scale(1)";
-        if (finalLogoRef.current) finalLogoRef.current.style.transform = "scale(1)";
-        clickRafRef.current = null;
-      }
-    };
-    clickRafRef.current = requestAnimationFrame(step);
-  }, [needsAudioUnlock, renderClickBurst, startIntro]);
-
   // Global Enter shortcut to enter the workspace smoothly once the button appears
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (startedRef.current) return;
+      if (startedRef.current || !btnShownRef.current) return;
       if (event.key === "Enter" && document.activeElement !== plaqueRef.current) {
         event.preventDefault();
         handleLaunch();
@@ -535,26 +480,9 @@ export function IntroScreen({
     }
   }, [btnVisible]);
 
-  const handleBackdropPointerDown = useCallback(
-    (event: React.PointerEvent<HTMLDivElement>) => {
-      if (!needsAudioUnlock || !soundEnabledRef.current || startedRef.current) return;
-      const target = event.target as HTMLElement | null;
-      if (
-        target?.closest(".ss-start-btn") ||
-        target?.closest(".ss-glass-plaque") ||
-        target?.closest(".ss-intro-sound-prompt")
-      ) {
-        return;
-      }
-      void startIntro(true);
-    },
-    [needsAudioUnlock, startIntro],
-  );
-
   return (
     <div
       className={`ss-intro-root ${dark ? "is-dark" : ""} ${isExiting ? "is-exiting" : ""}`}
-      onPointerDown={handleBackdropPointerDown}
     >
       <div className="ss-intro-ambient-bg" aria-hidden="true" />
       <div className="ss-intro-grain" aria-hidden="true" />
@@ -581,16 +509,11 @@ export function IntroScreen({
 
       {/* Pure Original Logo Animation Stage */}
       <main className="ss-intro-stage">
-        <button
+        <div
           ref={plaqueRef}
-          type="button"
           className="ss-glass-plaque"
-          onClick={handlePlaqueClick}
-          aria-label={
-            needsAudioUnlock && soundEnabled
-              ? "Replay StudySprint intro with sound"
-              : "StudySprint emblem — press for pulse"
-          }
+          role="img"
+          aria-label="StudySprint animated logo"
         >
           <div ref={audioAuraRef} className="ss-audio-aura" />
           <div ref={sheenRef} className="ss-sheen-sweep" />
@@ -623,6 +546,7 @@ export function IntroScreen({
                     alt=""
                     aria-hidden="true"
                     draggable={false}
+                    decoding="async"
                     onError={() => setLogoFallback(true)}
                   />
                 ))}
@@ -633,6 +557,7 @@ export function IntroScreen({
                   alt=""
                   aria-hidden="true"
                   draggable={false}
+                    decoding="async"
                   onError={() => setLogoFallback(true)}
                 />
                 <img
@@ -642,6 +567,7 @@ export function IntroScreen({
                   alt=""
                   aria-hidden="true"
                   draggable={false}
+                    decoding="async"
                   onError={() => setLogoFallback(true)}
                 />
                 <img
@@ -651,6 +577,7 @@ export function IntroScreen({
                   alt=""
                   aria-hidden="true"
                   draggable={false}
+                    decoding="async"
                   onError={() => setLogoFallback(true)}
                 />
                 <img
@@ -659,6 +586,7 @@ export function IntroScreen({
                   src={INTRO_ASSETS.finalLogo}
                   alt="StudySprint"
                   draggable={false}
+                    decoding="async"
                   onError={() => setLogoFallback(true)}
                 />
               </>
@@ -669,7 +597,7 @@ export function IntroScreen({
               </span>
             )}
           </div>
-        </button>
+        </div>
 
         {/* Smooth, high-contrast Start Studying action group */}
         <div className={`ss-intro-actions ${btnVisible ? "is-visible" : ""}`}>
@@ -690,20 +618,9 @@ export function IntroScreen({
           </button>
 
           <div className="ss-intro-subrow">
-            {needsAudioUnlock && soundEnabled ? (
-              <button
-                type="button"
-                className="ss-intro-sound-prompt"
-                onClick={() => void startIntro(true)}
-              >
-                <Volume2 size={14} strokeWidth={2.2} aria-hidden="true" />
-                <span>Play with sound</span>
-              </button>
-            ) : (
-              <p className="ss-intro-hint">
-                Press <kbd>Enter</kbd> to begin
-              </p>
-            )}
+            <p className="ss-intro-hint">
+              Press <kbd>Enter</kbd> to begin
+            </p>
           </div>
         </div>
       </main>

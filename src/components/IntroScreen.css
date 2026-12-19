@@ -164,14 +164,6 @@
   transition: opacity 400ms var(--ss-intro-ease-exit), filter 460ms var(--ss-intro-ease-exit);
 }
 
-.ss-glass-plaque:focus-visible {
-  outline: 3px solid #1c1204;
-  outline-offset: 6px;
-}
-
-.ss-intro-root.is-dark .ss-glass-plaque:focus-visible {
-  outline-color: #ffd54f;
-}
 
 .ss-intro-root.is-exiting .ss-glass-plaque {
   opacity: 0;
@@ -463,12 +455,19 @@
 }
 
 .ss-start-btn:focus-visible {
-  outline: 3px solid #1c1204;
-  outline-offset: 4px;
+  outline: 2px solid rgba(255, 246, 205, 0.98);
+  outline-offset: 5px;
+  box-shadow:
+    0 0 0 3px rgba(205, 145, 31, 0.30),
+    0 10px 24px rgba(128, 66, 0, 0.24),
+    0 20px 40px rgba(128, 66, 0, 0.18);
 }
 
 .ss-intro-root.is-dark .ss-start-btn:focus-visible {
-  outline-color: #ffe27a;
+  outline-color: rgba(255, 242, 188, 1);
+  box-shadow:
+    0 0 0 3px rgba(255, 205, 86, 0.32),
+    0 14px 36px rgba(255, 190, 42, 0.24);
 }
 
 .ss-start-btn:active {
@@ -567,33 +566,6 @@
 .ss-intro-root.is-dark .ss-intro-hint kbd {
   border-color: rgba(255, 255, 255, 0.24);
   background: rgba(255, 255, 255, 0.10);
-}
-
-.ss-intro-sound-prompt {
-  margin: 0;
-  padding: 3px 10px;
-  border-radius: 999px;
-  border: 1px solid rgba(20, 23, 31, 0.16);
-  background: rgba(255, 255, 255, 0.42);
-  color: var(--ss-intro-ink);
-  font-family: inherit;
-  font-size: 0.76rem;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  cursor: pointer;
-  transition: transform 140ms ease, background 160ms ease;
-}
-
-.ss-intro-sound-prompt:hover {
-  background: rgba(255, 255, 255, 0.66);
-  transform: translateY(-1px);
-}
-
-.ss-intro-root.is-dark .ss-intro-sound-prompt {
-  border-color: rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.12);
 }
 
 /* Smooth entrance wrapper for the workspace when emerging from the intro */
