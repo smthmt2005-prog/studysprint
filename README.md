@@ -145,7 +145,7 @@ The repository's `.gitignore` excludes `.env`, `.env.local`, and local environme
 |---|---|
 | **Public GitHub repository** | [https://github.com/smthmt2005-prog/studysprint](https://github.com/smthmt2005-prog/studysprint) |
 | **Deployed live application** | [https://studysprint-smthmt2005-prog.vercel.app/](https://studysprint-smthmt2005-prog.vercel.app/) |
-| **2–3 minute explanation video** | Add the final Google Drive link (Anyone with the link → Viewer) or Unlisted YouTube link before submission. |
+| **2–3 minute explanation video** | [Watch the StudySprint explanation video](https://drive.google.com/file/d/1Mo5dIEj1H6WTlFo9IotoWsrTr3I1vGRi/view?usp=sharing) *(Google Drive; set access to Anyone with the link → Viewer)* |
 
 The live app should remain publicly accessible through the IAIB screening period. The official brief specifies keeping the deployment available until **27 December 2026**.
 
