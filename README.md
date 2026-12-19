@@ -1,67 +1,153 @@
 # StudySprint
 
-A responsive, local-first study planner built for the IAIB 2026 StudySprint brief. It runs entirely in the browser: no account, server, database, API key, or third-party runtime service is required.
+**A local-first smart study planner for students.** StudySprint turns study-session logs into a clear view of time spent, subject coverage, confidence, revision priorities, and progress towards a weekly study goal.
 
-## Run locally
+<p align="center">
+  <a href="https://studysprint-smthmt2005-prog.vercel.app/"><strong>Open the live app</strong></a>
+  &nbsp; · &nbsp;
+  <a href="https://github.com/smthmt2005-prog/studysprint"><strong>View source on GitHub</strong></a>
+</p>
+
+## Project overview
+
+Students can use StudySprint to record study sessions, organise planned work, review topics, and understand which subjects may need more attention. The application runs in the browser without an account or backend service. Its study records and preferences are saved locally in the user's browser.
+
+The interface uses an animated warm paper-texture background, translucent Liquid Glass surfaces, and a blue-and-gold visual identity.
+
+## Screenshots
+
+### Study Tracker · Desktop
+
+![StudySprint Study Tracker desktop screenshot](docs/screenshots/study-tracker-desktop.jpg)
+
+This is an actual StudySprint interface capture showing the Study Tracker, session controls, subject and topic selectors, confidence rating, and study-mode selector.
+
+> Additional screenshots of Overview, Study Log, Recall & Revision, and mobile layouts should be added here after capturing the final submission build.
+
+## IAIB 2026 mandatory feature mapping
+
+The official brief requires all six features, a responsive laptop-and-phone experience, local browser persistence, no login, and sample or fictional data.
+
+| Requirement | Current implementation |
+|---|---|
+| **F1 · Add an entry** | The session form records date, subject, study duration, and confidence (1–5), with optional chapter/topic and study-mode details. Validation rejects missing required values, invalid or future dates, non-integer durations, values outside 1–1,440 minutes, and confidence ratings outside 1–5. |
+| **F2 · Saved history** | Study sessions are persisted in browser `localStorage` and ordered newest first. The application also stores related planning, revision, flashcard, and preference data locally. |
+| **F3 · Edit and delete** | Study Log supports editing and deleting saved sessions. Related workspace data is recalculated from the saved records. |
+| **F4 · Filter or search** | Study Log supports text search across session information, subject filtering, and a date-range filter. |
+| **F5 · Goal and dashboard** | Overview includes rolling 7-day study time, an activity chart, time by subject, and weekly-goal progress. The lowest-confidence subject is calculated and displayed in Insights under Revision Priority. **Brief-alignment check:** the official brief asks for the weakest-subject indicator on the dashboard itself, so its placement on Overview still needs to be completed or verified before judging. |
+| **F6 · Smart alerts** | The analytics layer calculates date-based subject-inactivity alerts, exam-horizon alerts, rolling weekly-goal status, and low-confidence alerts from saved data. **Brief-alignment check:** on the current `main` branch, alert data is generated and exposed through workspace state, but a visible component rendering that alert list was not found. The user-facing alert display still needs to be completed or verified before judging. |
+
+### Rolling 7-day calculation
+
+For this project, “this week” means today plus the previous six calendar days. It is a rolling seven-day window, not a Monday-to-Sunday week.
+
+## Other included workflows
+
+- **Study Space:** organise subject, chapter, and topic-level study work.
+- **Recall & Revision:** review saved revision items and practise flashcards.
+- **Daily Plan:** organise planned tasks and link measured study sessions to planned work.
+- **Study Tracker:** run a study timer and save completed study time to the log.
+- **Goals & Achievements:** track daily progress and permanent milestones.
+- **Insights:** inspect subject confidence, weaker topics, and revision priorities.
+- **Focus Mode:** use a focused study interval.
+- **Settings:** manage goals and preferences, and export or import a JSON backup.
+
+## Local setup
+
+### Requirements
+
+- Node.js (LTS recommended)
+- npm
+
+### Install and run
 
 ```bash
+git clone https://github.com/smthmt2005-prog/studysprint.git
+cd studysprint
 npm install
 npm run dev
 ```
 
-Run verification checks:
+Vite prints the local development URL in the terminal.
+
+### Verification and production build
 
 ```bash
 npm test
+npm run typecheck
+npm run build
 npm run verify
 ```
 
-Create a production build with `npm run build`; Vite writes the static bundle to `dist/`.
+- `npm test` runs the repository's logic and Liquid Glass verification scripts.
+- `npm run typecheck` runs the TypeScript compiler without emitting files.
+- `npm run build` runs type-checking, tests, and the Vite production build.
+- `npm run verify` runs the production verification build.
 
-## IAIB mandatory-feature checklist
+The production bundle is generated in `dist/`.
 
-| IAIB feature | StudySprint implementation |
+## Technology, libraries, and tools disclosure
+
+The project uses the following application dependencies and development tools. AI-assisted tools are disclosed below as required by the IAIB brief.
+
+### Application libraries
+
+| Tool / library | Purpose |
 |---|---|
-| **F1 · Add an entry** | Session form captures date, subject, topic, positive minutes, confidence (1–5), study mode, and an optional linked planned task. Rejects blank or oversized topics, invalid calendar dates, future dates, non-integer minutes, values outside 1–1,440 minutes, and confidence outside 1–5. |
-| **F2 · Saved history** | All sessions, tasks, notes, revisions, flashcards, timers, and milestone unlocks persist in browser `localStorage`, ordered newest first by local study date and creation timestamp. |
-| **F3 · Edit and delete** | Any saved session, task, revision item, or flashcard can be edited or removed with Undo support. Deleting a planned task preserves any historical study sessions that referenced it. All dashboard metrics, charts, alerts, and daily progress recalculate from saved records. |
-| **F4 · Filter or search** | Study Log supports combined live text search (across subject, topic, and mode), subject filtering, and calendar date range filtering. |
-| **F5 · Goal and dashboard** | Rolling 7-day target (today + 6 preceding local calendar days), 7-day activity chart with pointer scrubbing, subject distribution, and a two-layer progress view combining daily targets with 7 permanent achievements. |
-| **F6 · Smart alerts** | Calculates genuine date-gap alerts per subject, exam-horizon alerts when `examDate` is within 21 days, rolling 7-day target shortfall/completion status, and low-confidence subject flags directly from saved sessions. |
+| React 19 | Component-based interface |
+| React DOM 19 | Browser rendering |
+| React Router DOM 7 | Client-side page navigation |
+| TypeScript 5 | Static typing |
+| Vite 6 | Development server and production bundler |
+| Framer Motion 15 | Interface motion and transitions |
+| `@paper-design/shaders-react` 0.0.84 | Animated GrainGradient background |
+| `lucide-react` | Interface iconography |
+| Browser `localStorage` | Local persistence without an application backend |
 
-**Rolling week:** today and the six preceding local calendar days, not Monday–Sunday.
+### Development dependencies
 
-## The Learning Loop & key workflows
+- `@vitejs/plugin-react`
+- `@types/react`
+- `@types/react-dom`
 
-- **Plan-to-session linking:** Planned tasks support an optional estimated duration and a one-tap **Log time** action that opens the session modal prefilled and linked to the task without auto-completing it. Multiple sessions can be logged per task, and Daily Plan compares planned completion against actual measured minutes.
-- **Two-layer achievement system:**
-  - *Today's progress* tracks daily study minutes from saved sessions, due/overdue revisions, and today's planned tasks.
-  - *7 permanent milestones* (*First Block*, *Three-Day Rhythm*, *A Wider Week*, *Second Look*, *Plan Into Practice*, *Recall in Use*, *Thirty-Day Rhythm*) evaluate only non-sample records (`sample !== true`) and stay permanently unlocked once earned.
-- **Low-confidence revision loop:** Saving a session rated 1–2/5 offers **Add to revision for tomorrow** with normalized duplicate prevention (`1d → 3d → 7d → 14d → 30d` intervals).
-- **Deterministic Next Useful Step:** Overview prioritizes overdue revisions, revisions due today, incomplete high-priority tasks due today, neglected or unstudied subjects, unscheduled low-confidence topics, remaining daily target, or flashcard practice.
-- **Honest subject insights:** Compares the latest 3 sessions vs. preceding 3 sessions once a subject reaches 6+ sessions, lists recent weak topics for revision scheduling, and keeps unstudied subjects separated rather than plotting zero confidence.
-- **Focus & Tracker accuracy:** Focus intervals only contribute study minutes once explicitly saved, cannot be double-logged on the same completed block, and preserve wall-clock timing across routes and tabs.
+Exact dependency ranges are recorded in `package.json` and `package-lock.json`.
 
-## Data and privacy
+### AI tools and app/design builders
 
-All records and preferences are stored locally in `localStorage` under `studysprint_wp_v1`. Use **Settings → Export backup** before clearing browser data or moving devices. Import supports both earlier `version: 1` backups and backups with task links, estimates, revision confidence history, and milestone records.
+The following AI-assisted tools and builders were used during project planning, design, implementation, asset work, or refinement:
 
-Do not enter passwords, API keys, or sensitive personal information.
+- **ChatGPT (OpenAI):** planning, requirements analysis, research, prompt development, and implementation support.
+- **Google AI Studio:** AI-assisted application development and refinement.
+- **Claude Code:** AI-assisted coding and codebase changes.
+- **MagicPath:** interface/design exploration and dashboard work.
+- **Stitch:** design/animation asset workflow; the related source package is retained in the repository as `stitch_dynamic_logo_intro_animation.zip`.
 
-## Tools and libraries used
+### Development, source control, and deployment tools
 
-- **React 19** & **React DOM:** component UI architecture.
-- **React Router (`react-router-dom`):** client-side navigation across Overview, Study Space, Study Log, Daily Plan, Focus Mode, Study Tracker, Recall & Revision, Goals, Insights, and Settings.
-- **TypeScript:** strict static typing across models, validation, analytics, achievements, and storage.
-- **Vite 6:** local development server and production bundling.
-- **Framer Motion:** physics-backed UI transitions honoring `prefers-reduced-motion` and in-app reduced motion.
-- **`@paper-design/shaders-react`:** ambient `GrainGradient` backdrop behind translucent glass surfaces.
-- **`lucide-react` & Apple-style duotone icons (`src/components/AppleIcons.tsx`):** interface iconography.
-- **Browser `localStorage`:** zero-backend local persistence.
+- **Node.js and npm:** dependency installation, local development, scripts, and builds.
+- **Git and GitHub:** source control and public repository hosting.
+- **Vercel:** public deployment and production hosting.
 
-## Liquid Glass refraction engine
+## Data storage and privacy
 
-Designated UI chrome surfaces render translucent glass layers over the animated backdrop using SDF Snell displacement maps (`src/utils/liquidGlass.ts`) and deduplicated SVG filters (`src/components/LiquidGlassEngine.tsx`) in Chromium/Blink browsers, falling back cleanly to frosted backdrop blur in WebKit/Firefox and under **Reduce transparency**. Append `?glass-test=1` to inspect the optical test harness.
+- Study data is stored in the current browser's `localStorage` under the key `studysprint.iaib.v1`.
+- No user account, login, application server, or external database is required for the study-tracking workflow.
+- Data is browser- and device-specific. It does not automatically synchronise between different browsers or devices.
+- Use **Settings → Export backup** before clearing browser data or moving to another device.
+- JSON import supports earlier version-1 backups as well as the extended task, revision, confidence-history, and milestone records.
+- Use fictional/sample information for demonstrations. Do not enter passwords, API keys, or sensitive personal information.
+
+The repository's `.gitignore` excludes `.env`, `.env.local`, and local environment-specific files. Do not commit credentials, private keys, tokens, or other secrets.
+
+## Submission links
+
+| Submission item | Link / status |
+|---|---|
+| **Public GitHub repository** | [https://github.com/smthmt2005-prog/studysprint](https://github.com/smthmt2005-prog/studysprint) |
+| **Deployed live application** | [https://studysprint-smthmt2005-prog.vercel.app/](https://studysprint-smthmt2005-prog.vercel.app/) |
+| **2–3 minute explanation video** | Add the final Google Drive link (Anyone with the link → Viewer) or Unlisted YouTube link before submission. |
+
+The live app should remain publicly accessible through the IAIB screening period. The official brief specifies keeping the deployment available until **27 December 2026**.
 
 ## Release notes
 
