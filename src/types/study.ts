@@ -55,6 +55,8 @@ export interface StudyTask {
   done: boolean;
   /** Optional planned duration in minutes */
   estimatedMinutes?: number;
+  /** Timestamp when the task was marked completed */
+  completedAt?: number;
   sample?: boolean;
 }
 
@@ -191,6 +193,109 @@ export interface WorkspacePreferences {
   soundEffects: boolean;
 }
 
+export type XPSourceType =
+  | "study-time"
+  | "revision"
+  | "flashcard"
+  | "task"
+  | "notebook"
+  | "daily-target"
+  | "achievement"
+  | "adjustment";
+
+export interface XPTransaction {
+  id: string;
+  sourceKey: string;
+  sourceType: XPSourceType;
+  description: string;
+  amount: number;
+  /** YYYY-MM-DD local date this XP belongs to */
+  dateKey: string;
+  createdAt: number;
+}
+
+export interface XPDailyGoalSnapshot {
+  sessionGoal: number;
+  timeGoalMinutes: number;
+}
+
+export interface XPProgression {
+  schemaVersion: 1;
+  migratedAt?: number;
+  transactions: XPTransaction[];
+  dailyGoalSnapshots: Record<string, XPDailyGoalSnapshot>;
+}
+
+export type RankId =
+  | "initiate"
+  | "apprentice"
+  | "scholar"
+  | "specialist"
+  | "adept"
+  | "virtuoso"
+  | "master"
+  | "grandmaster"
+  | "sage";
+
+export interface RankDefinition {
+  id: RankId;
+  label: string;
+  minLevel: number;
+  maxLevel: number | null;
+  description: string;
+  accent: string;
+}
+
+export interface XPLevelState {
+  totalXP: number;
+  level: number;
+  xpIntoLevel: number;
+  nextLevelXP: number;
+  xpRemaining: number;
+  progressPercent: number;
+  currentLevelStartXP: number;
+  nextLevelTotalXP: number;
+  rank: RankDefinition;
+  nextRank: {
+    rank: RankDefinition;
+    levelsRemaining: number;
+    xpRequired: number;
+    xpRemaining: number;
+  } | null;
+}
+
+export interface XPDailyBreakdown {
+  dateKey: string;
+  studyTime: number;
+  revision: number;
+  flashcard: number;
+  task: number;
+  notebook: number;
+  dailyTarget: number;
+  achievement: number;
+  standardTotal: number;
+  total: number;
+}
+
+export interface XPRewardNotification {
+  id: string;
+  amount: number;
+  title: string;
+  subtitle: string;
+  createdAt: number;
+}
+
+export interface LevelUpEvent {
+  id: string;
+  previousLevel: number;
+  newLevel: number;
+  previousRank: RankDefinition;
+  newRank: RankDefinition;
+  totalXP: number;
+  xpDelta: number;
+  isMigrationSummary: boolean;
+}
+
 export interface WorkspaceSnapshot {
   version: 2;
   catalogue: StudyCatalogue;
@@ -206,6 +311,8 @@ export interface WorkspaceSnapshot {
   /** Daily target snapshot used to evaluate historical day-by-day goal completion. */
   dailyGoalHistory?: Record<string, number>;
   dailySessionGoalHistory?: Record<string, number>;
+  /** Central immutable XP progression ledger and frozen daily goal snapshots. */
+  progression?: XPProgression;
   showSample: boolean;
   preferences: WorkspacePreferences;
 }
@@ -257,7 +364,10 @@ export interface NextUsefulStep {
   routeState?: Record<string, unknown>;
   taskId?: string;
   subject?: string;
+  subjectId?: string;
+  chapterId?: string;
   topic?: string;
+  topicId?: string;
   confidence?: number;
   suggestedMinutes?: number;
 }

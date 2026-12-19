@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { Atom, Code2, Globe2, ScrollText } from "lucide-react";
 import {
   ArrowLeft,
@@ -6,10 +6,11 @@ import {
   ChevronRight,
   Plus,
   Trash2,
+  X,
 } from "@/components/AppleIcons";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { PAGE_TRANSITION } from "@/components/MotionPrimitives";
+import { BACKDROP_TRANSITION, FluidSheet, PAGE_TRANSITION } from "@/components/MotionPrimitives";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { SUBJECT_COLORS } from "@/utils/constants";
 import { formatMinutes } from "@/utils/dates";
@@ -184,7 +185,7 @@ export function StudySpacePage() {
     addCatalogueSubject,
     renameCatalogueSubject,
     archiveCatalogueSubject,
-    addCatalogueChapter,
+    addCatalogueNote,
     renameCatalogueChapter,
     archiveCatalogueChapter,
     addCatalogueTopic,
@@ -198,7 +199,36 @@ export function StudySpacePage() {
   const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
   const [activePage, setActivePage] = useState(0);
   const [saveState, setSaveState] = useState<"saved" | "saving">("saved");
+  const [newNoteOpen, setNewNoteOpen] = useState(false);
+  const [newNoteTitle, setNewNoteTitle] = useState("");
+  const [newNoteError, setNewNoteError] = useState("");
+  const newNoteInputRef = useRef<HTMLInputElement>(null);
   const activeSubjects = snapshot.catalogue.subjects.filter((item) => item.status === "active");
+
+  useEffect(() => {
+    setSelectedChapter(null);
+    setSelectedTopic(null);
+    setActivePage(0);
+    setNewNoteOpen(false);
+    setNewNoteTitle("");
+    setNewNoteError("");
+  }, [decodedSubject]);
+
+  useEffect(() => {
+    if (!newNoteOpen) return;
+    const frame = requestAnimationFrame(() => newNoteInputRef.current?.focus());
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setNewNoteOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("keydown", handleKey);
+    };
+  }, [newNoteOpen]);
 
   if (decodedSubject) {
     const subjectRecord = activeSubjects.find((item) => item.name === decodedSubject);
@@ -258,6 +288,34 @@ export function StudySpacePage() {
       setActivePage(Math.max(0, safePageIndex - 1));
     };
 
+    const openNewNoteModal = () => {
+      setNewNoteTitle("");
+      setNewNoteError("");
+      setNewNoteOpen(true);
+    };
+
+    const handleCreateNote = (event: FormEvent) => {
+      event.preventDefault();
+      if (!subjectRecord) {
+        setNewNoteError("Could not find this subject.");
+        return;
+      }
+      const res = addCatalogueNote(subjectRecord.id, newNoteTitle);
+      if (!res.ok) {
+        setNewNoteError(res.error);
+        return;
+      }
+      setSelectedChapter(res.chapterId);
+      setSelectedTopic(res.topicId);
+      setActivePage(0);
+      setNewNoteOpen(false);
+      setNewNoteTitle("");
+      setNewNoteError("");
+      window.requestAnimationFrame(() => {
+        document.querySelector<HTMLElement>(".study-notebook__editor")?.focus();
+      });
+    };
+
     return (
       <motion.div
         className="wp-page"
@@ -310,74 +368,82 @@ export function StudySpacePage() {
           <div className="wp-card-head study-notebook-workspace__heading">
             <div>
               <h2>Chapters, revision &amp; notes</h2>
-              <p>Choose a chapter and write everything in its own notebook.</p>
+              <p>Create a new note to add a chapter and canonical topic connected across StudySprint.</p>
             </div>
-            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-              <span className="study-notebook-workspace__count">{chapters.length} chapters</span>
-              <button type="button" className="wp-btn wp-btn-secondary" onClick={() => {
-                const name = window.prompt("New chapter name");
-                if (name && subjectRecord) { const id = addCatalogueChapter(subjectRecord.id, name); if (id) { setSelectedChapter(id); setSelectedTopic(null); setActivePage(0); } }
-              }}><Plus size={13} /> Chapter</button>
+            <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+              <span className="study-notebook-workspace__count">
+                {chapters.length} {chapters.length === 1 ? "chapter" : "chapters"}
+              </span>
+              <button
+                type="button"
+                className="wp-btn wp-btn-primary"
+                onClick={openNewNoteModal}
+                disabled={!subjectRecord}
+              >
+                <Plus size={14} /> Add New Note
+              </button>
             </div>
           </div>
 
-            <div className="study-notebook__chapter-list" aria-label="Notebook chapters">
-              {chapters.map((chapter, index) => (
-                <button
-                  key={chapter.id}
-                  type="button"
-                  className="study-notebook__chapter-chip"
-                  aria-pressed={currentChapter?.id === chapter.id}
-                  onClick={() => { setSelectedChapter(chapter.id); setSelectedTopic(null); setActivePage(0); }}
-                >
-                  {String(index + 1).padStart(2, "0")} · {chapter.name}
-                </button>
-              ))}
-            </div>
-
-            {currentChapter && (
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", padding: "8px 0 14px" }}>
-                <span className="wp-kicker">Topics</span>
-                {topics.map((topic) => (
-                  <button key={topic.id} type="button" className="study-notebook__chapter-chip" aria-pressed={activeTopicRecord?.id === topic.id} onClick={() => { setSelectedTopic(topic.id); setActivePage(0); }}>
-                    {topic.name}
+          {chapters.length > 0 ? (
+            <>
+              <div className="study-notebook__chapter-list" aria-label="Notebook chapters">
+                {chapters.map((chapter, index) => (
+                  <button
+                    key={chapter.id}
+                    type="button"
+                    className="study-notebook__chapter-chip"
+                    aria-pressed={currentChapter?.id === chapter.id}
+                    onClick={() => { setSelectedChapter(chapter.id); setSelectedTopic(null); setActivePage(0); }}
+                  >
+                    {String(index + 1).padStart(2, "0")} · {chapter.name}
                   </button>
                 ))}
-                <button type="button" className="wp-btn wp-btn-secondary" onClick={() => {
-                  const name = window.prompt("New topic name");
-                  if (name) { const id = addCatalogueTopic(currentChapter.id, name); if (id) setSelectedTopic(id); }
-                }}><Plus size={13} /> Topic</button>
-                {activeTopicRecord && <>
-                  <button type="button" className="wp-btn wp-btn-ghost" onClick={() => {
-                    const name = window.prompt("Rename topic", activeTopicRecord.name);
-                    if (name) renameCatalogueTopic(activeTopicRecord.id, name);
-                  }}>Rename topic</button>
-                  <button type="button" className="wp-btn wp-btn-ghost" onClick={() => {
-                    const destination = window.prompt("Move to chapter number:\n" + chapters.map((item, index) => `${index + 1}. ${item.name}`).join("\n"));
-                    const index = Number(destination) - 1;
-                    if (Number.isInteger(index) && chapters[index] && chapters[index].id !== currentChapter.id) {
-                      moveCatalogueTopic(activeTopicRecord.id, chapters[index].id);
-                      setSelectedChapter(chapters[index].id);
-                    }
-                  }}>Move</button>
-                  <button type="button" className="wp-btn wp-btn-ghost" onClick={() => {
-                    if (window.confirm("Archive this topic? Its history and notes remain.")) { archiveCatalogueTopic(activeTopicRecord.id); setSelectedTopic(null); }
-                  }}>Archive</button>
-                </>}
-                <button type="button" className="wp-btn wp-btn-ghost" onClick={() => {
-                  const name = window.prompt("Rename chapter", currentChapter.name);
-                  if (name) renameCatalogueChapter(currentChapter.id, name);
-                }}>Rename chapter</button>
-                <button type="button" className="wp-btn wp-btn-ghost" onClick={() => {
-                  if (window.confirm("Archive this chapter and its topics?")) { archiveCatalogueChapter(currentChapter.id); setSelectedChapter(null); setSelectedTopic(null); }
-                }}>Archive chapter</button>
               </div>
-            )}
 
-            <section className="study-notebook" aria-label={`${activeTopic} notebook`}>
-              <header className="study-notebook__top">
-                <div className="study-notebook__chapter">
-                  <label className="study-notebook__eyebrow" htmlFor="study-notebook-page-title">StudySprint · Notebook · EDIT PAGE TITLE</label>
+              {currentChapter && (
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", padding: "8px 0 14px" }}>
+                  <span className="wp-kicker">Topics</span>
+                  {topics.map((topic) => (
+                    <button key={topic.id} type="button" className="study-notebook__chapter-chip" aria-pressed={activeTopicRecord?.id === topic.id} onClick={() => { setSelectedTopic(topic.id); setActivePage(0); }}>
+                      {topic.name}
+                    </button>
+                  ))}
+                  {activeTopicRecord && <>
+                    <button type="button" className="wp-btn wp-btn-ghost" onClick={() => {
+                      const name = window.prompt("Rename topic", activeTopicRecord.name);
+                      if (name) renameCatalogueTopic(activeTopicRecord.id, name);
+                    }}>Rename topic</button>
+                    <button type="button" className="wp-btn wp-btn-ghost" onClick={() => {
+                      const destination = window.prompt("Move to chapter number:\n" + chapters.map((item, index) => `${index + 1}. ${item.name}`).join("\n"));
+                      const index = Number(destination) - 1;
+                      if (Number.isInteger(index) && chapters[index] && chapters[index].id !== currentChapter.id) {
+                        moveCatalogueTopic(activeTopicRecord.id, chapters[index].id);
+                        setSelectedChapter(chapters[index].id);
+                      }
+                    }}>Move</button>
+                    <button type="button" className="wp-btn wp-btn-ghost" onClick={() => {
+                      if (window.confirm("Archive this topic? Its history and notes remain.")) { archiveCatalogueTopic(activeTopicRecord.id); setSelectedTopic(null); }
+                    }}>Archive</button>
+                  </>}
+                  <button type="button" className="wp-btn wp-btn-ghost" onClick={() => {
+                    const name = window.prompt("Rename chapter", currentChapter.name);
+                    if (name) renameCatalogueChapter(currentChapter.id, name);
+                  }}>Rename chapter</button>
+                  <button type="button" className="wp-btn wp-btn-ghost" onClick={() => {
+                    if (window.confirm("Archive this chapter and its topics?")) { archiveCatalogueChapter(currentChapter.id); setSelectedChapter(null); setSelectedTopic(null); }
+                  }}>Archive chapter</button>
+                </div>
+              )}
+
+              <section className="study-notebook" aria-label={`${activeTopic} notebook`}>
+                <header className="study-notebook__top">
+                  <div className="study-notebook__chapter">
+                    <label className="study-notebook__eyebrow" htmlFor="study-notebook-page-title">
+                      {decodedSubject} · {currentChapter?.name ?? "Note"}
+                      {activeTopicRecord && activeTopicRecord.name !== currentChapter?.name ? ` · ${activeTopicRecord.name}` : ""}
+                      {" · EDIT PAGE TITLE"}
+                    </label>
                   <input
                     id="study-notebook-page-title"
                     className="study-notebook__title-input"
@@ -463,12 +529,13 @@ export function StudySpacePage() {
                             );
                             const linkedTopicId = linkedTopic?.id
                               ?? (currentChapter ? addCatalogueTopic(currentChapter.id, heading) : null);
+                            const canonicalTopicName = linkedTopic?.name ?? heading;
                             addRevision({
                               subject: decodedSubject,
                               subjectId: subjectRecord?.id,
                               chapterId: currentChapter?.id ?? null,
                               topicId: linkedTopicId,
-                              topic: heading,
+                              topic: canonicalTopicName,
                               confidence: 3,
                             });
                           }}
@@ -485,7 +552,90 @@ export function StudySpacePage() {
                 </p>
               )}
             </section>
+            </>
+          ) : (
+            <div className="wp-empty" style={{ marginTop: 10 }}>
+              <strong>No notes in {decodedSubject} yet</strong>
+              <p>Create your first note to add a chapter and canonical topic connected across Focus, Tracker, Log, Recall, Flashcards, and Analytics.</p>
+              <button
+                type="button"
+                className="wp-btn wp-btn-primary"
+                onClick={openNewNoteModal}
+                disabled={!subjectRecord}
+              >
+                <Plus size={14} /> Add New Note
+              </button>
+            </div>
+          )}
         </section>
+
+        <AnimatePresence>
+          {newNoteOpen && (
+            <motion.div
+              className="wp-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={BACKDROP_TRANSITION}
+              onMouseDown={(event) => {
+                if (event.target === event.currentTarget) setNewNoteOpen(false);
+              }}
+            >
+              <FluidSheet
+                open={newNoteOpen}
+                onClose={() => setNewNoteOpen(false)}
+                className="wp-modal wp-liquid-overlay"
+                ariaLabelledBy="new-note-modal-title"
+                reducedMotion={snapshot.preferences.reducedMotion}
+              >
+                <form onSubmit={handleCreateNote} noValidate style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                  <div className="wp-modal-head">
+                    <div>
+                      <div className="wp-kicker">{decodedSubject}</div>
+                      <h2 id="new-note-modal-title">Add New Note</h2>
+                      <p>Creates a new chapter, canonical topic, and notebook file synced across StudySprint.</p>
+                    </div>
+                    <button
+                      type="button"
+                      className="wp-icon-btn"
+                      onClick={() => setNewNoteOpen(false)}
+                      aria-label="Close new note dialog"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+
+                  <label className="wp-field">
+                    Note &amp; chapter title
+                    <input
+                      ref={newNoteInputRef}
+                      className="wp-input"
+                      type="text"
+                      value={newNoteTitle}
+                      onChange={(event) => {
+                        setNewNoteTitle(event.currentTarget.value);
+                        if (newNoteError) setNewNoteError("");
+                      }}
+                      placeholder={`e.g. Chapter ${chapters.length + 1} notes`}
+                      maxLength={100}
+                      autoComplete="off"
+                    />
+                    {newNoteError && <span className="wp-field-error">{newNoteError}</span>}
+                  </label>
+
+                  <div className="wp-modal-foot">
+                    <button type="button" className="wp-btn wp-btn-secondary" onClick={() => setNewNoteOpen(false)}>
+                      Cancel
+                    </button>
+                    <button type="submit" className="wp-btn wp-btn-primary">
+                      <Plus size={15} /> Create Note
+                    </button>
+                  </div>
+                </form>
+              </FluidSheet>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </motion.div>
     );
   }

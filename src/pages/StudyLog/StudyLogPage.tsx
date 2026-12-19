@@ -46,6 +46,13 @@ export function StudyLogPage() {
       : session.topic;
   };
 
+  const resolveSessionChapterName = (session: typeof snapshot.sessions[number]): string | null => {
+    const chapter = session.chapterId
+      ? snapshot.catalogue.chapters.find((item) => item.id === session.chapterId)
+      : undefined;
+    return chapter ? chapter.name : null;
+  };
+
   const subjectOptions = useMemo(
     () => Array.from(new Set([
       ...snapshot.catalogue.subjects.filter((item) => item.status === "active").map((item) => item.name),
@@ -55,8 +62,8 @@ export function StudyLogPage() {
   );
 
   const filtered = useMemo(
-    () => filterSessions(orderedSessions, { query: searchQuery, subject, dateFrom, dateTo }),
-    [orderedSessions, searchQuery, subject, dateFrom, dateTo],
+    () => filterSessions(orderedSessions, { query: searchQuery, subject, dateFrom, dateTo }, snapshot.catalogue),
+    [orderedSessions, searchQuery, subject, dateFrom, dateTo, snapshot.catalogue],
   );
 
   const filteredMinutes = useMemo(
@@ -224,7 +231,15 @@ export function StudyLogPage() {
                     <div className="wp-row-text">
                       <strong>{resolveSessionSubjectName(session)}</strong>
                       <span>
-                        {resolveSessionTopicName(session)} · {session.mode}
+                        {(() => {
+                          const chapterName = resolveSessionChapterName(session);
+                          const topicLabel = resolveSessionTopicName(session);
+                          const showChapter =
+                            chapterName &&
+                            chapterName.toLocaleLowerCase() !==
+                              topicLabel.replace(/ · Archived$/, "").toLocaleLowerCase();
+                          return showChapter ? `${chapterName} · ${topicLabel}` : topicLabel;
+                        })()} · {session.mode}
                         {session.taskId
                           ? ` · Task: ${
                               snapshot.tasks.find((t) => t.id === session.taskId)?.title ??

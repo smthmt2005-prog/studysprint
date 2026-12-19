@@ -658,6 +658,11 @@ export function HomePage() {
                       nextUsefulStep.subject,
                       nextUsefulStep.topic,
                       nextUsefulStep.confidence ?? 2,
+                      {
+                        subjectId: nextUsefulStep.subjectId,
+                        chapterId: nextUsefulStep.chapterId,
+                        topicId: nextUsefulStep.topicId,
+                      },
                     );
                   } else {
                     openNewSessionModal({ minutes: nextUsefulStep.suggestedMinutes });

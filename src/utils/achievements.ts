@@ -35,7 +35,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
 export const ACHIEVEMENT_IDS: readonly AchievementId[] = [...ACHIEVEMENT_DEFINITIONS.map(x=>x.id), "first-block", "three-day-rhythm", "recall-in-use", "thirty-day-rhythm"];
 
 // Preserve unlocks recorded by the earlier seven-milestone catalogue.
-const LEGACY_ACHIEVEMENT_ALIASES: Partial<Record<AchievementId, AchievementId>> = {
+export const LEGACY_ACHIEVEMENT_ALIASES: Partial<Record<AchievementId, AchievementId>> = {
   "first-block": "first-footprint",
   "three-day-rhythm": "three-day-thread",
   "recall-in-use": "memory-builder",

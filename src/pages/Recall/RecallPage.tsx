@@ -116,10 +116,10 @@ function collectNotebookRevisionOptions(
         options.push({
           id: `heading:${noteKey}::page-${pageIndex}::heading-${headingIndex}`,
           subject,
-          topic,
+          topic: exactTopic?.name ?? topic,
           ...(subjectId ? { subjectId } : {}),
           ...(chapterId ? { chapterId } : {}),
-          ...(exactTopic?.id ? { topicId: exactTopic.id } : parentTopicId ? { topicId: parentTopicId } : {}),
+          ...(exactTopic?.id ? { topicId: exactTopic.id } : {}),
         });
       });
     });
@@ -220,6 +220,20 @@ export function RecallPage() {
   const reducedMotion = snapshot.preferences.reducedMotion;
   const today = todayKey();
   const activeSubjects = snapshot.catalogue.subjects.filter((item) => item.status === "active");
+  const resolveCanonicalSubject = useCallback(
+    (subjectId: string | undefined, fallback: string) =>
+      (subjectId && snapshot.catalogue.subjects.find((item) => item.id === subjectId)?.name) ?? fallback,
+    [snapshot.catalogue.subjects],
+  );
+  const resolveCanonicalTopic = useCallback(
+    (topicId: string | null | undefined, fallback: string) => {
+      const match = topicId
+        ? snapshot.catalogue.topics.find((item) => item.id === topicId)
+        : undefined;
+      return match ? `${match.name}${match.status === "archived" ? " · Archived" : ""}` : fallback;
+    },
+    [snapshot.catalogue.topics],
+  );
   const deckFilterOptions = useMemo<GlassSelectOption[]>(() => [
     { value: "All subjects", label: "All subjects", dividerAfter: true },
     ...activeSubjects.map((item) => ({ value: item.name, label: item.name })),
@@ -269,8 +283,8 @@ export function RecallPage() {
 
   const subjectCards = useMemo(() => {
     if (cardFilterSubject === "All subjects") return flashcards;
-    return flashcards.filter((c) => c.subject === cardFilterSubject);
-  }, [flashcards, cardFilterSubject]);
+    return flashcards.filter((c) => resolveCanonicalSubject(c.subjectId, c.subject) === cardFilterSubject);
+  }, [flashcards, cardFilterSubject, resolveCanonicalSubject]);
 
   const dueCardCount = useMemo(
     () => subjectCards.filter((c) => c.nextReviewDate <= today).length,
@@ -582,12 +596,12 @@ export function RecallPage() {
                             className="wp-subject-dot"
                             style={{ background: palette.tint, color: palette.cobalt }}
                           >
-                            {item.subject[0]}
+                            {resolveCanonicalSubject(item.subjectId, item.subject)[0]}
                           </span>
                           <div className="wp-row-text">
-                            <strong>{item.topic}</strong>
+                            <strong>{resolveCanonicalTopic(item.topicId, item.topic)}</strong>
                             <span>
-                              {item.subject} · Due {formatShortDate(item.nextReviewDate)} · Interval {item.intervalDays}d
+                              {resolveCanonicalSubject(item.subjectId, item.subject)} · Due {formatShortDate(item.nextReviewDate)} · Interval {item.intervalDays}d
                             </span>
                           </div>
                         </div>
@@ -684,9 +698,9 @@ export function RecallPage() {
                   {revisionQueue.upcoming.map((item) => (
                     <div className="wp-row" key={item.id}>
                       <div className="wp-row-text">
-                        <strong>{item.topic}</strong>
+                        <strong>{resolveCanonicalTopic(item.topicId, item.topic)}</strong>
                         <span>
-                          {item.subject} · Scheduled {formatShortDate(item.nextReviewDate)} ({item.intervalDays}d interval)
+                          {resolveCanonicalSubject(item.subjectId, item.subject)} · Scheduled {formatShortDate(item.nextReviewDate)} ({item.intervalDays}d interval)
                         </span>
                       </div>
                       <button
@@ -729,28 +743,26 @@ export function RecallPage() {
 
               <label className="wp-field">
                 Choose a topic
-                <select
-                  className="wp-input ss-recall-topic-select"
+                <GlassSelect
+                  className="ss-recall-topic-select"
                   value={revTopic}
-                  onChange={(event) => {
-                    setRevTopic(event.currentTarget.value);
+                  onChange={(nextTopic) => {
+                    setRevTopic(nextTopic);
                     setRevErrors((previous) => ({ ...previous, topic: "" }));
                   }}
-                  aria-label={`Choose a topic from ${revSubject} Study Space notebooks`}
-                  disabled={subjectNotebookOptions.length === 0}
-                  required
-                >
-                  <option value="">
-                    {subjectNotebookOptions.length > 0
+                  options={subjectNotebookOptions.map((option) => ({
+                    value: option.id,
+                    label: option.topic,
+                  }))}
+                  placeholder={
+                    subjectNotebookOptions.length > 0
                       ? "Choose a topic…"
-                      : `No headings available for ${revSubject}`}
-                  </option>
-                  {subjectNotebookOptions.map((option) => (
-                    <option key={option.id} value={option.id}>
-                      {option.topic}
-                    </option>
-                  ))}
-                </select>
+                      : `No headings available for ${revSubject}`
+                  }
+                  ariaLabel={`Choose a topic from ${revSubject} Study Space notebooks`}
+                  disabled={subjectNotebookOptions.length === 0}
+                  invalid={Boolean(revErrors.topic)}
+                />
                 <span className="ss-recall-topic-hint">
                   {subjectNotebookOptions.length > 0
                     ? `${subjectNotebookOptions.length} topic${subjectNotebookOptions.length === 1 ? "" : "s"} available · ${revSubject}`
@@ -831,9 +843,17 @@ export function RecallPage() {
                         }}
                         aria-hidden="true"
                       >
-                        {activeCard.subject[0]}
+                        {resolveCanonicalSubject(activeCard.subjectId, activeCard.subject)[0]}
                       </span>
-                      <span className="ss-fc-meta-subject">{activeCard.subject}</span>
+                      <span className="ss-fc-meta-subject">{resolveCanonicalSubject(activeCard.subjectId, activeCard.subject)}</span>
+                      {activeCard.topicId && (
+                        <>
+                          <span className="ss-fc-meta-sep" aria-hidden="true">·</span>
+                          <span className="ss-fc-meta-sub">
+                            {resolveCanonicalTopic(activeCard.topicId, "")}
+                          </span>
+                        </>
+                      )}
                       <span className="ss-fc-meta-sep" aria-hidden="true">·</span>
                       <span className="ss-fc-meta-sub">
                         Card {safeCardIndex + 1} of {visibleCards.length}
@@ -1164,7 +1184,10 @@ export function RecallPage() {
                           <div className="wp-row-text">
                             <strong>{card.front}</strong>
                             <span className="ss-fc-library-meta wp-tabular">
-                              <span>{card.subject}</span>
+                              <span>
+                                {resolveCanonicalSubject(card.subjectId, card.subject)}
+                                {card.topicId ? ` · ${resolveCanonicalTopic(card.topicId, "")}` : ""}
+                              </span>
                               <span
                                 className="wp-conf-dots"
                                 aria-hidden="true"

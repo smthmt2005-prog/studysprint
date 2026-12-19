@@ -1,0 +1,953 @@
+# STUDYSPRINT — COMPLETE XP, LEVEL & ACADEMIC PROGRESSION SYSTEM
+
+## GOOGLE AI STUDIO IMPLEMENTATION MASTER PROMPT
+
+You are working directly inside my existing StudySprint website repository.
+
+I want you to design and implement a complete, interconnected XP and progression system across the entire website.
+
+This is a substantial application-level feature, not a decorative gamification addition.
+
+The objective is to introduce a meaningful long-term progression economy that rewards genuine learning activity, recognises academic consistency and gives users a visible sense of advancement.
+
+The system must be challenging, balanced, reliable and deeply integrated into the existing StudySprint architecture.
+
+Do not build a separate demonstration application.
+
+Do not create a disconnected XP counter.
+
+Do not blindly replace the existing achievement system.
+
+Inspect the entire existing codebase before making architectural decisions.
+
+---
+
+# 1. UNDERSTAND THE EXISTING STUDYSPRINT ARCHITECTURE
+
+The existing application already has a substantial study-management architecture.
+
+It includes:
+
+- Study Space with a canonical Subject → Chapter → Topic catalogue.
+- Study Tracker with persistent wall-clock timing.
+- Focus Mode with configurable focus and break intervals.
+- Study Log with manually recorded and timer-generated sessions.
+- Daily Plan with date-specific session and time targets.
+- Recall & Revision with immutable revision-review events.
+- Flashcards with review outcomes and confidence progression.
+- Goals & Streaks with an existing achievement catalogue.
+- Insights with study-time, subject and confidence analytics.
+- Settings with accessibility, sound, appearance and backup preferences.
+- WorkspaceContext with central state management.
+- WorkspaceSnapshot with localStorage persistence.
+- JSON backup export/import.
+- Existing achievement unlock records and notification celebrations.
+
+The following existing structures are especially important:
+
+**StudySession**
+
+Existing fields include:
+
+- id
+- subject
+- topic
+- subjectId
+- chapterId
+- topicId
+- origin
+- startedAt
+- endedAt
+- minutes
+- confidence
+- mode
+- date
+- createdAt
+- taskId
+- sample
+
+The existing origin values are:
+
+- manual
+- timer
+- focus
+
+**RevisionReview**
+
+The project already records immutable revision-review events with timestamps, confidence outcomes and topic references.
+
+**FlashcardItem**
+
+Flashcards already track reviewCount, confidence, nextReviewDate and lastReviewResult.
+
+**WorkspaceSnapshot**
+
+Existing persisted data includes sessions, tasks, notes, revisions, revisionReviews, flashcards, timers, achievements, dailyGoalHistory and dailySessionGoalHistory.
+
+**Existing achievement system**
+
+The achievement engine already has 24 defined achievements across six categories, with rarity levels and persisted unlock records.
+
+Use these existing systems as the foundation.
+
+Do not invent replacements where existing functionality already serves the purpose.
+
+---
+
+# 2. THE CORE PROGRESSION ECONOMY
+
+Introduce a central currency called:
+
+**Study XP**
+
+XP represents genuine academic effort recorded within StudySprint.
+
+The economy must follow these principles:
+
+1. XP is permanent and never spent.
+2. XP is accumulated across the lifetime of the workspace.
+3. Levels increase progressively in difficulty.
+4. Higher levels require substantially more accumulated effort.
+5. XP must come from real, saved, eligible activities.
+6. Viewing pages or interacting with decorative controls never awards XP.
+7. There must be no login rewards.
+8. There must be no artificial XP multipliers.
+9. Missing a study day must not subtract XP.
+10. Existing achievements and historical study records must be preserved.
+
+There is no currency shop, energy system, loot-box system, purchasable XP or artificial daily login mechanic.
+
+Keep the system focused on learning.
+
+---
+
+# 3. STUDY XP REWARD RULES
+
+Implement these exact base reward values.
+
+## A. Saved study time
+
+Award 1 XP for every 5 qualifying study minutes.
+
+A session must contain at least 10 saved minutes to contribute to XP.
+
+Calculate cumulative qualifying study time by local calendar date:
+
+XP = min(36, floor(qualifyingMinutes / 5))
+
+Daily maximum: 36 XP.
+
+Examples:
+
+| Qualifying time | XP |
+| 10 minutes | 2 |
+| 25 minutes | 5 |
+| 45 minutes | 9 |
+| 60 minutes | 12 |
+| 90 minutes | 18 |
+| 120 minutes | 24 |
+| 180 minutes or more | 36 |
+
+Important:
+
+- Manual sessions count.
+- Study Tracker sessions count.
+- Focus sessions count.
+- All origins use the same reward rate.
+- Do not reward merely starting or pausing timers.
+- Do not reward unfinished sessions.
+- Ignore sample records.
+- Ignore sessions shorter than 10 minutes for XP purposes.
+- Do not allow fragmented sessions to generate more XP than the same total qualifying study time recorded in one session.
+- The study-time daily cap must be enforced regardless of how many sessions are created.
+
+The existing Study Log and Daily Plan must continue to display their normal recorded activity. The XP eligibility threshold must not alter the existing session-recording behaviour.
+
+## B. Revision reviews
+
+Award 4 XP for each genuine completed RevisionReview event.
+
+Daily maximum: 12 XP.
+
+Conditions:
+
+- The review must be successfully completed.
+- Use the immutable RevisionReview event ID.
+- Sample review events award no XP.
+- Scheduling, editing or deleting a revision schedule awards no XP.
+- Reopening or revisiting the same schedule without completing a new review awards nothing.
+
+## C. Flashcard reviews
+
+Award 1 XP for reviewing a distinct flashcard.
+
+Daily maximum: 10 individual flashcard XP.
+
+Additional reward:
+
+Award 5 bonus XP for reviewing 10 distinct flashcards in the same local calendar day.
+
+Conditions:
+
+- Reviewing means actually submitting Remembered or Again.
+- Both outcomes receive the same reward.
+- Each card can earn its individual reward only once per local date.
+- Reopening or flipping a card does not award XP.
+- Creating or editing flashcards does not award XP.
+- Sample cards award no XP.
+- The 5 XP batch bonus can only be earned once per local date.
+
+The maximum flashcard reward is 15 XP per day.
+
+The existing FlashcardItem only stores the latest review result, so use the central XP transaction ledger to preserve the per-card, per-date reward key. Do not pretend that unavailable historical review timestamps exist.
+
+## D. Completed study tasks
+
+Award 5 XP for a completed task that has at least one genuine linked saved StudySession of 15 minutes or more.
+
+Daily maximum: 10 XP.
+
+Conditions:
+
+- The task must be marked completed.
+- The linked study session must be non-sample.
+- The linked session must be at least 15 minutes.
+- The task can earn this reward only once.
+- Creating a task earns nothing.
+- Marking an unrelated task complete earns nothing.
+- Reopening and completing the same task repeatedly must not generate duplicate rewards.
+
+Add an optional completedAt timestamp to the existing task model if required to accurately track when a task becomes completed.
+
+Preserve existing task records and task-session links.
+
+## E. Study Space notebook entries
+
+Award 8 XP for the first qualifying substantive notebook entry associated with a canonical Study Space topic or chapter.
+
+Requirements:
+
+- At least 100 meaningful visible characters after HTML and rich-text formatting are stripped.
+- The note must be associated with a real canonical topic or chapter.
+- Award only once for the same canonical entity.
+- Do not reward blank pages, placeholder content or empty notes.
+- Do not reward changing formatting, renaming a chapter, reorganising topics or repeatedly editing a saved note.
+- Daily maximum: 16 XP.
+
+The existing note structure uses Record<string, string> and includes canonical topic-based keys such as topic:<topicId>, alongside legacy subject/chapter keys.
+
+Use the actual existing note format.
+
+Resolve legacy chapter records only when the chapter can be identified unambiguously. Never guess topic identities from ambiguous names.
+
+## F. Daily target rewards
+
+Use the existing daily targets.
+
+Session target completion:
+- 8 XP.
+
+Study-time target completion:
+- 12 XP.
+
+Both targets completed:
+- Additional 5 XP.
+
+Maximum daily target reward: 25 XP.
+
+Eligibility conditions:
+
+- The configured session target must be at least 2 qualifying sessions.
+- The configured study-time target must be at least 60 qualifying minutes.
+- Only saved qualifying sessions count towards XP target completion.
+- Running and paused timers do not count.
+- Sample sessions do not count.
+- Each reward is granted once per local date.
+
+Freeze the XP-specific target snapshot when the first genuine XP-eligible activity occurs on that day.
+
+This prevents a user from studying first, lowering their targets afterwards and receiving an easier XP reward.
+
+The normal Daily Plan target editing and display behaviour must remain intact.
+
+Do not change weekly goals.
+
+---
+
+# 4. DAILY XP LIMITS
+
+Enforce these individual daily caps:
+
+| Source | Maximum daily XP |
+| Study time | 36 |
+| Revision reviews | 12 |
+| Flashcards including batch bonus | 15 |
+| Completed tasks | 10 |
+| Notebook entries | 16 |
+| Daily target rewards | 25 |
+
+Maximum standard activity XP: 114 per local day.
+
+Achievement rewards are separate from these daily caps.
+
+Implement caps centrally. Individual pages must never maintain their own independent XP calculations.
+
+---
+
+# 5. LEVEL SYSTEM
+
+Implement an indefinitely scalable level system.
+
+Exact formula:
+
+XP required to progress from level L to level L+1:
+
+XP = 200 + 35 × (L - 1)
+
+Examples:
+
+| Current level | XP to next level |
+| 1 | 200 |
+| 2 | 235 |
+| 3 | 270 |
+| 5 | 340 |
+| 10 | 515 |
+| 15 | 690 |
+| 20 | 865 |
+| 30 | 1215 |
+| 40 | 1565 |
+| 50 | 1915 |
+
+Cumulative lifetime XP thresholds:
+
+| Level | Total XP required |
+| 2 | 200 |
+| 5 | 1010 |
+| 10 | 3060 |
+| 20 | 9785 |
+| 30 | 20010 |
+| 50 | 50960 |
+
+Calculate level from lifetime XP, not from manually incrementing a level counter.
+
+The progress bar must show progress between the current and next level.
+
+XP must never reset upon levelling up.
+
+No artificial level cap.
+
+Ensure calculations remain accurate at high levels and avoid unsafe integer assumptions.
+
+---
+
+# 6. RANK SYSTEM
+
+Introduce these rank identities:
+
+| Rank | Level range |
+| Initiate | 1–4 |
+| Apprentice | 5–9 |
+| Scholar | 10–19 |
+| Specialist | 20–34 |
+| Adept | 35–49 |
+| Virtuoso | 50–69 |
+| Master | 70–89 |
+| Grandmaster | 90–99 |
+| Sage | 100+ |
+
+Each rank should have:
+
+- A distinct visual emblem.
+- A refined rank label.
+- A subtle progression accent.
+- A clearly displayed level range.
+
+Do not introduce XP multipliers, reward boosts or gameplay advantages with ranks.
+
+The purpose of ranks is recognition and identity.
+
+Preserve StudySprint's existing cream, parchment, grain and Liquid Glass design system.
+
+Avoid generic gaming aesthetics.
+
+---
+
+# 7. INTEGRATE THE EXISTING ACHIEVEMENT SYSTEM
+
+Do not replace the current 24 achievement definitions.
+
+Preserve:
+
+- All achievement IDs.
+- All existing categories.
+- All existing rarity levels.
+- All existing achievement conditions.
+- All persisted unlock timestamps.
+- All legacy achievement migration aliases.
+
+Attach these one-time XP rewards to achievement rarity:
+
+| Rarity | XP |
+| Common | 15 |
+| Uncommon | 25 |
+| Rare | 40 |
+| Epic | 65 |
+| Legendary | 100 |
+| Mythic | 150 |
+| Secret | 225 |
+
+Rules:
+
+- An achievement pays XP only once.
+- Unlocking an existing achievement must grant its reward during the initial migration if the unlock is already persisted and verified.
+- Legacy aliases must map to the canonical achievement ID.
+- Never pay twice for an alias and its canonical achievement.
+- Sample data must not unlock paid rewards.
+- Achievement rewards do not count towards standard daily XP caps.
+
+Integrate reward granting into the existing achievement reconciliation mechanism.
+
+Do not create a second achievement evaluator.
+
+---
+
+# 8. CENTRAL XP TRANSACTION LEDGER
+
+This is one of the most important architectural requirements.
+
+Create a central persisted XP system inside WorkspaceSnapshot.
+
+Suggested structure:
+
+interface XPTransaction {
+  id: string;
+  sourceKey: string;
+  sourceType:
+    | "study-time"
+    | "revision"
+    | "flashcard"
+    | "task"
+    | "notebook"
+    | "daily-target"
+    | "achievement"
+    | "adjustment";
+
+  description: string;
+  amount: number;
+  dateKey: string;
+  createdAt: number;
+}
+
+interface XPProgression {
+  schemaVersion: 1;
+  transactions: XPTransaction[];
+  dailyGoalSnapshots: Record<
+    string,
+    {
+      sessionGoal: number;
+      timeGoalMinutes: number;
+    }
+  >;
+}
+
+Add the progression object as an optional field to the existing WorkspaceSnapshot initially, with safe defaults and normalisation.
+
+### Transaction integrity
+
+Every reward must have a deterministic sourceKey.
+
+Examples:
+
+study-time:2026-12-19
+
+revision-day:2026-12-19
+
+flashcard:<cardId>:2026-12-19
+
+task:<taskId>
+
+notebook:<canonicalEntityId>
+
+daily-session-target:2026-12-19
+
+daily-time-target:2026-12-19
+
+daily-both-target:2026-12-19
+
+achievement:<achievementId>
+
+The same source key must not generate repeated rewards.
+
+Use an idempotent reconciliation function that compares the current net entitlement for a source with its newly calculated legitimate reward.
+
+### Immutable corrections
+
+Keep the transaction history auditable.
+
+If an eligible saved session is edited or deleted:
+
+- Recalculate the affected day's study-time XP.
+- Recalculate daily target eligibility where necessary.
+- Append a signed adjustment transaction if the valid reward changes.
+- Do not overwrite historical transaction records.
+- Undoing a deletion must restore the correct entitlement without issuing duplicate XP.
+
+Daily caps must remain correct when historical sessions are edited or deleted.
+
+Do not let repeated commitSnapshot calls duplicate XP.
+
+Derive the lifetime balance from the transaction ledger, or maintain a carefully validated cached total.
+
+Negative adjustments must be represented accurately and must never create a negative lifetime XP balance.
+
+Do not use the visual notification system itself as the source of XP persistence.
+
+---
+
+# 9. CENTRALISE REWARD CALCULATION
+
+Create a dedicated XP utility module.
+
+Suggested location:
+
+src/utils/xp.ts
+
+Include reusable functions for:
+
+- Calculating XP from eligible study time.
+- Calculating revision rewards.
+- Calculating flashcard rewards.
+- Calculating task rewards.
+- Calculating notebook rewards.
+- Calculating daily target rewards.
+- Calculating achievement rewards.
+- Reconciling source entitlements.
+- Computing lifetime XP.
+- Computing current level.
+- Computing current rank.
+- Computing progress towards the next level.
+- Handling migration and idempotency.
+
+All XP-generating operations must flow through one central reward engine.
+
+Integrate this with WorkspaceContext.commitSnapshot so that state updates and XP reconciliation cannot drift apart.
+
+Avoid implementing separate reward calculations inside TrackerPage, FocusPage, RecallPage or other individual page components.
+
+Individual pages should initiate existing actions. The central workspace architecture should determine the valid rewards.
+
+---
+
+# 10. HISTORICAL XP MIGRATION
+
+This feature must work for existing StudySprint users.
+
+Do not force users to start from zero merely because XP was introduced later.
+
+Implement a one-time, versioned XP migration.
+
+Use reliable historical data only.
+
+### Eligible historical records
+
+1. Existing non-sample StudySession records, grouped by their stored local study dates and subject to the normal daily cap.
+2. Existing non-sample immutable RevisionReview events, grouped by reviewDate and subject to the normal daily cap.
+3. Existing persisted achievement unlocks, awarded once by canonical achievement ID.
+4. Historical daily target rewards only when trustworthy daily target snapshots and saved session records exist.
+
+### Records without trustworthy historical timestamps
+
+The current application does not retain full historical flashcard-review timestamps, notebook-edit timestamps or task-completion timestamps for every existing record.
+
+Do not fabricate these details.
+
+Do not award retroactive XP for flashcards, notes or tasks when the existing records cannot reliably establish when the qualifying event occurred.
+
+These activities become eligible for XP from the implementation onwards.
+
+### Migration requirements
+
+- Run once.
+- Store a migration version.
+- Preserve existing achievements and records.
+- Exclude sample data.
+- Respect daily caps.
+- Do not award the same achievement twice.
+- Do not repeat migration on every load.
+- Do not erase an existing XP ledger when importing a backup.
+- Preserve all historical workspace information.
+
+---
+
+# 11. GLOBAL APPLICATION INTEGRATION
+
+The XP system must feel native throughout StudySprint.
+
+Do not create a new standalone navigation page just for XP.
+
+## A. Global application header
+
+Add a compact XP progression capsule to the existing AppShell.
+
+Display:
+
+- Current level.
+- Current rank.
+- Lifetime XP.
+- Small progress indicator towards the next level.
+
+Clicking the capsule should navigate to the progression section in Goals & Achievements.
+
+It must be responsive and must not crowd the existing header.
+
+Ensure the capsule is consistent across all routes.
+
+## B. Goals & Achievements
+
+Add a substantial StudySprint Progression section near the top of the existing Goals & Achievements page.
+
+Display:
+
+- Current rank.
+- Current level.
+- Lifetime XP.
+- XP earned towards the next level.
+- Remaining XP.
+- Next-level requirement.
+- Progress bar.
+- Rank emblem.
+- Upcoming rank milestone.
+- Eight most recent XP activities.
+
+Do not remove the existing Study Rhythm calendar, achievements or lifetime totals.
+
+Show the XP reward associated with each existing achievement.
+
+## C. Contextual XP notifications
+
+When an eligible action produces XP, display a refined notification.
+
+Example:
+
++12 XP
+Study session completed
+Mathematics · 60 minutes
+
+The notification system must:
+
+- Avoid duplicate notifications.
+- Aggregate closely related rewards where sensible.
+- Avoid overlapping achievement celebrations.
+- Support queued level-up announcements.
+- Respect reducedMotion and soundEffects settings.
+
+### Level-up celebration
+
+When the user's level increases, show a prominent but refined celebration.
+
+Include:
+
+- Previous level.
+- New level.
+- New rank if applicable.
+- Lifetime XP.
+- Progress towards the next level.
+
+Do not trigger a chain of separate celebration screens when historical migration causes multiple levels to be gained.
+
+Use one concise migration or level-up summary in that case.
+
+---
+
+# 12. INTEGRATION WITH THE EXISTING FEATURES
+
+Inspect and integrate the following files where appropriate:
+
+- src/types/study.ts
+- src/context/WorkspaceContext.tsx
+- src/utils/storage.ts
+- src/utils/achievements.ts
+- src/components/AppShell.tsx
+- src/components/AchievementNotifications.css
+- src/pages/Goals/GoalsPage.tsx
+- src/pages/Recall/RecallPage.tsx
+- src/pages/StudySpace/StudySpacePage.tsx
+- src/pages/Tracker/TrackerPage.tsx
+- src/pages/Focus/FocusPage.tsx
+- src/components/SessionModal.tsx
+- src/utils/validation.ts
+
+These are integration locations, not a requirement to rewrite every file.
+
+Preserve the current component architecture and route structure.
+
+### Specific event integration
+
+Study Tracker:
+- Award only through eligible saved study activity.
+- Do not award for timer start, pause or reset.
+
+Focus:
+- Award through eligible completed saved Focus study activity.
+- Do not award for break intervals.
+
+Study Log:
+- New valid manual sessions can qualify.
+- Editing existing records must not produce duplicate rewards.
+
+Recall & Revision:
+- Use RevisionReview IDs for revision reward keys.
+- Use flashcard IDs plus local date for flashcard keys.
+
+Study Space:
+- Use stable canonical entity IDs for notebook rewards.
+- Never infer an ambiguous topic identity.
+
+Tasks:
+- Use stable task IDs.
+- Require the linked qualifying saved session.
+
+Daily Plan:
+- Use date-frozen XP target snapshots.
+- Never use running timer values as completed activity.
+
+Achievements:
+- Award only when a canonical achievement is first unlocked.
+
+Insights:
+- Display no redundant XP analytics.
+- Do not award XP for viewing the page.
+
+---
+
+# 13. LOCAL-FIRST STORAGE AND BACKUP COMPATIBILITY
+
+The existing website is a local-first application using browser localStorage.
+
+Do not invent a user-account backend or remote service for this task.
+
+XP must persist through the existing WorkspaceSnapshot storage system.
+
+Ensure:
+
+- XP survives page refreshes.
+- XP survives route changes.
+- XP is included in JSON backup exports.
+- XP is correctly restored during backup imports.
+- Old backups without XP fields remain importable.
+- Migration does not overwrite existing data.
+- Sample-data clearing does not erase legitimate XP.
+- The existing storage normalisation and validation mechanisms remain intact.
+
+All current workspace data must remain compatible.
+
+Cross-device synchronisation is outside this task.
+
+---
+
+# 14. ANTI-FARMING AND REWARD INTEGRITY
+
+The system must not reward the following:
+
+- Starting a timer.
+- Pausing a timer.
+- Resetting a timer.
+- Changing study mode.
+- Changing confidence ratings.
+- Creating empty chapters or topics.
+- Creating empty notebooks.
+- Repeatedly editing existing notes.
+- Creating flashcards without reviewing them.
+- Scheduling revisions without completing them.
+- Creating tasks.
+- Marking tasks completed without linked qualifying study.
+- Reopening completed tasks.
+- Viewing statistics.
+- Navigating between tabs.
+- Sample or demonstration records.
+- Repeating the same reward source key.
+
+Additional requirements:
+
+1. Every reward is idempotent.
+2. Source IDs are stable.
+3. Daily caps are applied centrally.
+4. Daily XP goal snapshots cannot be lowered after eligible activity begins.
+5. Achievement rewards are permanently unique.
+6. Manual, Tracker and Focus sessions share the same study-time calculation.
+7. Editing or deleting a session correctly reconciles its XP entitlement.
+8. Undo actions must restore records without duplicating XP.
+
+Remember that this is a local, self-reported study workspace, not an externally verified examination system. Make reward rules reliable without pretending that client-side data can prevent every deliberate falsification.
+
+---
+
+# 15. VISUAL DESIGN AND ANIMATION
+
+Maintain the established StudySprint design language throughout.
+
+The design should remain consistent with:
+
+- Warm cream and parchment surfaces.
+- Existing rich grain and gradient background treatments.
+- Existing typography and spacing.
+- Existing Liquid Glass system.
+- Existing soft shadows and borders.
+- Existing motion primitives.
+- Existing accessibility preferences.
+
+Do not make the website resemble a generic gaming dashboard.
+
+Do not use loud neon colours, aggressive gaming effects, oversized cartoon medals or excessive celebratory graphics.
+
+The XP capsule should be compact.
+
+The progression section in Goals & Achievements should be visually impressive, with thoughtful hierarchy and carefully restrained decoration.
+
+Animations should feel polished and purposeful.
+
+Use the existing Apple-inspired motion language.
+
+Respect reduced-motion preferences.
+
+Make the progress bar animate naturally when XP changes without continuously animating when no progress has occurred.
+
+---
+
+# 16. TESTING AND VALIDATION
+
+Do not stop when the interface looks correct.
+
+Test the full reward system.
+
+### Study-time tests
+
+- 10 qualifying minutes produces 2 XP.
+- 60 qualifying minutes produces 12 XP.
+- 90 qualifying minutes produces 18 XP.
+- 180 qualifying minutes produces 36 XP.
+- More than 180 minutes never exceeds the daily cap.
+- Splitting the same study time into multiple eligible sessions does not increase the reward.
+- Samples and sessions below the qualifying threshold do not earn XP.
+
+### Revision tests
+
+- A completed review earns 4 XP.
+- Three eligible reviews earn 12 XP.
+- Further reviews do not exceed the daily cap.
+- Repeated reconciliation does not duplicate rewards.
+- Sample reviews earn nothing.
+
+### Flashcard tests
+
+- A distinct reviewed card earns 1 XP.
+- The same card cannot earn twice on the same date.
+- Ten distinct cards trigger the additional 5 XP.
+- The reward resets for distinct cards on the following local date.
+- Sample cards earn nothing.
+
+### Task tests
+
+- A qualifying task earns 5 XP once.
+- A task without a linked qualifying session earns nothing.
+- Two qualifying tasks reach the 10 XP cap.
+- Reopening and completing the same task does not produce duplicate rewards.
+
+### Notebook tests
+
+- Blank notes earn nothing.
+- Entries below 100 meaningful visible characters earn nothing.
+- A qualifying notebook entry earns 8 XP.
+- Editing an existing qualifying entry earns no additional XP.
+- Ambiguous legacy entity keys earn no XP.
+
+### Daily target tests
+
+- Correct session-target reward.
+- Correct time-target reward.
+- Correct combined bonus.
+- Ineligible low targets produce no bonus.
+- Targets cannot be lowered after eligible activity begins.
+- Midnight date transitions work correctly.
+
+### Level tests
+
+- Level 1 starts with 0 XP.
+- Exactly 200 XP advances to Level 2.
+- Level 2 requires 235 additional XP.
+- Cumulative level thresholds match the specified formula.
+- Rank transitions happen at the exact specified levels.
+- Large XP changes correctly calculate multiple level advances.
+
+### Data integrity tests
+
+- Duplicate source keys never produce duplicate rewards.
+- Session editing produces the correct signed adjustment.
+- Session deletion produces the correct adjustment.
+- Undo restores the correct entitlement.
+- Backup exports include XP.
+- Backup imports preserve XP.
+- Old backups without XP migrate safely.
+- Historical migration runs once.
+- Existing achievements remain unlocked.
+- Legacy achievement aliases do not double-pay.
+- Clearing sample data never erases legitimate XP.
+
+Run the existing TypeScript checks, logic tests and Liquid Glass tests.
+
+Add focused XP logic tests.
+
+Fix any failures introduced by the implementation.
+
+---
+
+# 17. IMPLEMENTATION WORKFLOW
+
+Work directly within the existing project.
+
+First inspect the relevant implementation and map every genuine XP-eligible event.
+
+Then:
+
+1. Define the XP types and persistent state.
+2. Implement the central XP calculation and reconciliation engine.
+3. Integrate the engine with WorkspaceContext.
+4. Add one-time historical migration.
+5. Connect saved sessions, revisions, flashcards, tasks, notebook entries and achievements.
+6. Integrate daily target rewards.
+7. Add the global XP capsule.
+8. Upgrade Goals & Achievements with the progression section.
+9. Integrate notifications and level-up celebrations.
+10. Verify backup and import compatibility.
+11. Run all relevant tests.
+12. Check the complete website for regressions.
+
+Do not leave dummy handlers, placeholder reward values or disconnected UI.
+
+Do not stop after implementing the XP display.
+
+The actual XP calculations, persistent reward ledger, migration and all eligible activity integrations must work.
+
+Do not remove existing functionality to make the implementation easier.
+
+Do not make unrelated redesign changes to the website.
+
+---
+
+# FINAL PRODUCT VISION
+
+StudySprint should reward the actual process of learning.
+
+A student should earn XP by studying, creating useful notes, practising recall, completing revisions and following through on genuine study plans.
+
+The first few levels should be achievable without taking months.
+
+The later ranks should be difficult enough to represent sustained effort.
+
+A user reaching Level 50 should have a meaningful history of learning behind that achievement.
+
+The XP balance should be trustworthy, transparent, persistent and interconnected with the entire application.
+
+**One central XP engine. One progression system. One lifetime record. Every meaningful academic action connected to it.**
+
+Build the complete production-quality implementation while preserving StudySprint's existing identity, architecture and data.

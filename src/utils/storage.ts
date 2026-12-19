@@ -9,10 +9,26 @@ import type {
   StudyTask,
   StudyCatalogue,
   WorkspaceSnapshot,
+  XPDailyGoalSnapshot,
+  XPProgression,
+  XPSourceType,
+  XPTransaction,
 } from "@/types/study";
 import { ACHIEVEMENT_IDS, reconcileAchievements } from "@/utils/achievements";
 import { STORAGE_KEY, STUDY_MODES, TASK_PRIORITIES, SUBJECT_STARTER_CHAPTERS } from "@/utils/constants";
 import { addDaysToKey, isValidDateKey, parseLocalDateKey, todayKey, toLocalDateKey } from "@/utils/dates";
+import { createEmptyProgression, migrateLegacyXP, XP_SCHEMA_VERSION } from "@/utils/xp";
+
+const VALID_XP_SOURCE_TYPES: readonly XPSourceType[] = [
+  "study-time",
+  "revision",
+  "flashcard",
+  "task",
+  "notebook",
+  "daily-target",
+  "achievement",
+  "adjustment",
+];
 
 function makeSampleDate(daysAgo: number, hour: number, minute: number): string {
   const key = addDaysToKey(todayKey(), -daysAgo);
@@ -280,6 +296,7 @@ export function createDefaultSnapshot(): WorkspaceSnapshot {
     achievements: {},
     dailyGoalHistory: { [todayKey()]: 90 },
     dailySessionGoalHistory: { [todayKey()]: 3 },
+    progression: createEmptyProgression(Date.now()),
     showSample: true,
     preferences: {
       weeklyGoal: 8,
@@ -334,11 +351,32 @@ export function normalizeWorkspacePayload(raw: unknown): WorkspaceSnapshot | nul
     const taskId = typeof s.taskId === "string" && s.taskId.trim() ? s.taskId.trim() : undefined;
     const taskTitle =
       typeof s.taskTitle === "string" && s.taskTitle.trim() ? s.taskTitle.trim() : undefined;
+    const origin =
+      s.origin === "manual" || s.origin === "timer" || s.origin === "focus"
+        ? s.origin
+        : undefined;
+    const startedAt =
+      typeof s.startedAt === "number" && Number.isFinite(s.startedAt) && s.startedAt > 0
+        ? s.startedAt
+        : undefined;
+    const endedAt =
+      typeof s.endedAt === "number" && Number.isFinite(s.endedAt) && s.endedAt > 0
+        ? s.endedAt
+        : undefined;
+    const subjectId = typeof s.subjectId === "string" && s.subjectId.trim() ? s.subjectId.trim() : undefined;
+    const chapterId = typeof s.chapterId === "string" && s.chapterId.trim() ? s.chapterId.trim() : s.chapterId === null ? null : undefined;
+    const topicId = typeof s.topicId === "string" && s.topicId.trim() ? s.topicId.trim() : s.topicId === null ? null : undefined;
 
     sessions.push({
       id: typeof s.id === "string" && s.id ? s.id : `ss_${Math.random().toString(36).slice(2, 10)}`,
       subject,
       topic,
+      ...(subjectId ? { subjectId } : {}),
+      ...(chapterId !== undefined ? { chapterId } : {}),
+      ...(topicId !== undefined ? { topicId } : {}),
+      ...(origin ? { origin } : {}),
+      ...(startedAt !== undefined ? { startedAt } : {}),
+      ...(endedAt !== undefined ? { endedAt } : {}),
       minutes,
       confidence,
       mode,
@@ -373,6 +411,10 @@ export function normalizeWorkspacePayload(raw: unknown): WorkspaceSnapshot | nul
       estRaw <= 1440
         ? estRaw
         : undefined;
+    const completedAt =
+      typeof t.completedAt === "number" && Number.isFinite(t.completedAt) && t.completedAt > 0
+        ? t.completedAt
+        : undefined;
     tasks.push({
       id: typeof t.id === "string" && t.id ? t.id : `st_${Math.random().toString(36).slice(2, 10)}`,
       title,
@@ -381,6 +423,7 @@ export function normalizeWorkspacePayload(raw: unknown): WorkspaceSnapshot | nul
       priority,
       done: Boolean(t.done),
       ...(estimatedMinutes !== undefined ? { estimatedMinutes } : {}),
+      ...(completedAt !== undefined ? { completedAt } : {}),
       sample: Boolean(t.sample),
     });
   }
@@ -681,7 +724,7 @@ export function normalizeWorkspacePayload(raw: unknown): WorkspaceSnapshot | nul
   const migratedSessions = sessions.map((session) => ({
     ...session,
     ...resolveSessionCatalogueLink(session),
-    origin: session.origin ?? "manual" as const,
+    ...(session.origin ? { origin: session.origin } : {}),
   }));
   const migratedRevisions = revisions.map((item) => ({
     ...item,
@@ -704,6 +747,83 @@ export function normalizeWorkspacePayload(raw: unknown): WorkspaceSnapshot | nul
     };
   });
 
+  // Preserve and validate central XP progression ledger
+  let progression: XPProgression | undefined;
+  if (data.progression && typeof data.progression === "object" && !Array.isArray(data.progression)) {
+    const rawProg = data.progression as Record<string, unknown>;
+    const transactions: XPTransaction[] = [];
+    const seenIds = new Set<string>();
+    if (Array.isArray(rawProg.transactions)) {
+      for (const item of rawProg.transactions) {
+        if (!item || typeof item !== "object") continue;
+        const tx = item as Record<string, unknown>;
+        const id = typeof tx.id === "string" && tx.id.trim() ? tx.id.trim() : "";
+        const sourceKey = typeof tx.sourceKey === "string" && tx.sourceKey.trim() ? tx.sourceKey.trim() : "";
+        const sourceType = tx.sourceType as XPSourceType;
+        const description = typeof tx.description === "string" ? tx.description.trim() : "";
+        const amount = Number(tx.amount);
+        const dateKey = typeof tx.dateKey === "string" ? toLocalDateKey(tx.dateKey) : "";
+        const createdAt = Number(tx.createdAt);
+        if (
+          !id ||
+          seenIds.has(id) ||
+          !sourceKey ||
+          !VALID_XP_SOURCE_TYPES.includes(sourceType) ||
+          !Number.isFinite(amount) ||
+          !isValidDateKey(dateKey)
+        ) {
+          continue;
+        }
+        seenIds.add(id);
+        transactions.push({
+          id,
+          sourceKey,
+          sourceType,
+          description: description || sourceType,
+          amount: Math.round(amount),
+          dateKey,
+          createdAt: Number.isFinite(createdAt) && createdAt > 0 ? createdAt : Date.now(),
+        });
+      }
+    }
+    const dailyGoalSnapshots: Record<string, XPDailyGoalSnapshot> = {};
+    if (
+      rawProg.dailyGoalSnapshots &&
+      typeof rawProg.dailyGoalSnapshots === "object" &&
+      !Array.isArray(rawProg.dailyGoalSnapshots)
+    ) {
+      for (const [key, val] of Object.entries(rawProg.dailyGoalSnapshots as Record<string, unknown>)) {
+        if (!isValidDateKey(key) || !val || typeof val !== "object" || Array.isArray(val)) continue;
+        const snap = val as Record<string, unknown>;
+        const sessionGoal = Number(snap.sessionGoal);
+        const timeGoalMinutes = Number(snap.timeGoalMinutes);
+        if (
+          Number.isFinite(sessionGoal) &&
+          sessionGoal >= 1 &&
+          sessionGoal <= 20 &&
+          Number.isFinite(timeGoalMinutes) &&
+          timeGoalMinutes >= 15 &&
+          timeGoalMinutes <= 360
+        ) {
+          dailyGoalSnapshots[key] = {
+            sessionGoal: Math.round(sessionGoal),
+            timeGoalMinutes: Math.round(timeGoalMinutes),
+          };
+        }
+      }
+    }
+    const migratedAt =
+      typeof rawProg.migratedAt === "number" && Number.isFinite(rawProg.migratedAt) && rawProg.migratedAt > 0
+        ? rawProg.migratedAt
+        : undefined;
+    progression = {
+      schemaVersion: XP_SCHEMA_VERSION,
+      ...(migratedAt !== undefined ? { migratedAt } : {}),
+      transactions,
+      dailyGoalSnapshots,
+    };
+  }
+
   const normalizedDraft: WorkspaceSnapshot = {
     version: 2,
     catalogue,
@@ -717,6 +837,7 @@ export function normalizeWorkspacePayload(raw: unknown): WorkspaceSnapshot | nul
     achievements,
     dailyGoalHistory,
     dailySessionGoalHistory,
+    ...(progression ? { progression } : {}),
     showSample: Boolean(data.showSample),
     preferences: {
       weeklyGoal,
@@ -732,10 +853,21 @@ export function normalizeWorkspacePayload(raw: unknown): WorkspaceSnapshot | nul
 
   // Silently reconcile historical non-sample achievements on load or v1 backup import
   const { nextAchievements } = reconcileAchievements(normalizedDraft);
-  return {
+  const withAchievements: WorkspaceSnapshot = {
     ...normalizedDraft,
     achievements: nextAchievements,
   };
+
+  // Run one-time versioned XP migration if the workspace has not yet been migrated
+  if (!withAchievements.progression?.migratedAt) {
+    const migration = migrateLegacyXP(withAchievements);
+    return {
+      ...withAchievements,
+      progression: migration.nextProgression,
+    };
+  }
+
+  return withAchievements;
 }
 
 export function loadWorkspaceSnapshot(): WorkspaceSnapshot {

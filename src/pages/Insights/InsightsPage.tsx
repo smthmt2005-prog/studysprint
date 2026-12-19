@@ -424,7 +424,7 @@ export function InsightsPage() {
               {weakRecentTopics.map((item) => {
                 const palette = subjectPalette(item.subject);
                 return (
-                  <article className="insight-topic-row" key={`${item.subject}::${item.topic}`}>
+                  <article className="insight-topic-row" key={item.topicId ?? `${item.subject}::${item.topic}`}>
                     <div className="insight-topic-marker" style={{ background: palette.cobalt }} />
                     <div className="insight-topic-content">
                       <strong>{item.topic}</strong>
@@ -445,7 +445,13 @@ export function InsightsPage() {
                         <button
                           type="button"
                           className="insight-revise-button"
-                          onClick={() => scheduleRevisionForTomorrow(item.subject, item.topic, item.confidence)}
+                          onClick={() =>
+                            scheduleRevisionForTomorrow(item.subject, item.topic, item.confidence, {
+                              subjectId: item.subjectId,
+                              chapterId: item.chapterId,
+                              topicId: item.topicId,
+                            })
+                          }
                         >
                           <Plus size={13} />
                           <span>Revise tomorrow</span>

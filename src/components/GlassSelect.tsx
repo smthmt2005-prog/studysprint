@@ -53,7 +53,7 @@ interface MenuCoords {
 
 const VIEWPORT_MARGIN = 10;
 const MENU_GAP = 6;
-const MAX_MENU_HEIGHT = 288;
+const MAX_MENU_HEIGHT = 304;
 
 export function GlassSelect({
   value,
@@ -136,8 +136,8 @@ export function GlassSelect({
 
     const spaceBelow = vh - rect.bottom - MENU_GAP - VIEWPORT_MARGIN;
     const spaceAbove = rect.top - MENU_GAP - VIEWPORT_MARGIN;
-    const estimatedHeight = Math.min(MAX_MENU_HEIGHT, normalized.length * 38 + 14);
-    const shouldFlipUp = spaceBelow < Math.min(estimatedHeight, 190) && spaceAbove > spaceBelow;
+    const estimatedHeight = Math.min(MAX_MENU_HEIGHT, normalized.length * 36 + 12);
+    const shouldFlipUp = spaceBelow < Math.min(estimatedHeight, 180) && spaceAbove > spaceBelow;
 
     if (shouldFlipUp) {
       setCoords({
@@ -429,31 +429,31 @@ export function GlassSelect({
                     ? { opacity: 0 }
                     : {
                         opacity: 0,
-                        scale: 1.035,
-                        y: coords.placement === "bottom" ? -4 : 4,
-                        filter: "blur(10px)",
+                        scale: 0.96,
+                        y: coords.placement === "bottom" ? -5 : 5,
+                        filter: "blur(3px)",
                       }
                 }
                 animate={
                   prefersReducedMotion
-                    ? { opacity: 1, transition: { duration: 0.12 } }
+                    ? { opacity: 1, transition: { duration: 0.1 } }
                     : {
                         opacity: 1,
                         scale: 1,
                         y: 0,
                         filter: "blur(0px)",
-                        transition: { duration: 0.28, ease: APPLE_EASE_SILK },
+                        transition: { duration: 0.2, ease: APPLE_EASE_SILK },
                       }
                 }
                 exit={
                   prefersReducedMotion
-                    ? { opacity: 0, transition: { duration: 0.12 } }
+                    ? { opacity: 0, transition: { duration: 0.1 } }
                     : {
                         opacity: 0,
                         scale: 0.97,
                         y: coords.placement === "bottom" ? -4 : 4,
-                        filter: "blur(6px)",
-                        transition: { duration: 0.2, ease: APPLE_EASE_GENTLE },
+                        filter: "blur(2px)",
+                        transition: { duration: 0.14, ease: APPLE_EASE_GENTLE },
                       }
                 }
                 onAnimationComplete={() => {
@@ -508,7 +508,7 @@ export function GlassSelect({
                             <span className="wp-dropdown-option-label">{opt.label}</span>
                           </span>
                           <span className="wp-dropdown-check" aria-hidden="true">
-                            {isSelected && <Check size={14} strokeWidth={2.5} />}
+                            {isSelected && <Check size={14} strokeWidth={2.4} />}
                           </span>
                         </button>
                         {opt.dividerAfter && idx < normalized.length - 1 && (

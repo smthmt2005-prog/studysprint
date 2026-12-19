@@ -1,0 +1,540 @@
+/*
+ * Daily Plan — Calm Daily Note Layout (Six Rectangular Liquid Glass Cards)
+ * Quiet typographic hierarchy, hairline rules, zero modular widget chrome.
+ */
+
+.ss-dp-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 1080px;
+  width: 100%;
+  margin-inline: auto;
+}
+
+.ss-dp-date {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 0.83rem;
+  font-weight: 500;
+  color: var(--wp-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Exactly six rectangular cards in 3 calm rows */
+.ss-dp-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ss-dp-row {
+  display: grid;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.ss-dp-row--halves {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ss-dp-row--activity {
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+}
+
+/* Shared note card */
+.ss-dp-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 22px 24px;
+  min-width: 0;
+}
+
+.ss-dp-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ss-dp-label {
+  margin: 0;
+  font-family: var(--wp-font-display);
+  font-size: 0.96rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  color: var(--wp-ink-secondary);
+}
+
+.ss-dp-note {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--wp-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ss-dp-note.is-reached {
+  color: var(--wp-emerald);
+  font-weight: 600;
+}
+
+/* Targets (Cards 01 & 02) */
+.ss-dp-target-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.ss-dp-target-readout {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+}
+
+.ss-dp-num-input {
+  width: 2.5ch;
+  min-width: 2ch;
+  max-width: 4ch;
+  padding: 1px 5px;
+  margin-left: -5px;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+  font-family: var(--wp-font-display);
+  font-size: clamp(1.85rem, 2.8vw, 2.2rem);
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  color: var(--wp-ink);
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+  transition: border-color 160ms var(--ss-ease-silk), background-color 160ms ease;
+}
+
+.ss-dp-num-input::-webkit-outer-spin-button,
+.ss-dp-num-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.ss-dp-num-input:hover {
+  border-bottom-color: var(--wp-border-strong);
+}
+
+.ss-dp-num-input:focus {
+  outline: none;
+  border-bottom-color: var(--wp-gold-bright);
+  background: var(--wp-surface-subtle);
+}
+
+.ss-dp-num-input:focus-visible {
+  outline: 2px solid var(--wp-gold-bright);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.ss-dp-time-heading {
+  font-family: var(--wp-font-display);
+  font-size: clamp(1.42rem, 2.3vw, 1.85rem);
+  font-weight: 750;
+  line-height: 1.14;
+  letter-spacing: -0.03em;
+  color: var(--wp-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.ss-dp-unit {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--wp-ink-muted);
+}
+
+.ss-dp-inline-adjust {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+
+.ss-dp-nudge-btn {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--wp-ink-secondary);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 150ms var(--ss-ease-silk), color 150ms ease, transform 120ms ease;
+}
+
+.ss-dp-nudge-btn:hover:not(:disabled) {
+  background: var(--wp-surface-subtle);
+  color: var(--wp-ink);
+}
+
+.ss-dp-nudge-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.ss-dp-nudge-btn:disabled {
+  opacity: 0.28;
+  cursor: not-allowed;
+}
+
+.ss-dp-nudge-btn:focus-visible {
+  outline: 2px solid var(--wp-gold-bright);
+  outline-offset: 1px;
+}
+
+.ss-dp-min-input-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 1px;
+  padding-inline: 2px;
+}
+
+.ss-dp-min-input {
+  width: 40px;
+  height: 30px;
+  border: 0;
+  border-bottom: 1px solid var(--wp-border);
+  background: transparent;
+  color: var(--wp-ink);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 650;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.ss-dp-min-input::-webkit-outer-spin-button,
+.ss-dp-min-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.ss-dp-min-input:hover {
+  border-bottom-color: var(--wp-border-strong);
+}
+
+.ss-dp-min-input:focus {
+  outline: none;
+  border-bottom-color: var(--wp-gold-bright);
+  background: var(--wp-surface-subtle);
+}
+
+.ss-dp-min-input:focus-visible {
+  outline: 2px solid var(--wp-gold-bright);
+  outline-offset: 1px;
+  border-radius: 6px;
+}
+
+.ss-dp-min-suffix {
+  font-size: 0.78rem;
+  color: var(--wp-ink-muted);
+  user-select: none;
+}
+
+/* Progress (Cards 03 & 04) */
+.ss-dp-ratio-line {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.ss-dp-ratio-main {
+  font-family: var(--wp-font-display);
+  font-size: clamp(1.8rem, 2.9vw, 2.25rem);
+  font-weight: 750;
+  line-height: 1.05;
+  letter-spacing: -0.038em;
+  color: var(--wp-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.ss-dp-ratio-of {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--wp-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ss-dp-slim-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(96, 52, 16, 0.12);
+  overflow: hidden;
+}
+
+.ss-dark .ss-dp-slim-track {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.ss-dp-slim-fill {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--wp-gold-bright);
+  transition: width 360ms var(--ss-ease-silk);
+}
+
+.ss-dp-slim-fill.is-reached {
+  background: var(--wp-emerald);
+}
+
+/* Session breakdown note (Card 05) */
+.ss-dp-breakdown-rows {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  justify-content: center;
+}
+
+.ss-dp-breakdown-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 0;
+}
+
+.ss-dp-breakdown-row + .ss-dp-breakdown-row {
+  border-top: 1px solid var(--wp-border);
+}
+
+.ss-dp-breakdown-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ss-dp-breakdown-name {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--wp-ink);
+}
+
+.ss-dp-breakdown-source {
+  font-size: 0.76rem;
+  color: var(--wp-ink-muted);
+}
+
+.ss-dp-breakdown-count {
+  font-family: var(--wp-font-display);
+  font-size: 1.65rem;
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--wp-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.ss-dp-breakdown-count.is-zero {
+  color: var(--wp-ink-muted);
+}
+
+/* Today's Study Log note (Card 06) */
+.ss-dp-card--log {
+  justify-content: flex-start;
+  gap: 12px;
+}
+
+.ss-dp-log-link {
+  flex: none;
+  white-space: nowrap;
+}
+
+.ss-dp-log-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 300px;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(82, 44, 18, 0.2) transparent;
+}
+
+.ss-dark .ss-dp-log-list {
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+.ss-dp-log-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.ss-dp-log-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ss-dp-log-list::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  background: rgba(82, 44, 18, 0.2);
+}
+
+.ss-dark .ss-dp-log-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.ss-dp-log-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 6px;
+  margin-inline: -6px;
+  border-radius: 10px;
+  border-bottom: 1px solid var(--wp-border);
+  transition: background-color 150ms ease;
+}
+
+.ss-dp-log-entry:first-child {
+  padding-top: 6px;
+}
+
+.ss-dp-log-entry:last-child {
+  border-bottom: 0;
+  padding-bottom: 4px;
+}
+
+@media (hover: hover) {
+  .ss-dp-log-entry:hover {
+    background: var(--wp-surface-subtle);
+  }
+}
+
+.ss-dp-log-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ss-dp-log-subject {
+  font-size: 0.92rem;
+  font-weight: 650;
+  color: var(--wp-ink);
+  overflow-wrap: anywhere;
+}
+
+.ss-dp-log-detail {
+  font-size: 0.8rem;
+  color: var(--wp-ink-muted);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.ss-dp-log-time {
+  font-size: 0.75rem;
+  color: var(--wp-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ss-dp-log-duration {
+  font-family: var(--wp-font-display);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--wp-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ss-dp-log-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.ss-dp-log-actions .wp-icon-btn {
+  width: 30px;
+  height: 30px;
+}
+
+.ss-dp-empty-note {
+  padding: 20px 0 8px;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--wp-ink-muted);
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+  .ss-dp-row--activity {
+    grid-template-columns: 1fr;
+  }
+
+  .ss-dp-log-list {
+    max-height: none;
+    overflow-y: visible;
+    padding-right: 0;
+  }
+}
+
+@media (max-width: 700px) {
+  .ss-dp-row--halves {
+    grid-template-columns: 1fr;
+  }
+
+  .ss-dp-card {
+    padding: 18px 18px;
+    gap: 12px;
+  }
+
+  .ss-dp-nudge-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .ss-dp-min-input {
+    height: 36px;
+  }
+
+  .ss-dp-log-entry {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 6px;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+
+  .ss-dp-log-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+
+  .ss-dp-log-actions .wp-icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-dp-num-input,
+  .ss-dp-nudge-btn,
+  .ss-dp-min-input,
+  .ss-dp-slim-fill,
+  .ss-dp-log-entry {
+    transition: none;
+  }
+}
+
+.ss-reduced-motion .ss-dp-num-input,
+.ss-reduced-motion .ss-dp-nudge-btn,
+.ss-reduced-motion .ss-dp-min-input,
+.ss-reduced-motion .ss-dp-slim-fill,
+.ss-reduced-motion .ss-dp-log-entry {
+  transition: none;
+}

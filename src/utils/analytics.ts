@@ -4,6 +4,7 @@ import type {
   RevisionItem,
   SessionFilterState,
   StudyAlert,
+  StudyCatalogue,
   StudySession,
   StudyTask,
   SubjectConfidenceTrend,
@@ -197,12 +198,28 @@ export function getRecentActivity(
 export function filterSessions(
   sessions: StudySession[],
   filters: SessionFilterState,
+  catalogue?: StudyCatalogue,
 ): StudySession[] {
   const ordered = sortSessionsNewestFirst(sessions);
   const q = filters.query.trim().toLowerCase();
+  const subjectsById = catalogue ? new Map(catalogue.subjects.map((item) => [item.id, item])) : null;
+  const chaptersById = catalogue ? new Map(catalogue.chapters.map((item) => [item.id, item])) : null;
+  const topicsById = catalogue ? new Map(catalogue.topics.map((item) => [item.id, item])) : null;
 
   return ordered.filter((session) => {
-    if (filters.subject && filters.subject !== "All subjects" && session.subject !== filters.subject) {
+    const resolvedSubject =
+      (session.subjectId && subjectsById?.get(session.subjectId)?.name) ?? session.subject;
+    const resolvedChapter =
+      (session.chapterId && chaptersById?.get(session.chapterId)?.name) ?? "";
+    const resolvedTopic =
+      (session.topicId && topicsById?.get(session.topicId)?.name) ?? session.topic;
+
+    if (
+      filters.subject &&
+      filters.subject !== "All subjects" &&
+      resolvedSubject !== filters.subject &&
+      session.subject !== filters.subject
+    ) {
       return false;
     }
     const key = toLocalDateKey(session.date);
@@ -213,7 +230,7 @@ export function filterSessions(
       return false;
     }
     if (q) {
-      const haystack = `${session.subject} ${session.topic} ${session.mode}`.toLowerCase();
+      const haystack = `${resolvedSubject} ${resolvedChapter} ${resolvedTopic} ${session.subject} ${session.topic} ${session.mode}`.toLowerCase();
       if (!haystack.includes(q)) return false;
     }
     return true;
@@ -409,7 +426,12 @@ export function findMatchingRevision(
   revisions: RevisionItem[],
   subject: string,
   topic: string,
+  topicId?: string | null,
 ): RevisionItem | undefined {
+  if (topicId) {
+    const byId = revisions.find((r) => r.topicId === topicId);
+    if (byId) return byId;
+  }
   const key = normalizeTopicKey(subject, topic);
   return revisions.find((r) => normalizeTopicKey(r.subject, r.topic) === key);
 }
@@ -518,6 +540,9 @@ export function getSubjectConfidenceTrends(
 export interface WeakRecentTopic {
   subject: string;
   topic: string;
+  subjectId?: string;
+  chapterId?: string | null;
+  topicId?: string | null;
   confidence: number;
   dateKey: string;
   alreadyScheduled: boolean;
@@ -527,22 +552,40 @@ export function getWeakestRecentTopics(
   sessions: StudySession[],
   revisions: RevisionItem[],
   limit = 4,
+  catalogue?: StudyCatalogue,
 ): WeakRecentTopic[] {
   const ordered = sortSessionsNewestFirst(sessions);
+  const subjectsById = catalogue ? new Map(catalogue.subjects.map((item) => [item.id, item])) : null;
+  const topicsById = catalogue ? new Map(catalogue.topics.map((item) => [item.id, item])) : null;
   const seen = new Set<string>();
   const candidates: WeakRecentTopic[] = [];
 
   for (const session of ordered) {
-    const normKey = normalizeTopicKey(session.subject, session.topic);
-    if (seen.has(normKey)) continue;
-    seen.add(normKey);
+    const canonicalTopic = session.topicId ? topicsById?.get(session.topicId) : undefined;
+    const canonicalSubject = canonicalTopic?.subjectId
+      ? subjectsById?.get(canonicalTopic.subjectId)
+      : session.subjectId
+        ? subjectsById?.get(session.subjectId)
+        : undefined;
+    const subjectName = canonicalSubject?.name ?? session.subject;
+    const topicName = canonicalTopic?.name ?? session.topic;
+    const topicId = canonicalTopic?.id ?? session.topicId ?? null;
+    const chapterId = canonicalTopic?.chapterId ?? session.chapterId ?? null;
+    const subjectId = canonicalSubject?.id ?? session.subjectId;
+    const dedupeKey = topicId ? `topic:${topicId}` : normalizeTopicKey(subjectName, topicName);
+
+    if (seen.has(dedupeKey)) continue;
+    seen.add(dedupeKey);
     if (session.confidence <= 3) {
       candidates.push({
-        subject: session.subject,
-        topic: session.topic,
+        subject: subjectName,
+        topic: topicName,
+        ...(subjectId ? { subjectId } : {}),
+        ...(chapterId ? { chapterId } : {}),
+        ...(topicId ? { topicId } : {}),
         confidence: session.confidence,
         dateKey: toLocalDateKey(session.date),
-        alreadyScheduled: Boolean(findMatchingRevision(revisions, session.subject, session.topic)),
+        alreadyScheduled: Boolean(findMatchingRevision(revisions, subjectName, topicName, topicId)),
       });
     }
   }
@@ -676,7 +719,7 @@ export function getNextUsefulStep(params: {
   // 5. Low-confidence topic (<= 2) not yet scheduled for revision
   const ordered = sortSessionsNewestFirst(params.sessions);
   const unscheduledLow = ordered.find(
-    (s) => s.confidence <= 2 && !findMatchingRevision(params.revisions, s.subject, s.topic),
+    (s) => s.confidence <= 2 && !findMatchingRevision(params.revisions, s.subject, s.topic, s.topicId),
   );
   if (unscheduledLow) {
     return {
@@ -687,7 +730,10 @@ export function getNextUsefulStep(params: {
       actionLabel: "Add to revision for tomorrow",
       actionKind: "schedule-revision",
       subject: unscheduledLow.subject,
+      subjectId: unscheduledLow.subjectId,
+      chapterId: unscheduledLow.chapterId ?? undefined,
       topic: unscheduledLow.topic,
+      topicId: unscheduledLow.topicId ?? undefined,
       confidence: unscheduledLow.confidence,
       to: "/recall",
     };

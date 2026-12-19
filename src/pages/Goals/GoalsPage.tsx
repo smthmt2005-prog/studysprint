@@ -1,12 +1,28 @@
-import { useMemo, useState, type CSSProperties } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useLocation } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
+import { dispatchAchievementPreview } from "@/components/AchievementReveal";
 import { ChevronLeft, ChevronRight, Flame, Minus, Plus } from "@/components/AppleIcons";
+import { GlassCoat } from "@/components/GlassCoat";
+import { GoogleIcon, type GoogleIconName } from "@/components/GoogleIcon";
 import { PAGE_TRANSITION } from "@/components/MotionPrimitives";
+import { RankEmblem } from "@/components/RankEmblem";
 import { useWorkspace } from "@/context/WorkspaceContext";
-import { formatMinutes, parseLocalDateKey, todayKey, toLocalDateKey } from "@/utils/dates";
+import { formatMinutes, formatShortDate, parseLocalDateKey, todayKey, toLocalDateKey } from "@/utils/dates";
 import { ACHIEVEMENT_DEFINITIONS } from "@/utils/achievements";
-import type { EvaluatedAchievement } from "@/types/study";
+import { cumulativeXPForLevel, getAchievementXPReward, XP_DAILY_CAPS } from "@/utils/xp";
+import type { EvaluatedAchievement, XPTransaction } from "@/types/study";
 import "./goals-redesign.css";
+
+const RARITY_TIERS = [
+  { rarity: "Common", swatch: "#22d389" },
+  { rarity: "Uncommon", swatch: "#3d9bff" },
+  { rarity: "Rare", swatch: "#d8e2ee" },
+  { rarity: "Epic", swatch: "#b36cff" },
+  { rarity: "Legendary", swatch: "#f3bc44" },
+  { rarity: "Mythic", swatch: "#ff385c" },
+  { rarity: "Secret", swatch: "#ff2d64" },
+] as const;
 
 const CALENDAR_START = "2026-12-01";
 const CALENDAR_END = "2027-03-31";
@@ -24,13 +40,67 @@ function achievementProgress(item: EvaluatedAchievement) {
   return item.target > 0 ? Math.min(100, Math.round((item.current / item.target) * 100)) : 0;
 }
 
+function getTransactionIcon(tx: XPTransaction): GoogleIconName {
+  if (tx.sourceType === "study-time") return "schedule";
+  if (tx.sourceType === "revision") return "replay";
+  if (tx.sourceType === "flashcard") return "style";
+  if (tx.sourceType === "task") return "task_alt";
+  if (tx.sourceType === "notebook") return "edit_note";
+  if (tx.sourceType === "daily-target") return "flag";
+  if (tx.sourceType === "achievement") return "workspace_premium";
+  return "tune";
+}
+
+function formatTransactionCopy(tx: XPTransaction): { title: string; detail: string } {
+  const dateLabel = formatShortDate(tx.dateKey);
+  const raw = tx.description.trim();
+
+  // "Saved study time (20m on 2026-12-19)" -> title: "Saved study time", detail: "20m logged · Dec 19"
+  const studyMatch = raw.match(/^(Saved study time|Study time updated|Study time adjusted)\s*\(([^)]+?)\s+on\s+\d{4}-\d{2}-\d{2}\)$/i);
+  if (studyMatch) {
+    return { title: studyMatch[1], detail: `${studyMatch[2]} logged · ${dateLabel}` };
+  }
+
+  // "Completed revision · Computer" -> title: "Completed revision", detail: "Computer · Dec 19"
+  if (raw.includes(" · ")) {
+    const [head, ...rest] = raw.split(" · ");
+    return { title: head.trim(), detail: `${rest.join(" · ").trim()} · ${dateLabel}` };
+  }
+
+  // Strip trailing "(2026-12-19)" if present
+  const cleaned = raw.replace(/\s*\(\d{4}-\d{2}-\d{2}\)$/, "");
+  return { title: cleaned, detail: dateLabel };
+}
+
 export function GoalsPage() {
-  const { snapshot, weeklyProgress, todayMinutes, streak, achievements, updatePreferences } = useWorkspace();
+  const {
+    snapshot,
+    weeklyProgress,
+    todayMinutes,
+    streak,
+    achievements,
+    xpLevel,
+    todayXP,
+    recentXPTransactions,
+    updatePreferences,
+  } = useWorkspace();
+  const location = useLocation();
   const { dailyGoal, weeklyGoal, reducedMotion } = snapshot.preferences;
   const today = todayKey();
   const [monthIndex, setMonthIndex] = useState(0);
   const [expandedAchievement, setExpandedAchievement] = useState<string | null>(null);
+  const [controlPanelOpen, setControlPanelOpen] = useState(false);
+  const [previewSound, setPreviewSound] = useState(true);
   const goalHistory = snapshot.dailyGoalHistory ?? {};
+
+  useEffect(() => {
+    if (location.hash === "#progression") {
+      const el = document.getElementById("progression");
+      if (el) {
+        el.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+      }
+    }
+  }, [location.hash, reducedMotion]);
 
   const monthDate = monthDateAt(monthIndex);
   const monthTitle = MONTH_FORMAT.format(monthDate);
@@ -90,6 +160,256 @@ export function GoalsPage() {
         </div>
         <span className="ss-goals-period">December 1, 2026 – March 31, 2027</span>
       </header>
+
+      <section
+        id="progression"
+        className="wp-card ss-coat-host ss-prog-glass"
+        style={{ "--rank-accent": xpLevel.rank.accent } as CSSProperties}
+        aria-labelledby="ss-progression-title"
+      >
+        <GlassCoat variant="card" />
+
+        {/* Header: frosted glass rank medallion + identity + hero XP readout */}
+        <div className="ss-prog-head">
+          <div className="ss-prog-identity">
+            <RankEmblem rankId={xpLevel.rank.id} accent={xpLevel.rank.accent} size={76} className="ss-prog-hero-emblem" />
+            <div className="ss-prog-identity-copy">
+              <span className="ss-prog-eyebrow">Academic Progression</span>
+              <div className="ss-prog-rank-line">
+                <h2 id="ss-progression-title">{xpLevel.rank.label}</h2>
+                <span className="ss-prog-level-tag wp-tabular">
+                  {xpLevel.rank.maxLevel !== null
+                    ? `Levels ${xpLevel.rank.minLevel}–${xpLevel.rank.maxLevel}`
+                    : `Level ${xpLevel.rank.minLevel}+`}
+                </span>
+              </div>
+              <p className="ss-prog-desc">{xpLevel.rank.description}</p>
+            </div>
+          </div>
+
+          <div className="ss-prog-score">
+            <span className="ss-prog-level-label wp-tabular">Level {xpLevel.level}</span>
+            <div className="ss-prog-total-row wp-tabular">
+              <strong>{xpLevel.totalXP.toLocaleString()}</strong>
+              <span>XP</span>
+            </div>
+            <span className="ss-prog-today-chip wp-tabular">
+              <GoogleIcon name="bolt" size={14} weight={500} filled />
+              +{todayXP.total} XP today
+            </span>
+          </div>
+        </div>
+
+        {/* Hero Liquid Glass Level Bar */}
+        <div className="ss-prog-level-meter">
+          <div
+            className="ss-glass-bar ss-glass-bar--hero"
+            role="progressbar"
+            aria-valuenow={Math.round(xpLevel.progressPercent)}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label={`Progress toward Level ${xpLevel.level + 1}`}
+          >
+            <div className="ss-glass-bar__ticks" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </div>
+            <div
+              className="ss-glass-bar__fill"
+              style={{ width: `${Math.max(xpLevel.xpIntoLevel > 0 ? 3 : 0, Math.min(100, xpLevel.progressPercent))}%` }}
+            >
+              <span className="ss-glass-bar__gloss" aria-hidden="true" />
+              {xpLevel.progressPercent > 1 && <span className="ss-glass-bar__bead" aria-hidden="true" />}
+            </div>
+          </div>
+          <div className="ss-prog-meter-meta wp-tabular">
+            <span>
+              <strong>{xpLevel.xpIntoLevel.toLocaleString()}</strong> / {xpLevel.nextLevelXP.toLocaleString()} XP toward Level {xpLevel.level + 1}
+            </span>
+            <span className="ss-prog-meter-pct">{Math.round(xpLevel.progressPercent)}%</span>
+            <span className="ss-prog-meter-rem">
+              <strong>{xpLevel.xpRemaining.toLocaleString()} XP</strong> remaining
+            </span>
+          </div>
+        </div>
+
+        {/* Daily Activity XP Cap Grid (6 clean frosted glass tiles with Google icons) */}
+        <div className="ss-prog-daily-panel">
+          <div className="ss-prog-daily-head">
+            <span className="ss-prog-section-label">
+              <span className="ss-prog-label-icon">
+                <GoogleIcon name="bolt" size={15} weight={500} />
+              </span>
+              Daily activity XP
+            </span>
+            <div className="ss-prog-daily-summary wp-tabular">
+              <span><strong>{todayXP.standardTotal}</strong> / {XP_DAILY_CAPS.standardMax} XP</span>
+              <div className="ss-glass-bar ss-glass-bar--mini" aria-hidden="true">
+                <div
+                  className="ss-glass-bar__fill"
+                  style={{
+                    width: `${Math.min(100, Math.round((todayXP.standardTotal / XP_DAILY_CAPS.standardMax) * 100))}%`,
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="ss-prog-cap-grid">
+            {([
+              { key: "study", label: "Study", icon: "schedule" as GoogleIconName, value: todayXP.studyTime, cap: XP_DAILY_CAPS.studyTime },
+              { key: "revise", label: "Revise", icon: "replay" as GoogleIconName, value: todayXP.revision, cap: XP_DAILY_CAPS.revision },
+              { key: "cards", label: "Cards", icon: "style" as GoogleIconName, value: todayXP.flashcard, cap: XP_DAILY_CAPS.flashcardTotal },
+              { key: "tasks", label: "Tasks", icon: "task_alt" as GoogleIconName, value: todayXP.task, cap: XP_DAILY_CAPS.task },
+              { key: "notes", label: "Notes", icon: "edit_note" as GoogleIconName, value: todayXP.notebook, cap: XP_DAILY_CAPS.notebook },
+              { key: "goals", label: "Goals", icon: "flag" as GoogleIconName, value: todayXP.dailyTarget, cap: XP_DAILY_CAPS.dailyTargetTotal },
+            ]).map((item) => {
+              const pct = item.cap > 0 ? Math.min(100, Math.round((item.value / item.cap) * 100)) : 0;
+              const active = item.value > 0;
+              return (
+                <div
+                  key={item.key}
+                  className={`ss-prog-cap-tile ${active ? "is-active" : ""} ${pct >= 100 ? "is-complete" : ""}`}
+                >
+                  <div className="ss-prog-cap-top">
+                    <span className="ss-prog-cap-icon">
+                      <GoogleIcon name={item.icon} size={15} weight={active ? 500 : 400} filled={pct >= 100} />
+                    </span>
+                    <span className="ss-prog-cap-label">{item.label}</span>
+                  </div>
+                  <div className="ss-prog-cap-val wp-tabular">
+                    <strong>{item.value}</strong>
+                    <span>/ {item.cap}</span>
+                  </div>
+                  <div className="ss-glass-bar ss-glass-bar--micro" aria-hidden="true">
+                    <div className="ss-glass-bar__fill" style={{ width: `${active ? Math.max(8, pct) : 0}%` }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Split lower deck: Next Rank Journey + Inset Frosted XP Activity Ledger */}
+        <div className="ss-prog-deck">
+          <div className="ss-prog-subpane">
+            <div className="ss-prog-section-head">
+              <span className="ss-prog-section-label">
+                <span className="ss-prog-label-icon">
+                  <GoogleIcon name="trending_up" size={15} weight={500} />
+                </span>
+                Next rank milestone
+              </span>
+            </div>
+
+            {xpLevel.nextRank ? (() => {
+              const rankFloorXP = cumulativeXPForLevel(xpLevel.rank.minLevel);
+              const rankSpan = Math.max(1, xpLevel.nextRank.xpRequired - rankFloorXP);
+              const rankPct = Math.min(100, Math.max(0, Math.round(((xpLevel.totalXP - rankFloorXP) / rankSpan) * 1000) / 10));
+              return (
+                <div className="ss-prog-rank-card" style={{ "--next-accent": xpLevel.nextRank.rank.accent } as CSSProperties}>
+                  <div className="ss-prog-rank-card-top">
+                    <RankEmblem
+                      rankId={xpLevel.nextRank.rank.id}
+                      accent={xpLevel.nextRank.rank.accent}
+                      size={46}
+                    />
+                    <div className="ss-prog-rank-card-copy">
+                      <strong>{xpLevel.nextRank.rank.label}</strong>
+                      <span className="wp-tabular">
+                        Level {xpLevel.nextRank.rank.minLevel} · {xpLevel.nextRank.levelsRemaining} level{xpLevel.nextRank.levelsRemaining === 1 ? "" : "s"} away
+                      </span>
+                    </div>
+                    <span className="ss-prog-rank-rem wp-tabular">
+                      {xpLevel.nextRank.xpRemaining.toLocaleString()} XP
+                    </span>
+                  </div>
+
+                  <div className="ss-prog-journey">
+                    <div className="ss-glass-bar ss-glass-bar--journey" aria-hidden="true">
+                      <div
+                        className="ss-glass-bar__fill"
+                        style={{ width: `${Math.max(rankPct > 0 ? 4 : 0, rankPct)}%` }}
+                      >
+                        <span className="ss-glass-bar__bead" />
+                      </div>
+                    </div>
+                    <div className="ss-prog-journey-meta wp-tabular">
+                      <span>{xpLevel.rank.label} · Lv {xpLevel.rank.minLevel}</span>
+                      <strong>{Math.round(rankPct)}%</strong>
+                      <span>{xpLevel.nextRank.rank.label} · Lv {xpLevel.nextRank.rank.minLevel}</span>
+                    </div>
+                  </div>
+
+                  <p className="ss-prog-rank-note">
+                    {xpLevel.nextRank.rank.description}
+                  </p>
+                </div>
+              );
+            })() : (
+              <div className="ss-prog-rank-card">
+                <div className="ss-prog-rank-card-top">
+                  <RankEmblem rankId={xpLevel.rank.id} accent={xpLevel.rank.accent} size={46} />
+                  <div className="ss-prog-rank-card-copy">
+                    <strong>Highest rank reached</strong>
+                    <span>Continue growing lifetime Study XP beyond Level 100.</span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="ss-prog-subpane">
+            <div className="ss-prog-section-head">
+              <span className="ss-prog-section-label">
+                <span className="ss-prog-label-icon">
+                  <GoogleIcon name="history" size={15} weight={500} />
+                </span>
+                Recent XP activity
+              </span>
+              {recentXPTransactions.length > 0 && (
+                <span className="ss-prog-count-meta wp-tabular">
+                  {recentXPTransactions.length} latest
+                </span>
+              )}
+            </div>
+
+            {recentXPTransactions.length === 0 ? (
+              <div className="ss-prog-empty">
+                <GoogleIcon name="schedule" size={20} weight={300} />
+                <p>No Study XP recorded yet. Save a study session of 10 minutes or more to begin.</p>
+              </div>
+            ) : (
+              <ul className="ss-prog-ledger">
+                {recentXPTransactions.map((tx) => {
+                  const { title, detail } = formatTransactionCopy(tx);
+                  const isAch = tx.sourceType === "achievement";
+                  return (
+                    <li key={tx.id} className="ss-prog-ledger-row">
+                      <span className={`ss-prog-ledger-icon ${isAch ? "is-highlight" : ""}`}>
+                        <GoogleIcon
+                          name={getTransactionIcon(tx)}
+                          size={17}
+                          weight={400}
+                          filled={isAch}
+                        />
+                      </span>
+                      <div className="ss-prog-ledger-copy">
+                        <strong>{title}</strong>
+                        <span>{detail}</span>
+                      </div>
+                      <span className={`ss-prog-ledger-xp wp-tabular ${tx.amount < 0 ? "is-negative" : isAch ? "is-highlight" : ""}`}>
+                        {tx.amount > 0 ? `+${tx.amount}` : tx.amount} XP
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        </div>
+      </section>
 
       <section aria-label="Study goals">
         <div className="ss-goal-pair">
@@ -190,7 +510,7 @@ export function GoalsPage() {
                           <span className={`ss-milestone-emblem rarity-${definition.rarity.toLowerCase().replaceAll(" ", "-")}`} aria-hidden="true">{achievement.earned ? "✦" : <span className="ss-glass-lock" />}</span>
                           <span className="ss-milestone-copy">
                             <span className="ss-milestone-name">{String(index + 1).padStart(2, "0")} · {definition.title}</span>
-                            <span className="ss-milestone-sub">{definition.rarity}</span>
+                            <span className="ss-milestone-sub">{definition.rarity} · +{getAchievementXPReward(definition.rarity)} XP</span>
                           </span>
                           <span className="ss-milestone-status">{achievement.earned ? "Earned" : `${Math.round(progress)}%`}</span>
                         </button>
@@ -222,6 +542,118 @@ export function GoalsPage() {
           <article className="wp-card ss-lifetime-card"><span className="ss-lifetime-label">Tasks completed</span><strong className="ss-lifetime-value">{completedTasks}</strong></article>
         </div>
       </section>
+
+      <div className="ss-preview-footer">
+        <button
+          type="button"
+          className="ss-preview-toggle"
+          aria-expanded={controlPanelOpen}
+          aria-controls="ss-achievement-control-panel"
+          onClick={() => setControlPanelOpen((open) => !open)}
+        >
+          {controlPanelOpen ? "Close control panel" : "Control panel"}
+        </button>
+
+        <AnimatePresence>
+          {controlPanelOpen && (
+            <motion.section
+              id="ss-achievement-control-panel"
+              className="wp-card ss-preview-panel"
+              aria-label="Temporary achievement animation control panel"
+              initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <div className="ss-preview-panel-head">
+                <div>
+                  <strong>Achievement reveal control panel</strong>
+                  <span>Temporary preview · plays animations without changing progress or unlocks</span>
+                </div>
+                <div className="ss-preview-panel-actions">
+                  <button
+                    type="button"
+                    className="ss-preview-chip-btn is-active"
+                    onClick={() => {
+                      const starter = ACHIEVEMENT_DEFINITIONS.find((def) => def.rarity === "Common");
+                      if (!starter) return;
+                      dispatchAchievementPreview({
+                        achievementId: starter.id,
+                        soundEnabled: previewSound,
+                        showcase: true,
+                      });
+                    }}
+                  >
+                    Play all 7 tiers
+                  </button>
+                  <button
+                    type="button"
+                    className={`ss-preview-chip-btn ${previewSound ? "is-active" : ""}`}
+                    onClick={() => setPreviewSound((on) => !on)}
+                  >
+                    Sound: {previewSound ? "On" : "Off"}
+                  </button>
+                  <button
+                    type="button"
+                    className="ss-preview-chip-btn"
+                    onClick={() => setControlPanelOpen(false)}
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+
+              <div className="ss-preview-tiers" role="group" aria-label="Preview by rarity tier">
+                <span className="ss-preview-tier-label">Play by tier</span>
+                {RARITY_TIERS.map(({ rarity, swatch }) => {
+                  const sample = ACHIEVEMENT_DEFINITIONS.find((def) => def.rarity === rarity);
+                  if (!sample) return null;
+                  return (
+                    <button
+                      key={rarity}
+                      type="button"
+                      className="ss-preview-tier-btn"
+                      style={{ "--tier-swatch": swatch } as CSSProperties}
+                      onClick={() =>
+                        dispatchAchievementPreview({
+                          achievementId: sample.id,
+                          soundEnabled: previewSound,
+                        })
+                      }
+                    >
+                      <span className="ss-preview-tier-swatch" aria-hidden="true" />
+                      {rarity}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="ss-preview-grid" role="list" aria-label="Preview all 24 achievements">
+                {ACHIEVEMENT_DEFINITIONS.map((def, idx) => (
+                  <button
+                    key={def.id}
+                    type="button"
+                    role="listitem"
+                    className="ss-preview-item"
+                    onClick={() =>
+                      dispatchAchievementPreview({
+                        achievementId: def.id,
+                        soundEnabled: previewSound,
+                      })
+                    }
+                  >
+                    <span className="ss-preview-item-copy">
+                      <strong>{String(idx + 1).padStart(2, "0")} · {def.title}</strong>
+                      <span>{def.category} · {def.rarity}</span>
+                    </span>
+                    <span className="ss-preview-item-play">Play</span>
+                  </button>
+                ))}
+              </div>
+            </motion.section>
+          )}
+        </AnimatePresence>
+      </div>
     </motion.div>
   );
 }

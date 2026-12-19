@@ -5,20 +5,27 @@ import type {
   FlashcardItem,
   FocusInterval,
   FocusTimerState,
+  LevelUpEvent,
   NextUsefulStep,
   RevisionItem,
   RevisionReview,
   StudyAlert,
+  StudyCatalogue,
   StudyChapter,
   StudySession,
   StudySubject,
   StudyTask,
+  StudyTopic,
   SubjectConfidenceTrend,
   SubjectSummary,
   TaskStudyMetrics,
   TrackerTimerState,
   WorkspacePreferences,
   WorkspaceSnapshot,
+  XPDailyBreakdown,
+  XPLevelState,
+  XPRewardNotification,
+  XPTransaction,
 } from "@/types/study";
 import { evaluateAchievements, reconcileAchievements } from "@/utils/achievements";
 import {
@@ -40,8 +47,15 @@ import {
   sortSessionsNewestFirst,
   type WeakRecentTopic,
 } from "@/utils/analytics";
-import { playSoftCommitTone, playTimerCompleteChime } from "@/utils/audio";
-import { addDaysToKey, todayKey } from "@/utils/dates";
+import { playLevelUpChime, playSoftCommitTone, playTimerCompleteChime, playXPGainChime } from "@/utils/audio";
+import { addDaysToKey, todayKey, toLocalDateKey } from "@/utils/dates";
+import {
+  computeLevelFromXP,
+  getDailyXPBreakdown,
+  getLifetimeXP,
+  reconcileXPProgression,
+  type XPLiveEvent,
+} from "@/utils/xp";
 import {
   createDefaultTimers,
   loadWorkspaceSnapshot,
@@ -90,6 +104,9 @@ interface WorkspaceContextValue {
   addCatalogueSubject: (name: string) => string | null;
   renameCatalogueSubject: (id: string, name: string) => boolean;
   archiveCatalogueSubject: (id: string) => void;
+  addCatalogueNote: (subjectId: string, name: string) =>
+    | { ok: true; chapterId: string; topicId: string; name: string }
+    | { ok: false; error: string };
   addCatalogueChapter: (subjectId: string, name: string) => string | null;
   renameCatalogueChapter: (id: string, name: string) => boolean;
   archiveCatalogueChapter: (id: string) => void;
@@ -129,6 +146,13 @@ interface WorkspaceContextValue {
     totalLinkedMinutes: number;
   };
   achievements: EvaluatedAchievement[];
+  xpLevel: XPLevelState;
+  todayXP: XPDailyBreakdown;
+  recentXPTransactions: XPTransaction[];
+  xpToasts: XPRewardNotification[];
+  pendingLevelUp: LevelUpEvent | null;
+  dismissXPToast: (id: string) => void;
+  dismissLevelUp: () => void;
   nextUsefulStep: NextUsefulStep;
   recentActivity: StudySession[];
   alerts: StudyAlert[];
@@ -177,6 +201,7 @@ interface WorkspaceContextValue {
     subject: string,
     topic: string,
     confidence: number,
+    catalogueRef?: { subjectId?: string; chapterId?: string | null; topicId?: string | null },
   ) => { added: boolean; updated?: boolean };
   completeRevision: (id: string, confidence: number, logSessionMinutes?: number) => void;
   deleteRevision: (id: string) => void;
@@ -212,6 +237,102 @@ function makeCatalogueId(prefix: string): string {
   return `${prefix}_${token}`;
 }
 
+function createInitialNotebookPayload(title: string): string {
+  const pageId = `page_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+  return JSON.stringify({
+    format: "studysprint-notebook-v1",
+    pages: [{ id: pageId, title, content: "" }],
+  });
+}
+
+function renameNotebookPageTitleIfMatching(
+  raw: string | undefined,
+  oldName: string,
+  newName: string,
+): string | undefined {
+  if (!raw) return raw;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (
+      parsed &&
+      typeof parsed === "object" &&
+      "format" in parsed &&
+      (parsed as { format?: unknown }).format === "studysprint-notebook-v1" &&
+      "pages" in parsed &&
+      Array.isArray((parsed as { pages?: unknown }).pages)
+    ) {
+      const pages = (parsed as { pages: Array<Record<string, unknown>> }).pages;
+      if (pages.length > 0 && typeof pages[0]?.title === "string" && pages[0].title.trim() === oldName) {
+        const nextPages = pages.map((page, index) =>
+          index === 0 ? { ...page, title: newName } : page,
+        );
+        return JSON.stringify({ ...(parsed as Record<string, unknown>), pages: nextPages });
+      }
+    }
+  } catch {
+    // Preserve non-JSON legacy notes verbatim.
+  }
+  return raw;
+}
+
+function resolveCatalogueLink(
+  catalogue: StudyCatalogue,
+  input: {
+    subject: string;
+    topic: string;
+    subjectId?: string;
+    chapterId?: string | null;
+    topicId?: string | null;
+  },
+): {
+  subject: string;
+  topic: string;
+  subjectId?: string;
+  chapterId: string | null;
+  topicId: string | null;
+} {
+  const topicById = input.topicId
+    ? catalogue.topics.find((item) => item.id === input.topicId)
+    : undefined;
+  const chapterById = input.chapterId
+    ? catalogue.chapters.find((item) => item.id === input.chapterId)
+    : undefined;
+  const subjectById = input.subjectId
+    ? catalogue.subjects.find((item) => item.id === input.subjectId)
+    : undefined;
+
+  const subjectRecord =
+    (topicById && catalogue.subjects.find((item) => item.id === topicById.subjectId))
+    ?? subjectById
+    ?? (chapterById && catalogue.subjects.find((item) => item.id === chapterById.subjectId))
+    ?? catalogue.subjects.find(
+      (item) =>
+        item.status === "active" &&
+        item.name.toLocaleLowerCase() === input.subject.trim().toLocaleLowerCase(),
+    );
+
+  let matchedTopic = topicById;
+  if (!matchedTopic && subjectRecord && input.topic.trim()) {
+    const targetChapterId = chapterById?.subjectId === subjectRecord.id ? chapterById.id : null;
+    const candidates = catalogue.topics.filter(
+      (item) =>
+        item.status === "active" &&
+        item.subjectId === subjectRecord.id &&
+        (!targetChapterId || item.chapterId === targetChapterId) &&
+        item.name.toLocaleLowerCase() === input.topic.trim().toLocaleLowerCase(),
+    );
+    if (candidates.length === 1) matchedTopic = candidates[0];
+  }
+
+  return {
+    subject: subjectRecord?.name ?? input.subject,
+    topic: matchedTopic?.name ?? input.topic,
+    ...(subjectRecord?.id ? { subjectId: subjectRecord.id } : {}),
+    chapterId: matchedTopic?.chapterId ?? chapterById?.id ?? null,
+    topicId: matchedTopic?.id ?? null,
+  };
+}
+
 function getFocusIntervalMs(interval: FocusInterval, focusMinutes: number): number {
   if (interval === "Focus") return focusMinutes * 60 * 1000;
   if (interval === "Short break") return 5 * 60 * 1000;
@@ -236,6 +357,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [taskModalOpen, setTaskModalOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [toast, setToast] = useState<ToastState | null>(null);
+  const [xpToasts, setXPToasts] = useState<XPRewardNotification[]>([]);
+  const [levelUpQueue, setLevelUpQueue] = useState<LevelUpEvent[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [clockNow, setClockNow] = useState<number>(() => Date.now());
   const focusNotifiedEndRef = useRef<number | null>(null);
@@ -266,11 +389,24 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const dismissXPToast = useCallback((id: string) => {
+    setXPToasts((prev) => prev.filter((item) => item.id !== id));
+  }, []);
+
+  const dismissLevelUp = useCallback(() => {
+    setLevelUpQueue((prev) => prev.slice(1));
+  }, []);
+
   const commitSnapshot = useCallback(
     (
       updater: (prev: WorkspaceSnapshot) => WorkspaceSnapshot,
-      options?: { reconcile?: boolean },
-    ): { next: WorkspaceSnapshot; newlyUnlocked: EvaluatedAchievement[] } => {
+      options?: {
+        reconcile?: boolean;
+        affectedDateKeys?: string[];
+        xpEvents?: XPLiveEvent[];
+        suppressXPToast?: boolean;
+      },
+    ): { next: WorkspaceSnapshot; newlyUnlocked: EvaluatedAchievement[]; xpDelta: number } => {
       const prev = latestSnapshotRef.current;
       const updated = updater(prev);
       const draft: WorkspaceSnapshot = {
@@ -286,14 +422,64 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       };
       let next = draft;
       let newlyUnlocked: EvaluatedAchievement[] = [];
+      let xpDelta = 0;
+
       if (options?.reconcile) {
         const reconciled = reconcileAchievements(draft);
         next = { ...draft, achievements: reconciled.nextAchievements };
         newlyUnlocked = reconciled.newlyUnlocked;
       }
+
+      const shouldReconcileXP = Boolean(
+        options?.reconcile ||
+        (options?.affectedDateKeys && options.affectedDateKeys.length > 0) ||
+        (options?.xpEvents && options.xpEvents.length > 0),
+      );
+
+      if (shouldReconcileXP) {
+        const xpResult = reconcileXPProgression(next, {
+          affectedDateKeys: options?.affectedDateKeys,
+          events: options?.xpEvents,
+        });
+        next = { ...next, progression: xpResult.nextProgression };
+        xpDelta = xpResult.netDelta;
+
+        if (!options?.suppressXPToast && xpResult.addedTransactions.length > 0) {
+          const positive = xpResult.addedTransactions.filter((t) => t.amount > 0);
+          const totalGain = positive.reduce((s, t) => s + t.amount, 0);
+          if (totalGain > 0 && xpResult.netDelta > 0) {
+            const first = positive[0];
+            const title =
+              positive.length === 1
+                ? first.description.split(" · ")[0]
+                : "Study XP earned";
+            const subtitle =
+              positive.length === 1
+                ? first.description.split(" · ")[1] ?? "Saved progress"
+                : `${positive.length} rewards combined`;
+            const notif: XPRewardNotification = {
+              id: `xpt_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+              amount: xpResult.netDelta,
+              title,
+              subtitle,
+              createdAt: Date.now(),
+            };
+            setXPToasts((cur) => [...cur.slice(-2), notif]);
+            if (!xpResult.leveledUp) {
+              playXPGainChime(next.preferences.soundEffects);
+            }
+          }
+        }
+
+        if (xpResult.levelUpEvent && !options?.suppressXPToast) {
+          setLevelUpQueue((cur) => [...cur, xpResult.levelUpEvent!]);
+          playLevelUpChime(next.preferences.soundEffects);
+        }
+      }
+
       latestSnapshotRef.current = next;
       setSnapshot(next);
-      return { next, newlyUnlocked };
+      return { next, newlyUnlocked, xpDelta };
     },
     [],
   );
@@ -319,6 +505,15 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     const id = window.setTimeout(() => setToast(null), duration);
     return () => window.clearTimeout(id);
   }, [toast]);
+
+  useEffect(() => {
+    if (xpToasts.length === 0) return;
+    const oldest = xpToasts[0];
+    const id = window.setTimeout(() => {
+      setXPToasts((cur) => cur.filter((item) => item.id !== oldest.id));
+    }, 3800);
+    return () => window.clearTimeout(id);
+  }, [xpToasts]);
 
   // Wall-clock synchronized 1s tick while visible, plus exact completion wake-up for Focus
   useEffect(() => {
@@ -427,13 +622,15 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   const streak = useMemo(() => getStudyStreak(snapshot.sessions), [snapshot.sessions]);
 
-  const analyticsSubjects = useMemo(
-    () => Array.from(new Set([
+  const analyticsSubjects = useMemo(() => {
+    const subjectsById = new Map(snapshot.catalogue.subjects.map((item) => [item.id, item.name]));
+    return Array.from(new Set([
       ...snapshot.catalogue.subjects.filter((item) => item.status === "active").map((item) => item.name),
-      ...snapshot.sessions.map((session) => session.subject),
-    ])),
-    [snapshot.catalogue.subjects, snapshot.sessions],
-  );
+      ...snapshot.sessions.map((session) =>
+        (session.subjectId && subjectsById.get(session.subjectId)) ?? session.subject,
+      ),
+    ]));
+  }, [snapshot.catalogue.subjects, snapshot.sessions]);
 
   const subjectSummaries = useMemo(
     () => getSubjectSummaries(snapshot.sessions, analyticsSubjects),
@@ -480,14 +677,29 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   );
 
   const weakRecentTopics = useMemo(
-    () => getWeakestRecentTopics(snapshot.sessions, revisions, 4),
-    [snapshot.sessions, revisions],
+    () => getWeakestRecentTopics(snapshot.sessions, revisions, 4, snapshot.catalogue),
+    [snapshot.sessions, revisions, snapshot.catalogue],
   );
 
   const achievements = useMemo(
     () => evaluateAchievements(snapshot),
     [snapshot],
   );
+
+  const xpLevel = useMemo(
+    () => computeLevelFromXP(getLifetimeXP(snapshot.progression)),
+    [snapshot.progression],
+  );
+
+  const todayXP = useMemo(
+    () => getDailyXPBreakdown(snapshot.progression, todayKey()),
+    [snapshot.progression],
+  );
+
+  const recentXPTransactions = useMemo(() => {
+    const txs = snapshot.progression?.transactions ?? [];
+    return [...txs].sort((a, b) => b.createdAt - a.createdAt || b.id.localeCompare(a.id)).slice(0, 8);
+  }, [snapshot.progression]);
 
   const nextUsefulStep = useMemo(
     () =>
@@ -564,10 +776,28 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   };
 
   const scheduleRevisionForTomorrow = useCallback(
-    (subject: string, topic: string, confidence: number) => {
+    (
+      subject: string,
+      topic: string,
+      confidence: number,
+      catalogueRef?: { subjectId?: string; chapterId?: string | null; topicId?: string | null },
+    ) => {
       const tomorrow = addDaysToKey(todayKey(), 1);
-      const currentRevs = latestSnapshotRef.current.revisions ?? [];
-      const existing = findMatchingRevision(currentRevs, subject, topic);
+      const current = latestSnapshotRef.current;
+      const canonical = resolveCatalogueLink(current.catalogue, {
+        subject,
+        topic,
+        subjectId: catalogueRef?.subjectId,
+        chapterId: catalogueRef?.chapterId,
+        topicId: catalogueRef?.topicId,
+      });
+      const currentRevs = current.revisions ?? [];
+      const existing = findMatchingRevision(
+        currentRevs,
+        canonical.subject,
+        canonical.topic,
+        canonical.topicId,
+      );
 
       if (existing) {
         if (existing.nextReviewDate <= tomorrow) {
@@ -580,6 +810,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
             r.id === existing.id
               ? {
                   ...r,
+                  subject: canonical.subject,
+                  topic: canonical.topic,
+                  ...(canonical.subjectId ? { subjectId: canonical.subjectId } : {}),
+                  chapterId: canonical.chapterId ?? r.chapterId ?? null,
+                  topicId: canonical.topicId ?? r.topicId ?? null,
                   nextReviewDate: tomorrow,
                   intervalDays: 1,
                   confidence: Math.min(r.confidence, Math.max(1, Math.min(5, Math.round(confidence)))),
@@ -588,13 +823,16 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           ),
         }));
         playSoftCommitTone(latestSnapshotRef.current.preferences.soundEffects);
-        notify(`Moved "${existing.topic}" revision to tomorrow.`);
+        notify(`Moved "${canonical.topic}" revision to tomorrow.`);
         return { added: false, updated: true };
       }
 
       const res = validateRevisionInput({
-        subject,
-        topic: topic.trim(),
+        subject: canonical.subject,
+        topic: canonical.topic.trim(),
+        subjectId: canonical.subjectId,
+        chapterId: canonical.chapterId,
+        topicId: canonical.topicId,
         confidence: Math.max(1, Math.min(5, Math.round(confidence))),
         nextReviewDate: tomorrow,
       });
@@ -616,12 +854,29 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   const toggleTask = useCallback(
     (id: string) => {
+      const target = latestSnapshotRef.current.tasks.find((t) => t.id === id);
+      const markingDone = Boolean(target && !target.done);
+      const now = Date.now();
+      const today = todayKey();
       const { newlyUnlocked } = commitSnapshot(
         (prev) => ({
           ...prev,
-          tasks: prev.tasks.map((t) => (t.id === id ? { ...t, done: !t.done } : t)),
+          tasks: prev.tasks.map((t) =>
+            t.id === id
+              ? {
+                  ...t,
+                  done: !t.done,
+                  ...(markingDone ? { completedAt: t.completedAt ?? now } : {}),
+                }
+              : t,
+          ),
         }),
-        { reconcile: true },
+        {
+          reconcile: true,
+          ...(markingDone
+            ? { xpEvents: [{ type: "task-complete", taskId: id, dateKey: today }] }
+            : {}),
+        },
       );
       if (newlyUnlocked.length > 0) {
         playSoftCommitTone(latestSnapshotRef.current.preferences.soundEffects);
@@ -631,12 +886,25 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   );
 
   const saveSession = (raw: RawSessionInput) => {
+    const current = latestSnapshotRef.current;
+    const canonical = resolveCatalogueLink(current.catalogue, {
+      subject: raw.subject,
+      topic: raw.topic,
+      subjectId: raw.subjectId,
+      chapterId: raw.chapterId,
+      topicId: raw.topicId,
+    });
     const matchedTask = raw.taskId
-      ? latestSnapshotRef.current.tasks.find((t) => t.id === raw.taskId)
+      ? current.tasks.find((t) => t.id === raw.taskId)
       : undefined;
     const result = validateSessionInput(
       {
         ...raw,
+        subject: canonical.subject,
+        topic: canonical.topic,
+        subjectId: canonical.subjectId,
+        chapterId: canonical.chapterId,
+        topicId: canonical.topicId,
         id: editingSession?.id ?? raw.id,
         taskTitle: raw.taskTitle ?? matchedTask?.title ?? editingSession?.taskTitle,
         origin: raw.origin ?? editingSession?.origin ?? (sessionSource === "focus" ? "focus" : "manual"),
@@ -652,6 +920,14 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
     const entry = result.session;
     const fromFocus = sessionSource === "focus";
+
+    const affectedDateKeys = new Set<string>();
+    const entryDateKey = toLocalDateKey(entry.date);
+    if (entryDateKey) affectedDateKeys.add(entryDateKey);
+    if (editingSession) {
+      const prevDateKey = toLocalDateKey(editingSession.date);
+      if (prevDateKey) affectedDateKeys.add(prevDateKey);
+    }
 
     const { next } = commitSnapshot(
       (prev) => {
@@ -672,7 +948,14 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         }
         return { ...prev, sessions, ...(timersPatch ? { timers: timersPatch } : {}) };
       },
-      { reconcile: true },
+      {
+        reconcile: true,
+        affectedDateKeys: [...affectedDateKeys],
+        xpEvents:
+          !entry.sample && entry.taskId && entryDateKey
+            ? [{ type: "session-saved", dateKey: entryDateKey, taskId: entry.taskId }]
+            : undefined,
+      },
     );
 
     closeSessionModal();
@@ -682,13 +965,18 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
 
     const alreadyInRevision = Boolean(
-      findMatchingRevision(next.revisions ?? [], entry.subject, entry.topic),
+      findMatchingRevision(next.revisions ?? [], entry.subject, entry.topic, entry.topicId),
     );
     if (!entry.sample && entry.confidence <= 2 && !alreadyInRevision) {
       notify(baseMessage, {
         action: {
           label: "Add to revision for tomorrow",
-          handler: () => scheduleRevisionForTomorrow(entry.subject, entry.topic, entry.confidence),
+          handler: () =>
+            scheduleRevisionForTomorrow(entry.subject, entry.topic, entry.confidence, {
+              subjectId: entry.subjectId,
+              chapterId: entry.chapterId,
+              topicId: entry.topicId,
+            }),
         },
       });
     } else if (entry.taskId) {
@@ -713,19 +1001,34 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const deleteSession = (id: string) => {
     const target = latestSnapshotRef.current.sessions.find((s) => s.id === id);
     if (!target) return;
-    commitSnapshot((prev) => ({
-      ...prev,
-      sessions: prev.sessions.filter((s) => s.id !== id),
-    }));
+    const targetDateKey = toLocalDateKey(target.date);
+    commitSnapshot(
+      (prev) => ({
+        ...prev,
+        sessions: prev.sessions.filter((s) => s.id !== id),
+      }),
+      {
+        reconcile: true,
+        affectedDateKeys: targetDateKey ? [targetDateKey] : [],
+        suppressXPToast: true,
+      },
+    );
     notify(`Removed ${target.subject} session.`, {
       label: "Undo",
       handler: () => {
-        commitSnapshot((prev) => ({
-          ...prev,
-          sessions: prev.sessions.some((s) => s.id === target.id)
-            ? prev.sessions
-            : [target, ...prev.sessions],
-        }));
+        commitSnapshot(
+          (prev) => ({
+            ...prev,
+            sessions: prev.sessions.some((s) => s.id === target.id)
+              ? prev.sessions
+              : [target, ...prev.sessions],
+          }),
+          {
+            reconcile: true,
+            affectedDateKeys: targetDateKey ? [targetDateKey] : [],
+            suppressXPToast: true,
+          },
+        );
       },
     });
   };
@@ -767,10 +1070,19 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   };
 
   const addRevision = (raw: RawRevisionInput) => {
+    const current = latestSnapshotRef.current;
+    const canonical = resolveCatalogueLink(current.catalogue, {
+      subject: raw.subject,
+      topic: raw.topic,
+      subjectId: raw.subjectId,
+      chapterId: raw.chapterId,
+      topicId: raw.topicId,
+    });
     const existing = findMatchingRevision(
-      latestSnapshotRef.current.revisions ?? [],
-      raw.subject,
-      raw.topic,
+      current.revisions ?? [],
+      canonical.subject,
+      canonical.topic,
+      canonical.topicId,
     );
     if (existing) {
       return {
@@ -780,7 +1092,14 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         },
       };
     }
-    const res = validateRevisionInput(raw);
+    const res = validateRevisionInput({
+      ...raw,
+      subject: canonical.subject,
+      topic: canonical.topic,
+      subjectId: canonical.subjectId,
+      chapterId: canonical.chapterId,
+      topicId: canonical.topicId,
+    });
     if (!res.valid) return { ok: false as const, errors: res.errors };
     commitSnapshot((prev) => ({
       ...prev,
@@ -801,14 +1120,22 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     );
     const today = todayKey();
     const reviewedAt = Date.now();
+    const current = latestSnapshotRef.current;
+    const canonical = resolveCatalogueLink(current.catalogue, {
+      subject: target.subject,
+      topic: target.topic,
+      subjectId: target.subjectId,
+      chapterId: target.chapterId,
+      topicId: target.topicId,
+    });
     const reviewEvent: RevisionReview = {
       id: makeCatalogueId("revision-review"),
       revisionId: target.id,
-      subject: target.subject,
-      topic: target.topic,
-      ...(target.subjectId ? { subjectId: target.subjectId } : {}),
-      ...(target.chapterId ? { chapterId: target.chapterId } : {}),
-      ...(target.topicId ? { topicId: target.topicId } : {}),
+      subject: canonical.subject,
+      topic: canonical.topic,
+      ...(canonical.subjectId ? { subjectId: canonical.subjectId } : {}),
+      ...(canonical.chapterId ? { chapterId: canonical.chapterId } : {}),
+      ...(canonical.topicId ? { topicId: canonical.topicId } : {}),
       reviewDate: today,
       reviewedAt,
       confidence: safeConfidence,
@@ -823,11 +1150,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         let nextSessions = prev.sessions;
         if (logSessionMinutes && logSessionMinutes >= 1) {
           const res = validateSessionInput({
-            subject: target.subject,
-            topic: target.topic,
-            subjectId: target.subjectId,
-            chapterId: target.chapterId,
-            topicId: target.topicId,
+            subject: canonical.subject,
+            topic: canonical.topic,
+            subjectId: canonical.subjectId,
+            chapterId: canonical.chapterId,
+            topicId: canonical.topicId,
             origin: "manual",
             minutes: logSessionMinutes,
             confidence: safeConfidence,
@@ -856,7 +1183,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           ),
         };
       },
-      { reconcile: true },
+      { reconcile: true, affectedDateKeys: [today] },
     );
     playSoftCommitTone(latestSnapshotRef.current.preferences.soundEffects);
     notify(`Next review scheduled in ${nextIntervalDays} day${nextIntervalDays === 1 ? "" : "s"}.`);
@@ -883,7 +1210,20 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   };
 
   const addFlashcard = (raw: RawFlashcardInput) => {
-    const res = validateFlashcardInput(raw);
+    const canonical = resolveCatalogueLink(latestSnapshotRef.current.catalogue, {
+      subject: raw.subject,
+      topic: "",
+      subjectId: raw.subjectId,
+      chapterId: raw.chapterId,
+      topicId: raw.topicId,
+    });
+    const res = validateFlashcardInput({
+      ...raw,
+      subject: canonical.subject,
+      subjectId: canonical.subjectId,
+      chapterId: canonical.chapterId,
+      topicId: canonical.topicId,
+    });
     if (!res.valid) return { ok: false as const, errors: res.errors };
     commitSnapshot((prev) => ({
       ...prev,
@@ -913,7 +1253,10 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           };
         }),
       }),
-      { reconcile: true },
+      {
+        reconcile: true,
+        xpEvents: [{ type: "flashcard-review", cardId: id, dateKey: today }],
+      },
     );
     if (newlyUnlocked.length > 0) {
       playSoftCommitTone(latestSnapshotRef.current.preferences.soundEffects);
@@ -1019,13 +1362,20 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       return false;
     }
 
-    const loggedMinutes = Math.max(1, Math.round(elapsedSeconds / 60));
-    const res = validateSessionInput({
+    const canonical = resolveCatalogueLink(latestSnapshotRef.current.catalogue, {
       subject: currentTracker.subject,
       topic: currentTracker.topic.trim() || `${currentTracker.mode} session`,
       subjectId: currentTracker.subjectId,
       chapterId: currentTracker.chapterId,
       topicId: currentTracker.topicId,
+    });
+    const loggedMinutes = Math.max(1, Math.round(elapsedSeconds / 60));
+    const res = validateSessionInput({
+      subject: canonical.subject,
+      topic: canonical.topic,
+      subjectId: canonical.subjectId,
+      chapterId: canonical.chapterId,
+      topicId: canonical.topicId,
       origin: "timer",
       startedAt: currentTracker.sessionStartedAtMs ?? now - elapsedMs,
       endedAt: now,
@@ -1054,12 +1404,12 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           },
         };
       },
-      { reconcile: true },
+      { reconcile: true, affectedDateKeys: [toLocalDateKey(res.session.date)] },
     );
 
     playSoftCommitTone(next.preferences.soundEffects);
     const alreadyInRevision = Boolean(
-      findMatchingRevision(next.revisions ?? [], res.session.subject, res.session.topic),
+      findMatchingRevision(next.revisions ?? [], res.session.subject, res.session.topic, res.session.topicId),
     );
     if (res.session.confidence <= 2 && !alreadyInRevision) {
       notify(`Saved ${loggedMinutes}m ${res.session.subject} session.`, {
@@ -1070,6 +1420,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
               res.session.subject,
               res.session.topic,
               res.session.confidence,
+              {
+                subjectId: res.session.subjectId,
+                chapterId: res.session.chapterId,
+                topicId: res.session.topicId,
+              },
             ),
         },
       });
@@ -1084,13 +1439,34 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   ) => {
     commitSnapshot((prev) => {
       const cur = prev.timers ?? createDefaultTimers();
+      const merged = { ...cur.tracker, ...patch };
+      const touchesSelection =
+        patch.subject !== undefined ||
+        patch.subjectId !== undefined ||
+        patch.chapterId !== undefined ||
+        patch.topicId !== undefined ||
+        patch.topic !== undefined;
+      if (!touchesSelection) {
+        return { ...prev, timers: { ...cur, tracker: merged } };
+      }
+      const canonical = resolveCatalogueLink(prev.catalogue, {
+        subject: merged.subject,
+        topic: merged.topic,
+        subjectId: merged.subjectId,
+        chapterId: merged.chapterId,
+        topicId: merged.topicId,
+      });
       return {
         ...prev,
         timers: {
           ...cur,
           tracker: {
-            ...cur.tracker,
-            ...patch,
+            ...merged,
+            subject: canonical.subject,
+            ...(canonical.subjectId ? { subjectId: canonical.subjectId } : {}),
+            chapterId: canonical.chapterId,
+            topicId: canonical.topicId,
+            topic: canonical.topic,
           },
         },
       };
@@ -1198,16 +1574,27 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const setFocusSelection = (selection: { subject: string; subjectId?: string; chapterId?: string | null; topicId?: string | null; topic?: string }) => {
     commitSnapshot((prev) => {
       const cur = prev.timers ?? createDefaultTimers();
-      const subject = prev.catalogue.subjects.find((item) => item.status === "active" && (item.id === selection.subjectId || item.name === selection.subject));
-      const topic = selection.topicId ? prev.catalogue.topics.find((item) => item.id === selection.topicId) : undefined;
-      return { ...prev, timers: { ...cur, focus: {
-        ...cur.focus,
-        subject: subject?.name ?? selection.subject,
-        ...(subject?.id ? { subjectId: subject.id } : {}),
-        chapterId: selection.chapterId ?? null,
-        topicId: topic?.id ?? null,
-        topic: topic?.name ?? selection.topic ?? "",
-      } } };
+      const canonical = resolveCatalogueLink(prev.catalogue, {
+        subject: selection.subject,
+        topic: selection.topic ?? "",
+        subjectId: selection.subjectId,
+        chapterId: selection.chapterId,
+        topicId: selection.topicId,
+      });
+      return {
+        ...prev,
+        timers: {
+          ...cur,
+          focus: {
+            ...cur.focus,
+            subject: canonical.subject,
+            ...(canonical.subjectId ? { subjectId: canonical.subjectId } : {}),
+            chapterId: canonical.chapterId,
+            topicId: canonical.topicId,
+            topic: canonical.topic,
+          },
+        },
+      };
     });
   };
 
@@ -1231,10 +1618,15 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   };
 
   const setTopicNote = (key: string, value: string) => {
-    commitSnapshot((prev) => ({
-      ...prev,
-      notes: { ...prev.notes, [key]: value },
-    }));
+    commitSnapshot(
+      (prev) => ({
+        ...prev,
+        notes: { ...prev.notes, [key]: value },
+      }),
+      {
+        xpEvents: [{ type: "notebook-save", noteKey: key, dateKey: todayKey() }],
+      },
+    );
   };
 
   const addCatalogueSubject = (rawName: string): string | null => {
@@ -1264,11 +1656,12 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         sessions: prev.sessions.map((item) => item.subjectId === id || item.subject === oldName ? { ...item, subject: name, subjectId: id } : item),
         tasks: prev.tasks.map((item) => item.subject === oldName ? { ...item, subject: name } : item),
         revisions: (prev.revisions ?? []).map((item) => item.subjectId === id || item.subject === oldName ? { ...item, subject: name, subjectId: id } : item),
+        revisionReviews: (prev.revisionReviews ?? []).map((item) => item.subjectId === id || item.subject === oldName ? { ...item, subject: name, subjectId: id } : item),
         flashcards: (prev.flashcards ?? []).map((item) => item.subjectId === id || item.subject === oldName ? { ...item, subject: name, subjectId: id } : item),
         timers: prev.timers ? {
           ...prev.timers,
-          tracker: prev.timers.tracker.subject === oldName ? { ...prev.timers.tracker, subject: name, subjectId: id } : prev.timers.tracker,
-          focus: prev.timers.focus.subject === oldName ? { ...prev.timers.focus, subject: name, subjectId: id } : prev.timers.focus,
+          tracker: prev.timers.tracker.subjectId === id || prev.timers.tracker.subject === oldName ? { ...prev.timers.tracker, subject: name, subjectId: id } : prev.timers.tracker,
+          focus: prev.timers.focus.subjectId === id || prev.timers.focus.subject === oldName ? { ...prev.timers.focus, subject: name, subjectId: id } : prev.timers.focus,
         } : prev.timers,
         notes,
       };
@@ -1295,6 +1688,65 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     notify(`Archived ${subject.name}. Its study history is preserved.`);
   };
 
+  const addCatalogueNote = (
+    subjectId: string,
+    rawName: string,
+  ): { ok: true; chapterId: string; topicId: string; name: string } | { ok: false; error: string } => {
+    const name = rawName.trim().replace(/\s+/g, " ");
+    const current = latestSnapshotRef.current.catalogue;
+    const subject = current.subjects.find((item) => item.id === subjectId && item.status === "active");
+    if (!subject) return { ok: false, error: "Could not find this subject." };
+    if (!name) return { ok: false, error: "Enter a note title." };
+    if (name.length > 100) return { ok: false, error: "Keep the note title under 100 characters." };
+    if (
+      current.chapters.some(
+        (item) =>
+          item.subjectId === subjectId &&
+          item.status === "active" &&
+          item.name.toLocaleLowerCase() === name.toLocaleLowerCase(),
+      )
+    ) {
+      return { ok: false, error: `A chapter named "${name}" already exists in ${subject.name}.` };
+    }
+    const now = Date.now();
+    const chapterId = makeCatalogueId("chapter");
+    const topicId = makeCatalogueId("topic");
+    const order = current.chapters.filter((item) => item.subjectId === subjectId).length;
+    const chapter: StudyChapter = {
+      id: chapterId,
+      subjectId,
+      name,
+      status: "active",
+      order,
+      createdAt: now,
+    };
+    const topic: StudyTopic = {
+      id: topicId,
+      subjectId,
+      chapterId,
+      name,
+      status: "active",
+      order: 0,
+      createdAt: now,
+    };
+    const noteKey = `topic:${topicId}`;
+    const initialNote = createInitialNotebookPayload(name);
+    commitSnapshot((prev) => ({
+      ...prev,
+      catalogue: {
+        ...prev.catalogue,
+        chapters: [...prev.catalogue.chapters, chapter],
+        topics: [...prev.catalogue.topics, topic],
+      },
+      notes: {
+        ...prev.notes,
+        [noteKey]: initialNote,
+      },
+    }));
+    notify(`Created "${name}" in ${subject.name}.`);
+    return { ok: true, chapterId, topicId, name };
+  };
+
   const addCatalogueChapter = (subjectId: string, rawName: string): string | null => {
     const name = rawName.trim();
     const current = latestSnapshotRef.current.catalogue;
@@ -1307,19 +1759,72 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   };
 
   const renameCatalogueChapter = (id: string, rawName: string): boolean => {
-    const name = rawName.trim();
+    const name = rawName.trim().replace(/\s+/g, " ");
     const current = latestSnapshotRef.current.catalogue;
     const target = current.chapters.find((item) => item.id === id);
     if (!target || !name || name.length > 100 || current.chapters.some((item) => item.id !== id && item.subjectId === target.subjectId && item.status === "active" && item.name.toLocaleLowerCase() === name.toLocaleLowerCase())) return false;
     const subject = current.subjects.find((item) => item.id === target.subjectId);
+    const oldName = target.name;
+    // Keep the linked primary topic in sync when it represented this chapter (1:1 note model)
+    // without disturbing legacy custom-named subtopics.
+    const chapterActiveTopics = current.topics.filter(
+      (item) => item.chapterId === id && item.status === "active",
+    );
+    const matchingPrimaryTopic = chapterActiveTopics.find(
+      (item) => item.name.toLocaleLowerCase() === oldName.toLocaleLowerCase(),
+    );
+    const canSyncPrimaryTopic =
+      matchingPrimaryTopic &&
+      !chapterActiveTopics.some(
+        (item) =>
+          item.id !== matchingPrimaryTopic.id &&
+          item.name.toLocaleLowerCase() === name.toLocaleLowerCase(),
+      );
+    const syncedTopicId = canSyncPrimaryTopic ? matchingPrimaryTopic.id : null;
+
     commitSnapshot((prev) => {
       const notes = { ...prev.notes };
       if (subject) {
-        const oldKey = `${subject.name}::${target.name}`;
+        const oldKey = `${subject.name}::${oldName}`;
         const newKey = `${subject.name}::${name}`;
-        if (notes[oldKey] !== undefined) notes[newKey] = notes[oldKey];
+        if (notes[oldKey] !== undefined) {
+          const updated = renameNotebookPageTitleIfMatching(notes[oldKey], oldName, name);
+          notes[newKey] = updated ?? notes[oldKey];
+        }
       }
-      return { ...prev, catalogue: { ...prev.catalogue, chapters: prev.catalogue.chapters.map((item) => item.id === id ? { ...item, name } : item) }, notes };
+      if (syncedTopicId && notes[`topic:${syncedTopicId}`] !== undefined) {
+        const updated = renameNotebookPageTitleIfMatching(
+          notes[`topic:${syncedTopicId}`],
+          matchingPrimaryTopic!.name,
+          name,
+        );
+        if (updated !== undefined) notes[`topic:${syncedTopicId}`] = updated;
+      }
+      return {
+        ...prev,
+        catalogue: {
+          ...prev.catalogue,
+          chapters: prev.catalogue.chapters.map((item) => item.id === id ? { ...item, name } : item),
+          topics: syncedTopicId
+            ? prev.catalogue.topics.map((item) => item.id === syncedTopicId ? { ...item, name } : item)
+            : prev.catalogue.topics,
+        },
+        sessions: syncedTopicId
+          ? prev.sessions.map((item) => item.topicId === syncedTopicId ? { ...item, topic: name } : item)
+          : prev.sessions,
+        revisions: syncedTopicId
+          ? (prev.revisions ?? []).map((item) => item.topicId === syncedTopicId ? { ...item, topic: name } : item)
+          : prev.revisions,
+        revisionReviews: syncedTopicId
+          ? (prev.revisionReviews ?? []).map((item) => item.topicId === syncedTopicId ? { ...item, topic: name } : item)
+          : prev.revisionReviews,
+        timers: syncedTopicId && prev.timers ? {
+          ...prev.timers,
+          tracker: prev.timers.tracker.topicId === syncedTopicId ? { ...prev.timers.tracker, topic: name } : prev.timers.tracker,
+          focus: prev.timers.focus.topicId === syncedTopicId ? { ...prev.timers.focus, topic: name } : prev.timers.focus,
+        } : prev.timers,
+        notes,
+      };
     });
     notify(`Renamed chapter to ${name}.`);
     return true;
@@ -1340,10 +1845,17 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   };
 
   const addCatalogueTopic = (chapterId: string, rawName: string): string | null => {
-    const name = rawName.trim();
+    const name = rawName.trim().replace(/\s+/g, " ");
     const current = latestSnapshotRef.current.catalogue;
     const chapter = current.chapters.find((item) => item.id === chapterId && item.status === "active");
-    if (!chapter || !name || name.length > 120 || current.topics.some((item) => item.chapterId === chapterId && item.status === "active" && item.name.toLocaleLowerCase() === name.toLocaleLowerCase())) return null;
+    if (!chapter || !name || name.length > 120) return null;
+    const existing = current.topics.find(
+      (item) =>
+        item.chapterId === chapterId &&
+        item.status === "active" &&
+        item.name.toLocaleLowerCase() === name.toLocaleLowerCase(),
+    );
+    if (existing) return existing.id;
     const topic = { id: makeCatalogueId("topic"), subjectId: chapter.subjectId, chapterId, name, status: "active" as const, order: current.topics.filter((item) => item.chapterId === chapterId).length, createdAt: Date.now() };
     commitSnapshot((prev) => ({ ...prev, catalogue: { ...prev.catalogue, topics: [...prev.catalogue.topics, topic] } }));
     notify(`Added topic: ${name}.`);
@@ -1351,16 +1863,53 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   };
 
   const renameCatalogueTopic = (id: string, rawName: string): boolean => {
-    const name = rawName.trim();
+    const name = rawName.trim().replace(/\s+/g, " ");
     const current = latestSnapshotRef.current.catalogue;
     const target = current.topics.find((item) => item.id === id);
     if (!target || !name || name.length > 120 || current.topics.some((item) => item.id !== id && item.chapterId === target.chapterId && item.status === "active" && item.name.toLocaleLowerCase() === name.toLocaleLowerCase())) return false;
-    commitSnapshot((prev) => ({
-      ...prev,
-      catalogue: { ...prev.catalogue, topics: prev.catalogue.topics.map((item) => item.id === id ? { ...item, name } : item) },
-      sessions: prev.sessions.map((item) => item.topicId === id ? { ...item, topic: name } : item),
-      revisions: (prev.revisions ?? []).map((item) => item.topicId === id ? { ...item, topic: name } : item),
-    }));
+    const parentChapter = current.chapters.find((item) => item.id === target.chapterId);
+    const activeSiblings = current.topics.filter(
+      (item) => item.chapterId === target.chapterId && item.status === "active",
+    );
+    const canSyncChapter = Boolean(
+      parentChapter &&
+      activeSiblings.length === 1 &&
+      parentChapter.name.toLocaleLowerCase() === target.name.toLocaleLowerCase() &&
+      name.length <= 100 &&
+      !current.chapters.some(
+        (item) =>
+          item.id !== parentChapter.id &&
+          item.subjectId === parentChapter.subjectId &&
+          item.status === "active" &&
+          item.name.toLocaleLowerCase() === name.toLocaleLowerCase(),
+      ),
+    );
+    commitSnapshot((prev) => {
+      const notes = { ...prev.notes };
+      if (notes[`topic:${id}`] !== undefined) {
+        const updated = renameNotebookPageTitleIfMatching(notes[`topic:${id}`], target.name, name);
+        if (updated !== undefined) notes[`topic:${id}`] = updated;
+      }
+      return {
+        ...prev,
+        catalogue: {
+          ...prev.catalogue,
+          topics: prev.catalogue.topics.map((item) => item.id === id ? { ...item, name } : item),
+          chapters: canSyncChapter && parentChapter
+            ? prev.catalogue.chapters.map((item) => item.id === parentChapter.id ? { ...item, name } : item)
+            : prev.catalogue.chapters,
+        },
+        sessions: prev.sessions.map((item) => item.topicId === id ? { ...item, topic: name } : item),
+        revisions: (prev.revisions ?? []).map((item) => item.topicId === id ? { ...item, topic: name } : item),
+        revisionReviews: (prev.revisionReviews ?? []).map((item) => item.topicId === id ? { ...item, topic: name } : item),
+        timers: prev.timers ? {
+          ...prev.timers,
+          tracker: prev.timers.tracker.topicId === id ? { ...prev.timers.tracker, topic: name } : prev.timers.tracker,
+          focus: prev.timers.focus.topicId === id ? { ...prev.timers.focus, topic: name } : prev.timers.focus,
+        } : prev.timers,
+        notes,
+      };
+    });
     notify(`Renamed topic to ${name}. Its linked history is preserved.`);
     return true;
   };
@@ -1378,6 +1927,13 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       catalogue: { ...prev.catalogue, topics: prev.catalogue.topics.map((item) => item.id === topicId ? { ...item, chapterId, subjectId: chapter.subjectId, order } : item) },
       sessions: prev.sessions.map((item) => item.topicId === topicId ? { ...item, subject: subject.name, subjectId: subject.id, chapterId } : item),
       revisions: (prev.revisions ?? []).map((item) => item.topicId === topicId ? { ...item, subject: subject.name, subjectId: subject.id, chapterId } : item),
+      revisionReviews: (prev.revisionReviews ?? []).map((item) => item.topicId === topicId ? { ...item, subject: subject.name, subjectId: subject.id, chapterId } : item),
+      flashcards: (prev.flashcards ?? []).map((item) => item.topicId === topicId ? { ...item, subject: subject.name, subjectId: subject.id, chapterId } : item),
+      timers: prev.timers ? {
+        ...prev.timers,
+        tracker: prev.timers.tracker.topicId === topicId ? { ...prev.timers.tracker, subject: subject.name, subjectId: subject.id, chapterId } : prev.timers.tracker,
+        focus: prev.timers.focus.topicId === topicId ? { ...prev.timers.focus, subject: subject.name, subjectId: subject.id, chapterId } : prev.timers.focus,
+      } : prev.timers,
     }));
     notify(`Moved ${topic.name} without changing its identity.`);
     return true;
@@ -1428,12 +1984,39 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const importBackup = async (file: File) => {
     try {
       const parsed = JSON.parse(await file.text());
+      const hadMigrated = Boolean(
+        parsed &&
+          typeof parsed === "object" &&
+          parsed.progression &&
+          typeof parsed.progression === "object" &&
+          parsed.progression.migratedAt,
+      );
       const normalized = normalizeWorkspacePayload(parsed);
       if (!normalized) {
         notify("That backup file is invalid or uses an unsupported format.");
         return;
       }
-      commitSnapshot(() => normalized);
+      commitSnapshot(() => normalized, { suppressXPToast: true });
+      if (!hadMigrated && normalized.progression) {
+        const totalXP = getLifetimeXP(normalized.progression);
+        const migratedState = computeLevelFromXP(totalXP);
+        if (migratedState.level > 1) {
+          const initialState = computeLevelFromXP(0);
+          setLevelUpQueue((cur) => [
+            ...cur,
+            {
+              id: `mig_${Date.now()}`,
+              previousLevel: 1,
+              newLevel: migratedState.level,
+              previousRank: initialState.rank,
+              newRank: migratedState.rank,
+              totalXP,
+              xpDelta: totalXP,
+              isMigrationSummary: true,
+            },
+          ]);
+        }
+      }
       notify(`Imported ${normalized.sessions.length} study sessions.`);
     } catch {
       notify("Could not read backup JSON file.");
@@ -1453,6 +2036,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     addCatalogueSubject,
     renameCatalogueSubject,
     archiveCatalogueSubject,
+    addCatalogueNote,
     addCatalogueChapter,
     renameCatalogueChapter,
     archiveCatalogueChapter,
@@ -1471,6 +2055,13 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     weakRecentTopics,
     taskMetrics,
     achievements,
+    xpLevel,
+    todayXP,
+    recentXPTransactions,
+    xpToasts,
+    pendingLevelUp: levelUpQueue[0] ?? null,
+    dismissXPToast,
+    dismissLevelUp,
     nextUsefulStep,
     recentActivity,
     alerts,

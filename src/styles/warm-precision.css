@@ -29,10 +29,10 @@
   --glass-blur-card: 12px;
   --glass-blur-overlay: 22px;
   --glass-saturate: 175%;
-  --glass-opacity: 0.24;
-  --glass-tint-color: rgba(255, 247, 234, var(--glass-opacity));
+  --glass-opacity: 0.34;
+  --glass-tint-color: rgba(255, 252, 247, var(--glass-opacity));
   --glass-tint-warm-accent: rgba(253, 224, 186, 0.14);
-  --glass-clearcoat-color: rgba(255, 255, 255, 0.94);
+  --glass-clearcoat-color: rgba(255, 255, 255, 0.96);
   --glass-clearcutColor: var(--glass-clearcoat-color);
   --glass-clearcoat-intensity: 1;
   --glass-highlight-size: 56%;
@@ -43,32 +43,32 @@
   /* Layer 1 — Calibrated Apple Material Layering (Content vs Functional Chrome) */
   --wp-surface: linear-gradient(
     156deg,
-    rgba(255, 252, 246, 0.30) 0%,
+    rgba(255, 254, 251, 0.40) 0%,
     var(--glass-tint-color) 52%,
-    rgba(255, 243, 225, 0.26) 100%
+    rgba(255, 250, 242, 0.36) 100%
   );
   --wp-surface-strong: linear-gradient(
     156deg,
-    rgba(255, 252, 246, 0.38) 0%,
-    rgba(255, 246, 232, 0.24) 100%
+    rgba(255, 254, 251, 0.48) 0%,
+    rgba(255, 252, 246, 0.34) 100%
   );
   --wp-surface-nested: linear-gradient(
     156deg,
-    rgba(255, 252, 246, 0.32) 0%,
-    rgba(255, 247, 235, 0.20) 100%
+    rgba(255, 254, 251, 0.42) 0%,
+    rgba(255, 252, 247, 0.30) 100%
   );
-  --wp-surface-subtle: rgba(255, 250, 241, 0.20);
+  --wp-surface-subtle: rgba(255, 253, 249, 0.30);
   --wp-glass-nav: linear-gradient(
     152deg,
-    rgba(255, 252, 246, 0.28) 0%,
-    rgba(255, 247, 234, 0.17) 54%,
-    rgba(255, 243, 224, 0.23) 100%
+    rgba(255, 254, 251, 0.38) 0%,
+    rgba(255, 252, 247, 0.27) 54%,
+    rgba(255, 250, 242, 0.33) 100%
   );
   /* Slightly richer tint on floating overlays so dialogs stay crisp above dimmed cards */
   --wp-glass-overlay: linear-gradient(
     152deg,
-    rgba(255, 252, 246, 0.64) 0%,
-    rgba(254, 245, 230, 0.52) 100%
+    rgba(255, 254, 251, 0.74) 0%,
+    rgba(255, 251, 245, 0.62) 100%
   );
   --wp-glass-solid-fallback: #f5e5cc;
   /*
@@ -334,7 +334,7 @@
   --wp-cream-wash: rgba(24, 30, 44, 0.34);
 
   /* Dark-mode Optical Clearcoat overrides (contextual smoked obsidian-amber glass) */
-  --glass-opacity: 0.34;
+  --glass-opacity: 0.44;
   --glass-tint-color: rgba(18, 23, 36, var(--glass-opacity));
   --glass-tint-warm-accent: rgba(255, 214, 158, 0.07);
   --glass-clearcoat-color: rgba(238, 244, 255, 0.66);
@@ -345,31 +345,31 @@
 
   --wp-surface: linear-gradient(
     156deg,
-    rgba(255, 255, 255, 0.13) 0%,
+    rgba(255, 255, 255, 0.23) 0%,
     var(--glass-tint-color) 54%,
-    rgba(255, 255, 255, 0.08) 100%
+    rgba(255, 255, 255, 0.18) 100%
   );
   --wp-surface-strong: linear-gradient(
     156deg,
-    rgba(255, 255, 255, 0.16) 0%,
-    rgba(255, 255, 255, 0.08) 100%
+    rgba(255, 255, 255, 0.26) 0%,
+    rgba(255, 255, 255, 0.18) 100%
   );
   --wp-surface-nested: linear-gradient(
     156deg,
-    rgba(18, 24, 38, 0.42) 0%,
-    rgba(12, 16, 26, 0.32) 100%
+    rgba(18, 24, 38, 0.52) 0%,
+    rgba(12, 16, 26, 0.42) 100%
   );
-  --wp-surface-subtle: rgba(255, 255, 255, 0.07);
+  --wp-surface-subtle: rgba(255, 255, 255, 0.17);
   --wp-glass-nav: linear-gradient(
     152deg,
-    rgba(255, 255, 255, 0.13) 0%,
-    rgba(16, 21, 34, 0.32) 56%,
-    rgba(255, 255, 255, 0.07) 100%
+    rgba(255, 255, 255, 0.23) 0%,
+    rgba(16, 21, 34, 0.42) 56%,
+    rgba(255, 255, 255, 0.17) 100%
   );
   --wp-glass-overlay: linear-gradient(
     152deg,
-    rgba(30, 38, 56, 0.68) 0%,
-    rgba(14, 18, 30, 0.60) 100%
+    rgba(30, 38, 56, 0.78) 0%,
+    rgba(14, 18, 30, 0.70) 100%
   );
   --wp-glass-solid-fallback: #1c2331;
   --ss-glass-edge-structural: rgba(255, 255, 255, 0.26);
@@ -1068,7 +1068,6 @@
 .ss-reduced-transparency .wp-input,
 .ss-reduced-transparency .wp-select,
 .ss-reduced-transparency .wp-textarea,
-.ss-reduced-transparency .wp-uiverse-search,
 .ss-reduced-transparency .wp-segmented,
 .ss-reduced-transparency .wp-seg-thumb,
 .ss-reduced-transparency .wp-confidence-picker,
@@ -1164,7 +1163,6 @@
   .wp-input,
   .wp-select,
   .wp-textarea,
-  .wp-uiverse-search,
   .wp-segmented,
   .wp-seg-thumb,
   .wp-confidence-picker,
@@ -1252,7 +1250,6 @@
   .wp-input,
   .wp-select,
   .wp-textarea,
-  .wp-uiverse-search,
   .is-refracting {
     border-color: var(--wp-border-strong) !important;
     background: var(--wp-glass-solid-fallback) !important;
@@ -2206,7 +2203,7 @@
     transform: translate3d(0, -1px, 0);
   }
 
-  :where(.wp-input, .wp-select, .wp-textarea, .wp-uiverse-search):hover:not(:focus) {
+  :where(.wp-input, .wp-select, .wp-textarea):hover:not(:focus) {
     border-color: var(--ss-glass-edge-interactive-hover);
   }
 }
@@ -2223,7 +2220,7 @@
 }
 
 /* Clear focus rings strictly outside the glass perimeter */
-:is(button, a, input, select, textarea, [tabindex]):focus-visible {
+:is(button, a, input:not(.wp-uiverse-search), select, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--wp-cobalt);
   outline-offset: 2px;
 }
@@ -2948,101 +2945,106 @@
 
 /*
  * Apple Frosted Glass Dropdown Menu (GlassSelect)
- * Clean minimalist white & gray palette with restrained hints of red,
- * soft upper lighting, subtle layered shadows, and high-contrast legibility.
+ * Refined macOS/iOS pop-up button & concentric popover menu with crisp optical
+ * translucency, neutral ink hierarchy, hairline separators, and subtle depth.
  */
-.wp-glass-select-trigger {
-  --ss-dd-red: #d92d20;
-  --ss-dd-red-soft: rgba(217, 45, 32, 0.14);
+.wp-select.wp-glass-select-trigger {
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 8px 14px 8px 16px;
-  border-radius: var(--wp-radius-md);
+  min-height: 42px;
+  padding: 8px 12px 8px 14px;
+  border-radius: 13px;
   text-align: left;
   cursor: pointer;
-  color: #161920;
+  color: #16181d;
+  font-size: 0.89rem;
   font-weight: 500;
+  letter-spacing: -0.008em;
   background: linear-gradient(
-    170deg,
-    rgba(255, 255, 255, 0.72) 0%,
-    rgba(246, 247, 250, 0.56) 100%
+    180deg,
+    rgba(255, 255, 255, 0.82) 0%,
+    rgba(248, 249, 252, 0.68) 100%
   );
-  border: 1px solid rgba(255, 255, 255, 0.84);
+  border: 1px solid rgba(15, 23, 42, 0.10);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
-    inset 0 8px 12px -9px rgba(255, 255, 255, 0.55),
-    inset 0 -5px 7px rgba(100, 108, 122, 0.08),
-    inset 0 -10px 12px rgba(100, 108, 122, 0.05),
-    0 0 0 0.5px rgba(17, 24, 39, 0.07),
-    0 1px 1px rgba(15, 23, 42, 0.045),
-    0 2px 1.5px rgba(15, 23, 42, 0.06),
-    0 5px 3px rgba(15, 23, 42, 0.055),
-    0 10px 6px rgba(15, 23, 42, 0.05);
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.03),
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 4px 12px -4px rgba(15, 23, 42, 0.08);
   transition:
-    background-color var(--ss-dur-ui) ease,
-    border-color var(--ss-dur-ui) ease,
-    transform var(--ss-dur-micro) var(--ss-ease-press);
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 180ms ease,
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.wp-glass-select-trigger--compact {
+.wp-select.wp-glass-select-trigger--compact {
   width: auto;
-  min-width: 152px;
-  min-height: 38px;
-  padding: 6px 12px 6px 14px;
-  border-radius: 17px;
-  font-size: 0.84rem;
+  min-width: 148px;
+  min-height: 36px;
+  padding: 6px 10px 6px 12px;
+  border-radius: 11px;
+  font-size: 0.83rem;
 }
 
 @media (hover: hover) {
-  .wp-glass-select-trigger:hover:not(:disabled) {
+  .wp-select.wp-glass-select-trigger:hover:not(:disabled) {
     background: linear-gradient(
-      170deg,
-      rgba(255, 255, 255, 0.84) 0%,
-      rgba(247, 248, 251, 0.68) 100%
+      180deg,
+      rgba(255, 255, 255, 0.92) 0%,
+      rgba(250, 251, 253, 0.82) 100%
     );
-    border-color: rgba(255, 255, 255, 0.94);
+    border-color: rgba(15, 23, 42, 0.16);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.98),
+      0 2px 6px rgba(15, 23, 42, 0.06),
+      0 6px 16px -6px rgba(15, 23, 42, 0.11);
   }
 
-  .wp-glass-select-trigger:hover:not(:disabled) .wp-glass-select-chevron {
-    color: #1f242d;
+  .wp-select.wp-glass-select-trigger:hover:not(:disabled) .wp-glass-select-chevron {
+    color: #16181d;
   }
 }
 
-.wp-glass-select-trigger:active:not(:disabled) {
-  transform: scale(0.99);
+.wp-select.wp-glass-select-trigger:active:not(:disabled) {
+  transform: scale(0.985);
 }
 
-.wp-glass-select-trigger:focus:not(:focus-visible) {
-  border-color: rgba(255, 255, 255, 0.94);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.98),
-    0 0 0 1px rgba(217, 45, 32, 0.16),
-    0 2px 4px rgba(15, 23, 42, 0.045),
-    0 6px 16px -3px rgba(15, 23, 42, 0.08);
-}
-
-.wp-glass-select-trigger.is-open {
+.wp-select.wp-glass-select-trigger:focus:not(:focus-visible) {
   background: linear-gradient(
-    170deg,
-    rgba(255, 255, 255, 0.90) 0%,
-    rgba(248, 249, 252, 0.78) 100%
+    180deg,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(250, 251, 253, 0.86) 100%
   );
-  border-color: rgba(255, 255, 255, 0.96);
+  border-color: rgba(15, 23, 42, 0.18);
   box-shadow:
     inset 0 1px 0 #ffffff,
-    0 0 0 1px rgba(217, 45, 32, 0.18),
-    0 2px 5px rgba(15, 23, 42, 0.05),
-    0 8px 20px -4px rgba(15, 23, 42, 0.09);
+    0 1px 3px rgba(15, 23, 42, 0.06),
+    0 6px 16px -4px rgba(15, 23, 42, 0.10);
 }
 
-.wp-glass-select-trigger.is-invalid {
+.wp-select.wp-glass-select-trigger.is-open {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(250, 251, 253, 0.90) 100%
+  );
+  border-color: rgba(15, 23, 42, 0.22);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 0 0 3px rgba(15, 23, 42, 0.055),
+    0 2px 6px rgba(15, 23, 42, 0.06),
+    0 10px 22px -8px rgba(15, 23, 42, 0.14);
+}
+
+.wp-select.wp-glass-select-trigger.is-invalid {
   border-color: rgba(217, 45, 32, 0.55);
 }
 
-.wp-glass-select-trigger:disabled {
-  opacity: 0.55;
+.wp-select.wp-glass-select-trigger:disabled {
+  opacity: 0.52;
   cursor: not-allowed;
 }
 
@@ -3061,154 +3063,126 @@
 }
 
 .wp-glass-select-text.is-placeholder {
-  color: #6b7280;
+  color: #6e7480;
   font-weight: 400;
 }
 
 .wp-glass-select-chevron {
   flex-shrink: 0;
-  color: #606775;
+  color: #6e7480;
   transition:
-    transform 340ms var(--ss-ease-gentle) 30ms,
-    color var(--ss-dur-micro) ease;
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 160ms ease;
 }
 
 .wp-glass-select-trigger.is-open .wp-glass-select-chevron {
   transform: rotate(180deg);
-  color: var(--ss-dd-red);
+  color: #16181d;
 }
 
-.ss-dark .wp-glass-select-trigger {
-  --ss-dd-red: #ff5a52;
-  --ss-dd-red-soft: rgba(255, 90, 82, 0.22);
-  color: #f3f5f9;
+.ss-dark .wp-select.wp-glass-select-trigger {
+  color: #f3f5f8;
   background: linear-gradient(
-    170deg,
-    rgba(48, 52, 60, 0.68) 0%,
-    rgba(29, 32, 39, 0.58) 100%
+    180deg,
+    rgba(52, 56, 65, 0.72) 0%,
+    rgba(34, 37, 44, 0.66) 100%
   );
-  border-color: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.14);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.24),
-    inset 0 8px 12px -9px rgba(255, 255, 255, 0.14),
-    inset 0 -5px 7px rgba(0, 0, 0, 0.24),
-    inset 0 -10px 12px rgba(0, 0, 0, 0.16),
-    0 0 0 0.5px rgba(0, 0, 0, 0.28),
-    0 1px 1px rgba(0, 0, 0, 0.16),
-    0 2px 1.5px rgba(0, 0, 0, 0.20),
-    0 5px 3px rgba(0, 0, 0, 0.18),
-    0 10px 6px rgba(0, 0, 0, 0.16);
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.24),
+    0 1px 2px rgba(0, 0, 0, 0.24),
+    0 6px 14px -6px rgba(0, 0, 0, 0.42);
 }
 
 @media (hover: hover) {
-  .ss-dark .wp-glass-select-trigger:hover:not(:disabled) {
+  .ss-dark .wp-select.wp-glass-select-trigger:hover:not(:disabled) {
     background: linear-gradient(
-      170deg,
-      rgba(56, 61, 70, 0.76) 0%,
-      rgba(35, 38, 46, 0.66) 100%
+      180deg,
+      rgba(62, 66, 77, 0.80) 0%,
+      rgba(42, 46, 54, 0.74) 100%
     );
-    border-color: rgba(255, 255, 255, 0.26);
+    border-color: rgba(255, 255, 255, 0.22);
   }
 
-  .ss-dark .wp-glass-select-trigger:hover:not(:disabled) .wp-glass-select-chevron {
-    color: #e5e8ef;
+  .ss-dark .wp-select.wp-glass-select-trigger:hover:not(:disabled) .wp-glass-select-chevron {
+    color: #ffffff;
   }
 }
 
-.ss-dark .wp-glass-select-trigger:focus:not(:focus-visible),
-.ss-dark .wp-glass-select-trigger.is-open {
+.ss-dark .wp-select.wp-glass-select-trigger:focus:not(:focus-visible),
+.ss-dark .wp-select.wp-glass-select-trigger.is-open {
   background: linear-gradient(
-    170deg,
-    rgba(58, 63, 73, 0.84) 0%,
-    rgba(36, 40, 48, 0.78) 100%
+    180deg,
+    rgba(66, 71, 82, 0.86) 0%,
+    rgba(44, 48, 56, 0.82) 100%
   );
-  border-color: rgba(255, 255, 255, 0.30);
+  border-color: rgba(255, 255, 255, 0.28);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.26),
-    0 0 0 1px rgba(255, 90, 82, 0.28),
-    0 6px 18px -4px rgba(0, 0, 0, 0.36);
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 0 0 3px rgba(255, 255, 255, 0.08),
+    0 8px 22px -6px rgba(0, 0, 0, 0.48);
 }
 
 .ss-dark .wp-glass-select-text.is-placeholder {
-  color: #9ca3b0;
+  color: #9ba2b0;
 }
 
 .ss-dark .wp-glass-select-chevron {
-  color: #9ca3b0;
+  color: #a2a9b6;
 }
 
-/* Floating portaled frosted-glass menu panel */
+.ss-dark .wp-glass-select-trigger.is-open .wp-glass-select-chevron {
+  color: #f3f5f8;
+}
+
+/* Floating portaled Apple frosted-glass menu panel (outer 16px - pad 5px = inner 11px) */
 .wp-dropdown-menu {
-  --ss-dd-red: #d92d20;
   position: fixed;
   z-index: 120;
-  padding: 7px;
-  border-radius: 26px;
+  padding: 5px;
+  border-radius: 16px;
   overflow: hidden;
   isolation: isolate;
-  background: linear-gradient(
-    168deg,
-    rgba(255, 255, 255, 0.88) 0%,
-    rgba(248, 249, 251, 0.78) 56%,
-    rgba(241, 243, 246, 0.82) 100%
-  );
-  backdrop-filter: blur(24px) saturate(185%) brightness(1.03);
-  -webkit-backdrop-filter: blur(24px) saturate(185%) brightness(1.03);
-  border: 1px solid rgba(255, 255, 255, 0.90);
+  background: rgba(252, 252, 254, 0.90);
+  backdrop-filter: blur(28px) saturate(195%) brightness(1.03);
+  -webkit-backdrop-filter: blur(28px) saturate(195%) brightness(1.03);
+  border: 0.5px solid rgba(15, 23, 42, 0.11);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.34),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.42),
-    inset 0 -14px 18px 0 rgba(100, 108, 122, 0.085),
-    inset 0 -24px 24px 0 rgba(100, 108, 122, 0.06),
-    inset 0 -46px 30px 0 rgba(100, 108, 122, 0.035),
-    0 0 0 0.5px rgba(17, 24, 39, 0.08),
-    0 2px 1px rgba(15, 23, 42, 0.05),
-    0 4px 2px rgba(15, 23, 42, 0.07),
-    0 8px 4px rgba(15, 23, 42, 0.075),
-    0 16px 8px rgba(15, 23, 42, 0.08),
-    0 32px 16px rgba(15, 23, 42, 0.09);
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.45),
+    0 0 0 0.5px rgba(15, 23, 42, 0.05),
+    0 4px 12px rgba(15, 23, 42, 0.08),
+    0 16px 38px -6px rgba(15, 23, 42, 0.18),
+    0 32px 64px -16px rgba(15, 23, 42, 0.14);
 }
 
 .wp-dropdown-menu::before {
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.48) 0%,
-    rgba(255, 255, 255, 0.09) 28%,
-    transparent 56%
+    rgba(255, 255, 255, 0.44) 0%,
+    rgba(255, 255, 255, 0.08) 24%,
+    transparent 52%
   );
 }
 
 .ss-dark .wp-dropdown-menu {
-  --ss-dd-red: #ff5a52;
-  background: linear-gradient(
-    168deg,
-    rgba(46, 50, 59, 0.88) 0%,
-    rgba(30, 33, 40, 0.84) 56%,
-    rgba(24, 27, 33, 0.90) 100%
-  );
-  border-color: rgba(255, 255, 255, 0.20);
+  background: rgba(34, 37, 44, 0.92);
+  border-color: rgba(255, 255, 255, 0.15);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.30),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
-    inset 0 -14px 18px 0 rgba(0, 0, 0, 0.28),
-    inset 0 -24px 24px 0 rgba(0, 0, 0, 0.20),
-    inset 0 -46px 30px 0 rgba(0, 0, 0, 0.12),
-    0 0 0 0.5px rgba(0, 0, 0, 0.48),
-    0 2px 1px rgba(0, 0, 0, 0.18),
-    0 4px 2px rgba(0, 0, 0, 0.22),
-    0 8px 4px rgba(0, 0, 0, 0.24),
-    0 16px 8px rgba(0, 0, 0, 0.26),
-    0 32px 16px rgba(0, 0, 0, 0.32);
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.07),
+    0 0 0 0.5px rgba(0, 0, 0, 0.55),
+    0 6px 16px rgba(0, 0, 0, 0.34),
+    0 20px 44px -6px rgba(0, 0, 0, 0.52);
 }
 
 .ss-dark .wp-dropdown-menu::before {
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.14) 0%,
-    rgba(255, 255, 255, 0.03) 26%,
-    transparent 52%
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.025) 22%,
+    transparent 48%
   );
 }
 
@@ -3217,13 +3191,13 @@
   z-index: 3;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
 .wp-dropdown-list::-webkit-scrollbar {
-  width: 8px;
+  width: 6px;
 }
 
 .wp-dropdown-list::-webkit-scrollbar-button,
@@ -3235,36 +3209,36 @@
 
 .wp-dropdown-list::-webkit-scrollbar-track {
   background: transparent;
-  margin: 10px 0;
+  margin: 6px 0;
 }
 
 .wp-dropdown-list::-webkit-scrollbar-thumb {
   border-radius: 999px;
-  border: 2px solid transparent;
+  border: 1.5px solid transparent;
   background-clip: padding-box;
-  background-color: rgba(14, 14, 18, 0.24);
+  background-color: rgba(15, 23, 42, 0.20);
 }
 
 .wp-dropdown-list::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(14, 14, 18, 0.44);
+  background-color: rgba(15, 23, 42, 0.38);
 }
 
 .ss-dark .wp-dropdown-list::-webkit-scrollbar-thumb {
-  background-color: rgba(255, 255, 255, 0.24);
+  background-color: rgba(255, 255, 255, 0.22);
 }
 
 .ss-dark .wp-dropdown-list::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(255, 255, 255, 0.44);
+  background-color: rgba(255, 255, 255, 0.42);
 }
 
 @supports not selector(::-webkit-scrollbar) {
   .wp-dropdown-list {
     scrollbar-width: thin;
-    scrollbar-color: rgba(14, 14, 18, 0.28) transparent;
+    scrollbar-color: rgba(15, 23, 42, 0.22) transparent;
   }
 
   .ss-dark .wp-dropdown-list {
-    scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+    scrollbar-color: rgba(255, 255, 255, 0.24) transparent;
   }
 }
 
@@ -3279,91 +3253,66 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  min-height: 38px;
-  padding: 7px 12px 7px 14px;
-  border: 1px solid transparent;
-  border-radius: 18px;
+  min-height: 34px;
+  padding: 6px 10px 6px 11px;
+  border: none;
+  border-radius: 11px;
   background: transparent;
-  color: #1a1d24;
-  font-size: 0.875rem;
-  font-weight: 500;
+  color: #1c1e24;
+  font-size: 0.855rem;
+  font-weight: 450;
+  letter-spacing: -0.008em;
   line-height: 1.3;
   text-align: left;
   cursor: pointer;
   transition:
-    background-color var(--ss-dur-micro) ease,
-    border-color var(--ss-dur-micro) ease,
-    color var(--ss-dur-micro) ease;
+    background-color 110ms ease,
+    color 110ms ease;
 }
 
 .wp-dropdown-option[data-highlighted="true"] {
-  background: rgba(17, 24, 39, 0.055);
-  color: #111318;
+  background: rgba(15, 23, 42, 0.065);
+  color: #0f1115;
 }
 
 .wp-dropdown-option.is-selected {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.78) 0%,
-    rgba(254, 244, 243, 0.68) 100%
-  );
-  border-color: rgba(217, 45, 32, 0.16);
-  color: #111318;
+  color: #0f1115;
   font-weight: 600;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    0 1px 3px rgba(15, 23, 42, 0.04);
 }
 
 .wp-dropdown-option.is-selected[data-highlighted="true"] {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.90) 0%,
-    rgba(254, 238, 236, 0.80) 100%
-  );
-  border-color: rgba(217, 45, 32, 0.24);
+  background: rgba(15, 23, 42, 0.08);
+  color: #0f1115;
 }
 
 .wp-dropdown-option:disabled {
-  opacity: 0.45;
+  opacity: 0.42;
   cursor: not-allowed;
 }
 
 .ss-dark .wp-dropdown-option {
-  color: #e6e9ef;
+  color: rgba(242, 244, 248, 0.88);
 }
 
 .ss-dark .wp-dropdown-option[data-highlighted="true"] {
-  background: rgba(255, 255, 255, 0.085);
+  background: rgba(255, 255, 255, 0.12);
   color: #ffffff;
 }
 
 .ss-dark .wp-dropdown-option.is-selected {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.13) 0%,
-    rgba(255, 90, 82, 0.12) 100%
-  );
-  border-color: rgba(255, 90, 82, 0.28);
   color: #ffffff;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 1px 3px rgba(0, 0, 0, 0.18);
+  font-weight: 600;
 }
 
 .ss-dark .wp-dropdown-option.is-selected[data-highlighted="true"] {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.18) 0%,
-    rgba(255, 90, 82, 0.16) 100%
-  );
-  border-color: rgba(255, 90, 82, 0.36);
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
 }
 
 .wp-dropdown-option-main {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   min-width: 0;
   flex: 1;
 }
@@ -3381,7 +3330,11 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  color: var(--ss-dd-red);
+  color: #16181d;
+}
+
+.ss-dark .wp-dropdown-check {
+  color: #ffffff;
 }
 
 .wp-dropdown-dot {
@@ -3392,8 +3345,8 @@
 }
 
 .wp-dropdown-dot--red {
-  background: #d92d20;
-  box-shadow: 0 0 0 2px rgba(217, 45, 32, 0.14);
+  background: #e5484d;
+  box-shadow: 0 0 0 2px rgba(229, 72, 77, 0.16);
 }
 
 .wp-dropdown-dot--gray {
@@ -3405,8 +3358,8 @@
 }
 
 .ss-dark .wp-dropdown-dot--red {
-  background: #ff5a52;
-  box-shadow: 0 0 0 2px rgba(255, 90, 82, 0.22);
+  background: #ff6369;
+  box-shadow: 0 0 0 2px rgba(255, 99, 105, 0.22);
 }
 
 .ss-dark .wp-dropdown-dot--gray {
@@ -3419,12 +3372,12 @@
 
 .wp-dropdown-divider {
   height: 1px;
-  margin: 4px 8px;
-  background: rgba(17, 24, 39, 0.08);
+  margin: 4px 10px;
+  background: rgba(15, 23, 42, 0.08);
 }
 
 .ss-dark .wp-dropdown-divider {
-  background: rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.10);
 }
 
 .wp-textarea {
@@ -4236,42 +4189,41 @@
 }
 
 /*
- * Recessed Liquid Glass Search Input (Tier C — no redundant nested backdrop-filter or shadow transition)
+ * From Uiverse.io by Praashoo7 - https://uiverse.io/Praashoo7/tame-sloth-39
+ * MIT License, Copyright (c) Praashoo7 (Prashant)
  */
 .wp-uiverse-search {
-  border: 1px solid var(--ss-glass-edge-interactive);
-  border-radius: var(--wp-radius-md);
-  padding: 0.68em 1.15em;
-  background: var(--wp-glass-specular), rgba(255, 252, 246, 0.28);
-  box-shadow: var(--wp-shadow-glass-recessed);
-  transition:
-    transform var(--ss-dur-ui) var(--ss-ease-smooth),
-    background-color var(--ss-dur-ui) ease,
-    border-color var(--ss-dur-ui) ease;
-  color: var(--wp-ink);
+  border: none;
+  outline: none;
+  border-radius: 15px;
+  padding: 1em;
+  background-color: #ccc;
+  box-shadow: inset 2px 5px 10px rgba(0, 0, 0, 0.3);
+  transition: 300ms ease-in-out;
+  color: #1a1a1a;
   font-size: 0.875rem;
   min-width: 0;
-}
-
-.ss-dark .wp-uiverse-search {
-  background: var(--wp-glass-specular), rgba(14, 19, 30, 0.46);
-  border-color: var(--ss-glass-edge-interactive);
+  box-sizing: border-box;
 }
 
 .wp-uiverse-search::placeholder {
-  color: var(--wp-ink-muted);
-  opacity: 0.84;
+  color: #4f4f4f;
+  opacity: 1;
 }
 
 .wp-uiverse-search:focus {
-  background: var(--wp-glass-specular), rgba(255, 253, 249, 0.60);
-  border-color: var(--wp-cobalt);
-  transform: scale(1.015);
+  outline: none;
+  background-color: white;
+  transform: scale(1.05);
+  box-shadow:
+    13px 13px 100px #969696,
+    -13px -13px 100px #ffffff;
+  position: relative;
+  z-index: 2;
 }
 
-.ss-dark .wp-uiverse-search:focus {
-  background: var(--wp-glass-specular), rgba(28, 36, 54, 0.72);
-  border-color: var(--wp-cobalt);
+.wp-uiverse-search:focus-visible {
+  outline: none;
 }
 
 .wp-uiverse-search--topbar {
@@ -4384,8 +4336,8 @@
 
 /* Keep curved-edge SVG refraction while frosting floating dropdown menus for crisp readability */
 .wp-dropdown-menu.is-refracting {
-  backdrop-filter: var(--lg-filter, url(#glass-refraction)) blur(16px) saturate(185%) brightness(1.02);
-  -webkit-backdrop-filter: var(--lg-filter, url(#glass-refraction)) blur(16px) saturate(185%) brightness(1.02);
+  backdrop-filter: var(--lg-filter, url(#glass-refraction)) blur(28px) saturate(195%) brightness(1.03);
+  -webkit-backdrop-filter: var(--lg-filter, url(#glass-refraction)) blur(28px) saturate(195%) brightness(1.03);
 }
 
 /* Opt-in Optical QA Test Harness (only mounted when ?glass-test=1 is present) */
@@ -6444,22 +6396,7 @@
 
 /* Notebook-heading source selector in Recall & Revision. */
 .ss-recall-topic-select {
-  min-height: 46px;
-  padding: 10px 42px 10px 13px;
-  border: 1px solid var(--wp-border, rgba(95,91,78,.18));
-  border-radius: 13px;
-  background-color: var(--wp-surface, rgba(255,255,255,.82));
-  color: var(--wp-ink, #303438);
-  font: 550 .86rem/1.35 var(--wp-font-ui, sans-serif);
-  cursor: pointer;
-}
-.ss-recall-topic-select:focus-visible {
-  outline: 2px solid rgba(75,126,153,.55);
-  outline-offset: 2px;
-}
-.ss-recall-topic-select option {
-  color: #303438;
-  background: #fffdf7;
+  min-height: 44px;
 }
 .ss-recall-topic-hint {
   color: var(--wp-ink-muted, #77766f);
@@ -6613,7 +6550,7 @@
 }
 
 /* Preserve an unmistakable keyboard focus indicator above all softened edges. */
-:is(button, a, input, select, textarea, [tabindex]):focus-visible {
+:is(button, a, input:not(.wp-uiverse-search), select, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--wp-cobalt);
   outline-offset: 3px;
 }

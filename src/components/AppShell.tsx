@@ -1,5 +1,4 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { createPortal } from "react-dom";
 import {
   BarChart3,
   BookOpen,
@@ -17,13 +16,23 @@ import {
   X,
   Zap,
 } from "@/components/AppleIcons";
-import { useEffect, useMemo, useRef, useState, type ReactNode, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import {
+  ACHIEVEMENT_PREVIEW_EVENT,
+  AchievementReveal,
+  getAchievementHoldDuration,
+  getShowcaseStepDuration,
+  type AchievementPreviewEventDetail,
+} from "@/components/AchievementReveal";
 import { BrandLogo } from "@/components/BrandLogo";
 import { GlassCoat } from "@/components/GlassCoat";
 import { APPLE_SPRING_SNAPPY, BACKDROP_TRANSITION, FluidSheet } from "@/components/MotionPrimitives";
+import { RankEmblem } from "@/components/RankEmblem";
 import { SearchInput } from "@/components/SearchInput";
+import { XPNotifications } from "@/components/XPNotifications";
 import { useWorkspace } from "@/context/WorkspaceContext";
+import { ACHIEVEMENT_DEFINITIONS } from "@/utils/achievements";
 import type { EvaluatedAchievement } from "@/types/study";
 import "./AchievementNotifications.css";
 
@@ -81,6 +90,11 @@ export function AppShell({ children }: { children: ReactNode }) {
     hasAnyModalOpen,
     snapshot,
     achievements,
+    xpLevel,
+    xpToasts,
+    pendingLevelUp,
+    dismissXPToast,
+    dismissLevelUp,
   } = useWorkspace();
 
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
@@ -102,7 +116,80 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [celebrationOpen, setCelebrationOpen] = useState(false);
   const celebrationClosingRef = useRef(false);
   const [achievementToast, setAchievementToast] = useState<EvaluatedAchievement | null>(null);
+  const [previewAchievement, setPreviewAchievement] = useState<EvaluatedAchievement | null>(null);
+  const [previewSoundEnabled, setPreviewSoundEnabled] = useState(true);
+  const [previewShowcase, setPreviewShowcase] = useState(false);
+  const [previewReplayKey, setPreviewReplayKey] = useState(0);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const activeUnlock = pendingUnlocks[0] ?? null;
+
+  const SHOWCASE_ORDER = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "Secret"] as const;
+
+  const toPreviewEntity = (achievementId: string): EvaluatedAchievement | null => {
+    const def = ACHIEVEMENT_DEFINITIONS.find((item) => item.id === achievementId);
+    if (!def) return null;
+    const live = achievements.find((item) => item.id === achievementId);
+    return {
+      ...def,
+      earned: live?.earned ?? true,
+      unlockedAt: live?.unlockedAt ?? new Date().toISOString(),
+      current: live?.current ?? def.target,
+    };
+  };
+
+  useEffect(() => {
+    const onPreview = (event: Event) => {
+      const detail = (event as CustomEvent<AchievementPreviewEventDetail>).detail;
+      if (!detail?.achievementId) return;
+      const entity = toPreviewEntity(detail.achievementId);
+      if (!entity) return;
+      setAchievementToast(null);
+      setPreviewSoundEnabled(detail.soundEnabled ?? snapshot.preferences.soundEffects);
+      setPreviewShowcase(Boolean(detail.showcase));
+      setPreviewAchievement(entity);
+      setPreviewReplayKey((value) => value + 1);
+      setPreviewOpen(true);
+    };
+    window.addEventListener(ACHIEVEMENT_PREVIEW_EVENT, onPreview);
+    return () => window.removeEventListener(ACHIEVEMENT_PREVIEW_EVENT, onPreview);
+  }, [achievements, snapshot.preferences.soundEffects]);
+
+  // Smooth auto-showcase cycling through all 7 rarity tiers with per-tier pacing
+  useEffect(() => {
+    if (!previewOpen || !previewShowcase || !previewAchievement) return;
+    const stepMs = getShowcaseStepDuration(previewAchievement.rarity ?? "Common", snapshot.preferences.reducedMotion);
+    const timer = window.setTimeout(() => {
+      const currentTierIdx = SHOWCASE_ORDER.findIndex(
+        (tier) => tier.toLowerCase() === (previewAchievement.rarity ?? "Common").toLowerCase(),
+      );
+      const nextTierIdx = currentTierIdx + 1;
+      if (nextTierIdx >= SHOWCASE_ORDER.length) {
+        setPreviewShowcase(false);
+        return;
+      }
+      const nextDef = ACHIEVEMENT_DEFINITIONS.find((item) => item.rarity === SHOWCASE_ORDER[nextTierIdx]);
+      if (!nextDef) {
+        setPreviewShowcase(false);
+        return;
+      }
+      const nextEntity = toPreviewEntity(nextDef.id);
+      if (!nextEntity) return;
+      setPreviewAchievement(nextEntity);
+      setPreviewReplayKey((value) => value + 1);
+    }, stepMs);
+    return () => window.clearTimeout(timer);
+  }, [previewOpen, previewShowcase, previewAchievement?.id, previewAchievement?.rarity, previewReplayKey, snapshot.preferences.reducedMotion]);
+
+  const stepPreview = (delta: number) => {
+    if (!previewAchievement) return;
+    setPreviewShowcase(false);
+    const idx = ACHIEVEMENT_DEFINITIONS.findIndex((item) => item.id === previewAchievement.id);
+    const nextIdx = (idx + delta + ACHIEVEMENT_DEFINITIONS.length) % ACHIEVEMENT_DEFINITIONS.length;
+    const nextEntity = toPreviewEntity(ACHIEVEMENT_DEFINITIONS[nextIdx].id);
+    if (!nextEntity) return;
+    setPreviewAchievement(nextEntity);
+    setPreviewReplayKey((value) => value + 1);
+  };
 
   useEffect(() => {
     let known: string[] | null = null;
@@ -133,10 +220,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [achievementToast]);
 
   useEffect(() => {
-    if (!celebrationOpen || !activeUnlock) return;
-    const timer = window.setTimeout(() => closeAchievementCelebration(), snapshot.preferences.reducedMotion ? 1500 : 8200);
+    if (!celebrationOpen || !activeUnlock || previewOpen) return;
+    const holdMs = getAchievementHoldDuration(activeUnlock.rarity ?? "Common", snapshot.preferences.reducedMotion);
+    const timer = window.setTimeout(() => closeAchievementCelebration(), holdMs);
     return () => window.clearTimeout(timer);
-  }, [celebrationOpen, activeUnlock?.id, snapshot.preferences.reducedMotion]);
+  }, [celebrationOpen, activeUnlock?.id, activeUnlock?.rarity, previewOpen, snapshot.preferences.reducedMotion]);
 
   const openAchievementCelebration = () => {
     setAchievementToast(null);
@@ -371,6 +459,27 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             )}
 
+            <Link
+              to="/goals#progression"
+              className="ss-xp-capsule"
+              aria-label={`Level ${xpLevel.level} ${xpLevel.rank.label}, ${xpLevel.totalXP} Study XP. View progression.`}
+              title={`Level ${xpLevel.level} · ${xpLevel.rank.label} · ${xpLevel.totalXP.toLocaleString()} XP`}
+            >
+              <RankEmblem rankId={xpLevel.rank.id} accent={xpLevel.rank.accent} size={24} />
+              <span className="ss-xp-capsule-body">
+                <span className="ss-xp-capsule-row">
+                  <strong className="wp-tabular">Lv {xpLevel.level}</strong>
+                  <span className="ss-xp-capsule-xp wp-tabular">{xpLevel.totalXP.toLocaleString()} XP</span>
+                </span>
+                <span className="ss-xp-capsule-track" aria-hidden="true">
+                  <span
+                    className="ss-xp-capsule-fill"
+                    style={{ width: `${Math.min(100, xpLevel.progressPercent)}%` }}
+                  />
+                </span>
+              </span>
+            </Link>
+
             <SearchInput
               ref={topbarSearchRef}
               variant="topbar"
@@ -542,44 +651,44 @@ export function AppShell({ children }: { children: ReactNode }) {
         )}
       </AnimatePresence>
 
-      {createPortal(
-        <AnimatePresence onExitComplete={finishAchievementCelebration}>
-          {celebrationOpen && activeUnlock && (
-            <motion.div
-              key={activeUnlock.id}
-              className={`ss-achievement-reveal rarity-${(activeUnlock.rarity ?? "Common").toLowerCase()}`}
-              initial={{ opacity: 0, scale: 1.015 }}
-              animate={{ opacity: 1, scale: 1, transition: { duration: snapshot.preferences.reducedMotion ? .12 : .55, ease: [0.16, 1, 0.3, 1] } }}
-              exit={{ opacity: 0, scale: 1.025, transition: { duration: snapshot.preferences.reducedMotion ? .12 : .9, ease: [0.7, 0, 0.2, 1] } }}
-              role="dialog"
-              aria-modal="true"
-              aria-label={`Achievement unlocked: ${activeUnlock.title}`}
-            >
-              <motion.div className="ss-achievement-reveal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: .7 } }} />
-              <button className="ss-achievement-reveal-close" type="button" aria-label="Close achievement reveal" onClick={closeAchievementCelebration}>×</button>
-              <div className="ss-achievement-reveal-stage">
-                <motion.div className="ss-achievement-reveal-aura"
-                  initial={snapshot.preferences.reducedMotion ? { opacity: 0 } : { opacity: 0, scale: .25, filter: "blur(42px)" }}
-                  animate={snapshot.preferences.reducedMotion ? { opacity: .45 } : { opacity: [.18, .72, .42, .82, .35], scale: [.72, 1.08, .94, 1.18, 1.42], filter: ["blur(42px)", "blur(20px)", "blur(28px)", "blur(18px)", "blur(34px)"] }}
-                  exit={snapshot.preferences.reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 2.4, filter: "blur(48px)", transition: { duration: .82, ease: "easeOut" } }}
-                  transition={{ duration: 7.1, ease: "easeInOut" }} />
-                {!snapshot.preferences.reducedMotion && <>
-                  <motion.div className="ss-achievement-reveal-ring ring-a" initial={{ opacity: 0, scale: .3 }} animate={{ opacity: [0, .8, 0], scale: [.3, 1.45, 2.05] }} transition={{ duration: 2.2, ease: "easeOut" }} exit={{ opacity: 0, scale: 2.4, transition: { duration: .6 } }} />
-                  <motion.div className="ss-achievement-reveal-ring ring-b" initial={{ opacity: 0, scale: .3 }} animate={{ opacity: [0, .55, 0], scale: [.3, 1.8, 2.4] }} transition={{ duration: 2.8, delay: .45, ease: "easeOut" }} exit={{ opacity: 0, scale: 2.7, transition: { duration: .7 } }} />
-                  <motion.div className="ss-achievement-reveal-orbit" animate={{ rotate: 360 }} exit={{ opacity: 0, scale: 1.55, transition: { duration: .55 } }} transition={{ duration: 18, repeat: Infinity, ease: "linear" }}>{Array.from({ length: 16 }, (_, index) => <i key={index} style={{ "--particle-index": index } as CSSProperties} />)}</motion.div>
-                </>}
-                <motion.div className="ss-achievement-reveal-crest" initial={snapshot.preferences.reducedMotion ? { opacity: 0 } : { opacity: 0, scale: .25, rotateY: -115, y: 32 }} animate={{ opacity: 1, scale: 1, rotateY: 0, y: 0 }} exit={snapshot.preferences.reducedMotion ? { opacity: 0 } : { opacity: 0, scale: .42, rotateY: 45, y: -28, filter: "blur(16px)", transition: { duration: .62, ease: [0.7, 0, 0.84, 0] } }} transition={{ delay: snapshot.preferences.reducedMotion ? 0 : .35, duration: snapshot.preferences.reducedMotion ? .15 : 1.15, ease: [0.16, 1, 0.3, 1] }}><span>✦</span></motion.div>
-                <motion.span className="ss-achievement-reveal-kicker" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12, filter: "blur(8px)", transition: { duration: .35 } }} transition={{ delay: snapshot.preferences.reducedMotion ? 0 : .85, duration: .5 }}>A NEW MILESTONE</motion.span>
-                <motion.h2 initial={{ opacity: 0, y: 18, filter: "blur(8px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -16, filter: "blur(12px)", transition: { duration: .42 } }} transition={{ delay: snapshot.preferences.reducedMotion ? 0 : 1.08, duration: .7, ease: [0.16, 1, .3, 1] }}>{activeUnlock.title}</motion.h2>
-                <motion.span className="ss-achievement-reveal-rarity" initial={{ opacity: 0, letterSpacing: ".5em" }} animate={{ opacity: 1, letterSpacing: ".24em" }} exit={{ opacity: 0, filter: "blur(8px)" }} transition={{ delay: snapshot.preferences.reducedMotion ? 0 : 1.42, duration: .7 }}>{activeUnlock.rarity}</motion.span>
-                <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, y: 8, filter: "blur(8px)" }} transition={{ delay: snapshot.preferences.reducedMotion ? 0 : 1.75, duration: .65 }}>{activeUnlock.description}</motion.p>
-                <motion.span className="ss-achievement-reveal-earned" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, y: 6 }} transition={{ delay: snapshot.preferences.reducedMotion ? 0 : 2.05, duration: .5 }}>Earned through your own effort</motion.span>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>,
-        document.body,
-      )}
+      <AchievementReveal
+        achievement={previewOpen ? previewAchievement : activeUnlock}
+        open={previewOpen || (celebrationOpen && Boolean(activeUnlock))}
+        reducedMotion={snapshot.preferences.reducedMotion}
+        soundEnabled={previewOpen ? previewSoundEnabled : snapshot.preferences.soundEffects}
+        previewMode={previewOpen}
+        showcaseActive={previewOpen && previewShowcase}
+        replayKey={previewOpen ? previewReplayKey : 0}
+        onClose={() => {
+          if (previewOpen) {
+            setPreviewShowcase(false);
+            setPreviewOpen(false);
+          } else {
+            closeAchievementCelebration();
+          }
+        }}
+        onExitComplete={() => {
+          if (!previewOpen) finishAchievementCelebration();
+        }}
+        onPreviewPrev={() => stepPreview(-1)}
+        onPreviewNext={() => stepPreview(1)}
+        onPreviewReplay={() => {
+          setPreviewShowcase(false);
+          setPreviewReplayKey((value) => value + 1);
+        }}
+        onToggleShowcase={() => setPreviewShowcase((on) => !on)}
+      />
+
+      <XPNotifications
+        toasts={xpToasts}
+        levelUp={pendingLevelUp}
+        xpLevel={xpLevel}
+        reducedMotion={snapshot.preferences.reducedMotion}
+        suppressLevelUpModal={previewOpen || (celebrationOpen && Boolean(activeUnlock))}
+        onDismissToast={dismissXPToast}
+        onDismissLevelUp={dismissLevelUp}
+        onOpenProgression={() => navigate("/goals#progression")}
+      />
     </div>
   );
 }

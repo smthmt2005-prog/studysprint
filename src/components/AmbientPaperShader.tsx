@@ -99,19 +99,26 @@ export const AmbientPaperShader = memo(function AmbientPaperShader({
       mount.setSpeed(speed);
       mount.updateCurrentSpeed();
     };
+    let revealOpen = false;
     const ensureRunning = () => {
-      if (document.visibilityState === "visible") setWaveSpeed(TARGET_WAVE_SPEED);
+      if (document.visibilityState === "visible" && !revealOpen) setWaveSpeed(TARGET_WAVE_SPEED);
     };
     const t1 = window.setTimeout(ensureRunning, 120);
     const t2 = window.setTimeout(ensureRunning, 600);
     const onVisibility = () => {
-      setWaveSpeed(document.visibilityState === "visible" ? TARGET_WAVE_SPEED : 0);
+      setWaveSpeed(document.visibilityState === "visible" && !revealOpen ? TARGET_WAVE_SPEED : 0);
+    };
+    const onRevealState = (event: Event) => {
+      revealOpen = Boolean((event as CustomEvent<{ open?: boolean }>).detail?.open);
+      setWaveSpeed(!revealOpen && document.visibilityState === "visible" ? TARGET_WAVE_SPEED : 0);
     };
     document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("studysprint:reveal-state", onRevealState);
     return () => {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
       document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("studysprint:reveal-state", onRevealState);
     };
   }, [hasWebGL, shouldAnimate, dark]);
 
