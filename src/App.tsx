@@ -128,7 +128,7 @@ function StudySprintShell() {
               <AppShell>
                 <Suspense
                   fallback={
-                    <div className="wp-card ss-route-loader">
+                    <div className="wp-card ss-route-loader" role="status" aria-live="polite">
                       <BookLoader size="md" label="Loading view…" />
                     </div>
                   }
