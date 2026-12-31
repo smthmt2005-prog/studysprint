@@ -7940,3 +7940,51 @@ body {
   .ss-book-loader-stage::before, .ss-book-loader-stage::after { opacity: 0.55; }
   .ss-book-loader-book { transform: translateZ(0); }
 }
+
+/* Final mobile fallback: no animated page flips or moving nav indicator. */
+@media (max-width: 960px) {
+  .wp-mobile-tab-pill {
+    animation: none !important;
+    transition: none !important;
+  }
+  .wp-mobile-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background: rgba(20, 18, 16, 0.38);
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+  }
+  .wp-mobile-drawer {
+    width: 100%;
+    max-width: 620px;
+    max-height: min(78dvh, 640px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    box-sizing: border-box;
+    padding: 14px 18px calc(20px + env(safe-area-inset-bottom));
+    border-radius: 26px 26px 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    pointer-events: auto;
+  }
+  .wp-mobile-drawer .wp-nav-link {
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    touch-action: manipulation;
+  }
+}
+@media (max-width: 700px) {
+  .ss-book-loader-pages { display: none !important; }
+  .ss-book-loader-stage { transform: none !important; }
+  .ss-book-loader-frame { width: 200px !important; height: 140px !important; }
+}
