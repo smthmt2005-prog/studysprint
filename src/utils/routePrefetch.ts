@@ -32,6 +32,19 @@ export function prefetchRoute(path: string): void {
 /** Gently warms secondary route chunks after initial idle paint without competing with clicks. */
 export function scheduleIdleRoutePrefetch(): () => void {
   if (typeof window === "undefined") return () => {};
+
+  // Avoid warming every route on data-saving or very slow mobile connections.
+  const connection = (navigator as Navigator & {
+    connection?: { saveData?: boolean; effectiveType?: string };
+  }).connection;
+  if (
+    connection?.saveData ||
+    connection?.effectiveType === "slow-2g" ||
+    connection?.effectiveType === "2g"
+  ) {
+    return () => {};
+  }
+
   const routes = Object.keys(routeLoaders) as PrefetchableRoute[];
   let cancelled = false;
   let timerId: number | null = null;
