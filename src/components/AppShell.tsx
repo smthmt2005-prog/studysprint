@@ -26,7 +26,7 @@ import {
 } from "@/components/AchievementReveal";
 import { BrandLogo } from "@/components/BrandLogo";
 import { GlassCoat } from "@/components/GlassCoat";
-import { APPLE_SPRING_SNAPPY, BACKDROP_TRANSITION, FluidSheet } from "@/components/MotionPrimitives";
+import { APPLE_SPRING_SNAPPY, BACKDROP_TRANSITION } from "@/components/MotionPrimitives";
 import { RankEmblem } from "@/components/RankEmblem";
 import { SearchInput } from "@/components/SearchInput";
 import { XPNotifications } from "@/components/XPNotifications";
@@ -104,6 +104,17 @@ export function AppShell({ children }: { children: ReactNode }) {
   const topbarSearchRef = useRef<HTMLInputElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
+
+  useEffect(() => setMobileMoreOpen(false), [location.pathname]);
+
+  useEffect(() => {
+    if (!mobileMoreOpen) return;
+    const oldOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") setMobileMoreOpen(false); };
+    window.addEventListener("keydown", onKeyDown);
+    return () => { document.body.style.overflow = oldOverflow; window.removeEventListener("keydown", onKeyDown); };
+  }, [mobileMoreOpen]);
 
 
   const dueCount = revisionQueue.overdue.length + revisionQueue.dueToday.length;
@@ -554,75 +565,36 @@ export function AppShell({ children }: { children: ReactNode }) {
         <button
           type="button"
           className={`wp-mobile-tab ${mobileMoreOpen ? "active" : ""}`}
-          style={{ position: "relative", isolation: "isolate" }}
-          onClick={() => setMobileMoreOpen((v) => !v)}
-          aria-expanded={mobileMoreOpen}
-          aria-label="More pages"
-        >
-          {mobileMoreOpen && (
-            <motion.span
-              layoutId="wp-mobile-pill"
-              transition={APPLE_SPRING_SNAPPY}
-              aria-hidden="true"
-              className="wp-mobile-tab-pill"
-            />
-          )}
-          <MoreHorizontal size={20} />
-          <span>More</span>
-        </button>
-      </nav>
-
-      <AnimatePresence>
+          style={{ position: "relative", isolation: "<AnimatePresence>
         {mobileMoreOpen && (
-          <motion.div
-            className="wp-mobile-drawer-backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={BACKDROP_TRANSITION}
-            onClick={() => setMobileMoreOpen(false)}
-          >
-            <FluidSheet
-              open={mobileMoreOpen}
-              onClose={() => setMobileMoreOpen(false)}
-              variant="bottom-drawer"
-              className="wp-mobile-drawer wp-liquid-overlay"
-              ariaLabel="More navigation"
-              reducedMotion={snapshot.preferences.reducedMotion}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  paddingBottom: 6,
-                  borderBottom: "1px solid var(--wp-border)",
-                }}
-              >
-                <strong style={{ fontFamily: "var(--wp-font-display)", fontSize: "1rem" }}>
-                  More in StudySprint
-                </strong>
-                <button
-                  type="button"
-                  className="wp-icon-btn"
-                  onClick={() => setMobileMoreOpen(false)}
-                  aria-label="Close navigation menu"
-                >
-                  <X size={16} />
-                </button>
+          <motion.div className="wp-mobile-drawer-backdrop" role="presentation"
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            transition={snapshot.preferences.reducedMotion ? { duration: 0 } : { duration: 0.18 }}
+            onClick={(event) => { if (event.target === event.currentTarget) setMobileMoreOpen(false); }}>
+            <motion.section className="wp-mobile-drawer wp-liquid-overlay" role="dialog" aria-modal="true" aria-label="More navigation"
+              initial={snapshot.preferences.reducedMotion ? false : { y: 28, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={snapshot.preferences.reducedMotion ? { opacity: 0 } : { y: 24, opacity: 0 }}
+              transition={snapshot.preferences.reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 38 }}
+              onClick={(event) => event.stopPropagation()}>
+              <div className="wp-mobile-drawer-header">
+                <strong>More in StudySprint</strong>
+                <button type="button" className="wp-icon-btn" onClick={() => setMobileMoreOpen(false)} aria-label="Close navigation menu"><X size={16} /></button>
               </div>
               {MOBILE_MORE_ITEMS.map((item) => {
                 const Icon = item.icon;
-                return (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    className={({ isActive }) => `wp-nav-link ${isActive ? "active" : ""}`}
-                    onTouchStart={() => prefetchRoute(item.to)}
-                    onFocus={() => prefetchRoute(item.to)}
-                    onClick={item.to === "/goals" ? openAchievementCelebration : undefined}
-                  >
-                    <span className="wp-nav-link-inner">
+                return <NavLink key={item.to} to={item.to}
+                  className={({ isActive }) => `wp-nav-link ${isActive ? "active" : ""}`}
+                  onTouchStart={() => prefetchRoute(item.to)} onFocus={() => prefetchRoute(item.to)}
+                  onClick={() => { if (item.to === "/goals") openAchievementCelebration(); setMobileMoreOpen(false); }}>
+                  <span className="wp-nav-link-inner"><Icon size={18} /><span>{item.label}</span></span>
+                  {item.to === "/goals" && pendingUnlocks.length > 0 && !celebrationOpen && <span className="ss-achievement-nav-dot" aria-label="New achievement" title="New achievement" />}
+                </NavLink>;
+              })}
+            </motion.section>
+          </motion.div>
+        )}
+      </AnimatePresence>         <span className="wp-nav-link-inner">
                       <Icon size={18} />
                       <span>{item.label}</span>
                     </span>
