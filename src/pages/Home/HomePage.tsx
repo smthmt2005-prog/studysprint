@@ -34,6 +34,8 @@ export function HomePage() {
     weeklyProgress,
     streak,
     subjectSummaries,
+    weakestSubject,
+    alerts,
     nextUsefulStep,
     recentActivity,
     revisionQueue,
@@ -244,6 +246,52 @@ export function HomePage() {
         </div>
       )}
 
+      {/* Data-driven signals: weakest subject + actionable alerts (IAIB F5/F6). */}
+      <motion.section
+        className="wp-card ss-dashboard-signals"
+        aria-labelledby="dashboard-signals-title"
+        initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <div className="wp-card-head">
+          <div>
+            <h2 id="dashboard-signals-title">Study signals</h2>
+            <p>Small, data-backed nudges to keep your week balanced.</p>
+          </div>
+          <Link to="/insights" className="wp-link-btn">View insights <ArrowRight size={14} /></Link>
+        </div>
+        <div className="ss-dashboard-signals-grid">
+          <div className="ss-weakest-subject" aria-live="polite">
+            <span className="ss-signal-eyebrow">FOCUS SUBJECT</span>
+            {weakestSubject ? (
+              <>
+                <strong>{weakestSubject.name}</strong>
+                <span>Average confidence {weakestSubject.averageConfidence?.toFixed(1) ?? "—"} / 5{weakestSubject.sessionCount ? ` · ${weakestSubject.sessionCount} session${weakestSubject.sessionCount === 1 ? "" : "s"}` : ""}</span>
+                <Link to={`/subjects/${encodeURIComponent(weakestSubject.name)}`} className="wp-link-btn">Review subject <ArrowRight size={14} /></Link>
+              </>
+            ) : (
+              <>
+                <strong>Build your baseline</strong>
+                <span>Log a session with a confidence rating to identify your focus subject.</span>
+                <button type="button" className="wp-link-btn" onClick={() => openNewSessionModal()}>Log a session <ArrowRight size={14} /></button>
+              </>
+            )}
+          </div>
+          <div className="ss-alert-list" aria-label="Smart study alerts" aria-live="polite">
+            {alerts.slice(0, 4).map((alert) => (
+              <article className={`ss-alert-item is-${alert.severity}`} key={alert.id}>
+                <span className="ss-alert-mark" aria-hidden="true" />
+                <div className="ss-alert-copy">
+                  <strong>{alert.title}</strong>
+                  <p>{alert.message}</p>
+                  <Link to={alert.actionTo} className="wp-link-btn">{alert.actionLabel} <ArrowRight size={13} /></Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </motion.section>
       {/* 4-column KPI strip */}
       <section className="wp-kpi-grid" aria-label="Rolling weekly metrics">
         <article className="wp-card wp-kpi-card">
