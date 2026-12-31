@@ -78,6 +78,10 @@ export function HomePage() {
   const ringCircumference = 2 * Math.PI * ringRadius;
   const ringOffset = ringCircumference * (1 - clampedPct / 100);
 
+  const alertPriority = { warning: 0, info: 1, positive: 2 } as const;
+  const prioritizedAlerts = [...alerts].sort(
+    (a, b) => alertPriority[a.severity] - alertPriority[b.severity],
+  );
   const inspectedDay = activeDayKey
     ? dailyActivity.days.find((d) => d.dateKey === activeDayKey) ?? null
     : null;
@@ -257,7 +261,7 @@ export function HomePage() {
         <div className="wp-card-head">
           <div>
             <h2 id="dashboard-signals-title">Study signals</h2>
-            <p>Small, data-backed nudges to keep your week balanced.</p>
+            <p>{alerts.length} live signal{alerts.length === 1 ? "" : "s"} from your saved study records.</p>
           </div>
           <Link to="/insights" className="wp-link-btn">View insights <ArrowRight size={14} /></Link>
         </div>
@@ -279,11 +283,12 @@ export function HomePage() {
             )}
           </div>
           <div className="ss-alert-list" aria-label="Smart study alerts" aria-live="polite">
-            {alerts.slice(0, 4).map((alert) => (
+            {prioritizedAlerts.slice(0, 4).map((alert) => (
               <article className={`ss-alert-item is-${alert.severity}`} key={alert.id}>
                 <span className="ss-alert-mark" aria-hidden="true" />
                 <div className="ss-alert-copy">
-                  <strong>{alert.title}</strong>
+                  <span className="ss-alert-status">{alert.severity === "warning" ? "Needs attention" : alert.severity === "positive" ? "On track" : "Heads up"}</span>
+                  <h3>{alert.title}</h3>
                   <p>{alert.message}</p>
                   <Link to={alert.actionTo} className="wp-link-btn">{alert.actionLabel} <ArrowRight size={13} /></Link>
                 </div>
