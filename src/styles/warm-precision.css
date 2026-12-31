@@ -8025,3 +8025,177 @@ body {
     padding: 9px 12px;
   }
 }
+
+
+/* Full-screen mobile More hub: spacious icon grid with a calm entrance. */
+@media (max-width: 960px) {
+  .wp-mobile-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: stretch;
+    justify-content: stretch;
+    padding: 0;
+    background: color-mix(in srgb, var(--wp-paper-warm) 88%, rgba(20, 24, 32, 0.18));
+    -webkit-backdrop-filter: blur(18px) saturate(1.2);
+    backdrop-filter: blur(18px) saturate(1.2);
+    animation: ss-more-backdrop-in 220ms ease-out both;
+  }
+
+  .wp-mobile-drawer {
+    position: relative;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    min-height: 100dvh;
+    box-sizing: border-box;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto repeat(3, minmax(112px, 1fr));
+    align-content: stretch;
+    gap: 12px;
+    padding: max(22px, env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: 0;
+    background: color-mix(in srgb, var(--wp-paper-warm) 94%, transparent);
+    box-shadow: none;
+    animation: ss-more-panel-in 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .wp-mobile-drawer-header {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 2px 18px;
+    margin: 0 0 4px;
+    border-bottom: 1px solid var(--wp-border);
+    font-size: clamp(1.15rem, 4vw, 1.45rem);
+  }
+
+  .wp-mobile-drawer-header strong {
+    color: var(--wp-ink);
+    font-family: var(--wp-font-display);
+    letter-spacing: -0.035em;
+  }
+
+  .wp-mobile-drawer-header .wp-icon-btn {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    border-radius: 15px;
+  }
+
+  .wp-mobile-drawer > .wp-nav-link {
+    min-width: 0;
+    min-height: 112px;
+    height: 100%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 13px;
+    padding: 18px 10px;
+    border: 1px solid var(--wp-border);
+    border-radius: 23px;
+    background: color-mix(in srgb, var(--wp-paper-warm) 78%, white 22%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.72), 0 8px 24px rgba(35,25,15,.055);
+    text-align: center;
+    text-decoration: none;
+    transition: transform 220ms cubic-bezier(.2,.8,.2,1), border-color 220ms ease, background-color 220ms ease, box-shadow 220ms ease;
+    animation: ss-more-tile-in 360ms cubic-bezier(.2,.8,.2,1) both;
+    touch-action: manipulation;
+  }
+
+  .wp-mobile-drawer > .wp-nav-link:nth-of-type(2) { animation-delay: 25ms; }
+  .wp-mobile-drawer > .wp-nav-link:nth-of-type(3) { animation-delay: 50ms; }
+  .wp-mobile-drawer > .wp-nav-link:nth-of-type(4) { animation-delay: 75ms; }
+  .wp-mobile-drawer > .wp-nav-link:nth-of-type(5) { animation-delay: 100ms; }
+  .wp-mobile-drawer > .wp-nav-link:nth-of-type(6) { animation-delay: 125ms; }
+  .wp-mobile-drawer > .wp-nav-link:nth-of-type(7) { animation-delay: 150ms; }
+
+  .wp-mobile-drawer > .wp-nav-link .wp-nav-link-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: var(--wp-ink);
+    font-size: clamp(.82rem, 2.8vw, .98rem);
+    font-weight: 680;
+    line-height: 1.25;
+  }
+
+  .wp-mobile-drawer > .wp-nav-link .wp-nav-link-inner svg {
+    width: 30px;
+    height: 30px;
+    stroke-width: 1.75;
+    color: var(--wp-cobalt-text);
+  }
+
+  .wp-mobile-drawer > .wp-nav-link.active {
+    border-color: color-mix(in srgb, var(--wp-cobalt) 42%, var(--wp-border));
+    background: color-mix(in srgb, var(--wp-cobalt-soft) 76%, var(--wp-paper-warm));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 12px 28px color-mix(in srgb, var(--wp-cobalt) 12%, transparent);
+  }
+
+  .wp-mobile-drawer > .wp-nav-link .ss-achievement-nav-dot {
+    position: absolute;
+    top: 13px;
+    right: 13px;
+  }
+
+  .wp-mobile-drawer > .wp-nav-link:active {
+    transform: scale(.975);
+  }
+
+  .ss-dark .wp-mobile-drawer-backdrop {
+    background: rgba(5, 8, 14, .72);
+  }
+
+  .ss-dark .wp-mobile-drawer {
+    background: color-mix(in srgb, #151a25 94%, transparent);
+  }
+
+  .ss-dark .wp-mobile-drawer > .wp-nav-link {
+    background: linear-gradient(155deg, rgba(48,55,70,.88), rgba(27,33,46,.94));
+    border-color: rgba(255,255,255,.12);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 10px 26px rgba(0,0,0,.18);
+  }
+
+  .ss-dark .wp-mobile-drawer > .wp-nav-link .wp-nav-link-inner,
+  .ss-dark .wp-mobile-drawer > .wp-nav-link .wp-nav-link-inner svg {
+    color: #f1e6d5;
+  }
+}
+
+@keyframes ss-more-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ss-more-panel-in {
+  from { opacity: .7; transform: scale(.985); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes ss-more-tile-in {
+  from { opacity: 0; transform: translateY(12px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wp-mobile-drawer-backdrop,
+  .wp-mobile-drawer,
+  .wp-mobile-drawer > .wp-nav-link {
+    animation: none !important;
+    transition: none !important;
+  }
+}
