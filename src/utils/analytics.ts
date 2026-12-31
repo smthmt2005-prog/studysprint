@@ -16,6 +16,7 @@ import {
   diffCalendarDays,
   formatMinutes,
   getRollingWeekKeys,
+  isValidDateKey,
   parseLocalDateKey,
   todayKey,
   toLocalDateKey,
@@ -357,7 +358,7 @@ export function getDataDrivenAlerts(
   }
 
   // 2. Exam horizon reminder, based on the configured target date.
-  if (examDate && /^\d{4}-\d{2}-\d{2}$/.test(examDate)) {
+  if (isValidDateKey(examDate)) {
     const daysLeft = diffCalendarDays(currentToday, examDate);
     if (daysLeft >= 0 && daysLeft <= 21) {
       alerts.push({
