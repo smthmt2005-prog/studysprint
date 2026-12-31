@@ -924,7 +924,7 @@ try {
   assert.equal(xp.getLifetimeXP(freshDefault.progression), 0);
   suitesPassed += 1;
 
-  console.log(`StudySprint logic verification passed (${suitesPassed}/20 suites).`);
+  console.log(`StudySprint logic verification passed (${suitesPassed}/21 suites).`);
 } finally {
   fs.rmSync(tmpDir, { recursive: true, force: true });
 }
