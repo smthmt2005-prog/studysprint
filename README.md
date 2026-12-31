@@ -5,7 +5,7 @@
 StudySprint helps students plan their work, track study sessions, reflect on confidence, and build a consistent revision routine — all in a responsive browser app with no account required.
 
 <p align="center">
-  <a href="https://studysprint-smthmt2005-prog.vercel.app/"><strong>Launch StudySprint</strong></a>
+  <a href="https://studysprint-bice-ten.vercel.app/"><strong>Launch StudySprint</strong></a>
   &nbsp;·&nbsp;
   <a href="https://github.com/smthmt2005-prog/studysprint"><strong>Source code</strong></a>
   &nbsp;·&nbsp;
@@ -110,7 +110,7 @@ The application libraries and development tools are listed above; exact dependen
 
 | Resource | Link |
 |---|---|
-| Live application | [studysprint-smthmt2005-prog.vercel.app](https://studysprint-smthmt2005-prog.vercel.app/) |
+| Live application | [studysprint-bice-ten.vercel.app](https://studysprint-bice-ten.vercel.app/) |
 | Source repository | [github.com/smthmt2005-prog/studysprint](https://github.com/smthmt2005-prog/studysprint) |
 | Explanation video | [Watch the project walkthrough](https://drive.google.com/file/d/1Mo5dIEj1H6WTlFo9IotoWsrTr3I1vGRi/view?usp=sharing) |
 
