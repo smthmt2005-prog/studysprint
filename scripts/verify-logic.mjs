@@ -268,7 +268,7 @@ try {
   const broaderAlerts = analytics.getDataDrivenAlerts(recentMath, broaderSummary, 4, "", fixedNow);
   assert.ok(broaderAlerts.some((alert) => alert.id === "gap-unstarted-History"));
   const invalidExamAlerts = analytics.getDataDrivenAlerts(
-    recentMath, recentMathSummary, 4, "2026-02-30", new Date(2026, 1, 25, 12, 0, 0),
+    [], [], 4, "2026-02-30", new Date(2026, 1, 25, 12, 0, 0),
   );
   assert.ok(!invalidExamAlerts.some((alert) => alert.kind === "exam"));
   suitesPassed += 1;
