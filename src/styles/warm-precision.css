@@ -7736,7 +7736,10 @@ body {
   .ss-alert-item { gap: 9px; padding: 12px; }
   .ss-alert-copy p { font-size: 0.76rem; line-height: 1.5; }
 }
-.ss-reduced-motion .ss-alert-item,
+.ss-reduced-motion .ss-alert-item {
+  transition: none !important;
+  transform: none !important;
+}
 @media (prefers-reduced-motion: reduce) {
   .ss-alert-item { transition: none !important; transform: none !important; }
 }
