@@ -77,7 +77,8 @@ function StudySprintShell() {
   );
 
   const [introStage, setIntroStage] = useState<"visible" | "exiting" | "done">(() => {
-    if (typeof window !== "undefined" && window.matchMedia("(max-width: 960px)").matches) {
+    // Never mount the intro on mobile/tablet widths; desktop keeps the full intro.
+    if (typeof window === "undefined" || window.matchMedia("(max-width: 960px)").matches) {
       return "done";
     }
     return "visible";
