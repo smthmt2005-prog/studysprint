@@ -76,7 +76,12 @@ function StudySprintShell() {
       new URLSearchParams(window.location.search).get("perf-test") === "1",
   );
 
-  const [introStage, setIntroStage] = useState<"visible" | "exiting" | "done">("visible");
+  const [introStage, setIntroStage] = useState<"visible" | "exiting" | "done">(() => {
+    if (typeof window !== "undefined" && window.matchMedia("(max-width: 960px)").matches) {
+      return "done";
+    }
+    return "visible";
+  });
   const [hasExitedIntro, setHasExitedIntro] = useState(false);
 
   if (sessionModalOpen && !mountSession) setMountSession(true);
@@ -93,6 +98,8 @@ function StudySprintShell() {
 
   useEffect(() => {
     const handleReplay = () => {
+      // The intro is intentionally desktop-only; mobile goes straight to the workspace.
+      if (window.matchMedia("(max-width: 960px)").matches) return;
       setHasExitedIntro(false);
       setIntroStage("visible");
     };
