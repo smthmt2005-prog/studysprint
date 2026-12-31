@@ -549,14 +549,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               onTouchStart={() => prefetchRoute(item.to)}
               onFocus={() => prefetchRoute(item.to)}
             >
-              {active && !mobileMoreOpen && (
-                <motion.span
-                  layoutId="wp-mobile-pill"
-                  transition={APPLE_SPRING_SNAPPY}
-                  aria-hidden="true"
-                  className="wp-mobile-tab-pill"
-                />
-              )}
+              {active && !mobileMoreOpen && <span aria-hidden="true" className="wp-mobile-tab-pill" />}
               <Icon size={20} />
               <span>{item.label}</span>
             </NavLink>
@@ -620,7 +613,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       )}
 
-            <AnimatePresence>
+      <AnimatePresence>
         {achievementToast && (
           <motion.button type="button" className={`ss-achievement-toast rarity-${(achievementToast.rarity ?? "Common").toLowerCase()}`}
             initial={{ opacity: 0, y: -18, scale: 0.94 }}
