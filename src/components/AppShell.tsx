@@ -26,7 +26,7 @@ import {
 } from "@/components/AchievementReveal";
 import { BrandLogo } from "@/components/BrandLogo";
 import { GlassCoat } from "@/components/GlassCoat";
-import { APPLE_SPRING_SNAPPY, BACKDROP_TRANSITION } from "@/components/MotionPrimitives";
+import { APPLE_SPRING_SNAPPY } from "@/components/MotionPrimitives";
 import { RankEmblem } from "@/components/RankEmblem";
 import { SearchInput } from "@/components/SearchInput";
 import { XPNotifications } from "@/components/XPNotifications";
