@@ -252,6 +252,22 @@ try {
   assert.ok(alerts.some((a) => a.kind === "date-gap" || a.kind === "exam"));
   suitesPassed += 1;
 
+  // 6b. Dashboard alerts stay useful for recently active users and are catalogue-agnostic.
+  const recentMath = [{
+    id: "recent-math", subject: "Mathematics", topic: "Algebra", minutes: 35,
+    confidence: 4, mode: "Practice", date: "2026-12-17", createdAt: 500,
+  }];
+  const recentMathSummary = analytics.getSubjectSummaries(recentMath, ["Mathematics"], fixedNow);
+  const recentMathAlerts = analytics.getDataDrivenAlerts(recentMath, recentMathSummary, 4, "", fixedNow);
+  const recentDateAlert = recentMathAlerts.find((alert) => alert.kind === "date-gap");
+  assert.equal(recentDateAlert?.id, "date-recent-activity");
+  assert.equal(recentDateAlert?.severity, "positive");
+  assert.match(recentDateAlert?.title ?? "", /Study logged today/);
+
+  const broaderSummary = analytics.getSubjectSummaries(recentMath, ["Mathematics", "History"], fixedNow);
+  const broaderAlerts = analytics.getDataDrivenAlerts(recentMath, broaderSummary, 4, "", fixedNow);
+  assert.ok(broaderAlerts.some((alert) => alert.id === "gap-unstarted-History"));
+  suitesPassed += 1;
   // 7. Spaced revision ladder & normalized topic deduplication
   const revLow = analytics.computeNextRevisionSchedule(3, 2, fixedNow);
   assert.equal(revLow.nextIntervalDays, 1);
