@@ -299,32 +299,23 @@ export function getDataDrivenAlerts(
   const currentToday = todayKey(now);
   const progress = getWeeklyGoalProgress(sessions, weeklyGoalHours, now);
 
-  // 1. Date-based neglected subject alert (tracks calendar gap since last studied)
+  // 1. Always surface a date-aware activity signal whenever records exist.
+  // Prefer a neglected subject; otherwise describe the most recent saved session.
   const studiedWithGap = summaries
-    .filter((s) => s.daysSinceLastStudy !== null && s.daysSinceLastStudy >= 3)
+    .filter((subject) => subject.daysSinceLastStudy !== null && subject.daysSinceLastStudy >= 3)
     .sort((a, b) => (b.daysSinceLastStudy ?? 0) - (a.daysSinceLastStudy ?? 0));
-
-  const scienceSummary = summaries.find((s) => s.name === "Science");
+  const unstudiedSubject = summaries.find((subject) => subject.sessionCount === 0);
+  const newestSession = sortSessionsNewestFirst(sessions)[0];
 
   if (studiedWithGap.length > 0) {
-    const topGap = studiedWithGap[0];
+    const neglected = studiedWithGap[0];
     alerts.push({
-      id: `gap-${topGap.name}`,
+      id: `gap-${neglected.name}`,
       kind: "date-gap",
       severity: "warning",
-      title: `${topGap.name} revision gap`,
-      message: `No ${topGap.name} session recorded in ${topGap.daysSinceLastStudy} days (last studied ${topGap.lastStudiedKey}).`,
+      title: `${neglected.name} revision gap`,
+      message: `No ${neglected.name} session recorded in ${neglected.daysSinceLastStudy} days (last studied ${neglected.lastStudiedKey}).`,
       actionLabel: "Plan a session",
-      actionTo: "/plan",
-    });
-  } else if (scienceSummary && scienceSummary.sessionCount === 0) {
-    alerts.push({
-      id: "gap-science-none",
-      kind: "date-gap",
-      severity: "info",
-      title: "Science not yet logged",
-      message: "You have no Science sessions recorded yet. Schedule a starter block to keep balanced coverage.",
-      actionLabel: "Plan Science",
       actionTo: "/plan",
     });
   } else if (sessions.length === 0) {
@@ -333,29 +324,39 @@ export function getDataDrivenAlerts(
       kind: "date-gap",
       severity: "info",
       title: `No study logged for ${currentToday}`,
-      message: "Your rolling 7-day timeline starts with your first session. Log 25–45 minutes to anchor today.",
+      message: "Your rolling 7-day timeline starts with your first session. Log a study block to anchor today.",
       actionLabel: "Start tracker",
       actionTo: "/tracker",
     });
-  } else {
-    const newestKey = sortSessionsNewestFirst(sessions)[0]?.date
-      ? toLocalDateKey(sortSessionsNewestFirst(sessions)[0].date)
-      : currentToday;
+  } else if (unstudiedSubject) {
+    alerts.push({
+      id: `gap-unstarted-${unstudiedSubject.name}`,
+      kind: "date-gap",
+      severity: "info",
+      title: `${unstudiedSubject.name} not yet logged`,
+      message: `No ${unstudiedSubject.name} sessions are saved yet. Add one when you next study it to build a balanced record.`,
+      actionLabel: `Plan ${unstudiedSubject.name}`,
+      actionTo: "/plan",
+    });
+  } else if (newestSession) {
+    const newestKey = toLocalDateKey(newestSession.date);
     const idleDays = Math.max(0, diffCalendarDays(newestKey, currentToday));
-    if (idleDays >= 2) {
-      alerts.push({
-        id: "date-idle",
-        kind: "date-gap",
-        severity: "warning",
-        title: `${idleDays}-day pause detected`,
-        message: `Your last recorded study session was on ${newestKey}. A short 20m block restores your streak.`,
-        actionLabel: "Resume today",
-        actionTo: "/tracker",
-      });
-    }
+    alerts.push({
+      id: idleDays >= 2 ? "date-idle" : "date-recent-activity",
+      kind: "date-gap",
+      severity: idleDays >= 2 ? "warning" : idleDays === 0 ? "positive" : "info",
+      title: idleDays >= 2 ? `${idleDays}-day pause detected` : idleDays === 0 ? "Study logged today" : "Recent study logged",
+      message: idleDays >= 2
+        ? `Your latest saved session was on ${newestKey}. A short study block can help you restart your routine.`
+        : idleDays === 0
+          ? `Your latest saved session is dated ${newestKey}. Your activity timeline is up to date.`
+          : `Your latest saved session was on ${newestKey}. Keep the rhythm going with your next planned block.`,
+      actionLabel: idleDays >= 2 ? "Resume today" : "View study log",
+      actionTo: idleDays >= 2 ? "/tracker" : "/log",
+    });
   }
 
-  // 2. Date-based Exam horizon alert (when examDate is set and valid)
+  // 2. Exam horizon reminder, based on the configured target date.
   if (examDate && /^\d{4}-\d{2}-\d{2}$/.test(examDate)) {
     const daysLeft = diffCalendarDays(currentToday, examDate);
     if (daysLeft >= 0 && daysLeft <= 21) {
@@ -364,17 +365,16 @@ export function getDataDrivenAlerts(
         kind: "exam",
         severity: daysLeft <= 7 ? "warning" : "info",
         title: daysLeft === 0 ? "Exam day is today" : `${daysLeft} days until exam target`,
-        message:
-          daysLeft === 0
-            ? "Focus on light review and calm recall rather than heavy new material."
-            : `Target date ${examDate} is approaching. Prioritise low-confidence topics this week.`,
+        message: daysLeft === 0
+          ? "Focus on light review and calm recall rather than heavy new material."
+          : `Target date ${examDate} is approaching. Prioritise low-confidence topics this week.`,
         actionLabel: "Open insights",
         actionTo: "/insights",
       });
     }
   }
 
-  // 3. Weekly goal shortfall or completion alert (rolling 7-day calculation)
+  // 3. Rolling 7-day goal status.
   if (progress.remainingMinutes > 0) {
     alerts.push({
       id: "goal-remaining",
@@ -397,7 +397,7 @@ export function getDataDrivenAlerts(
     });
   }
 
-  // 4. Low-confidence subject alert (computed from saved confidence scores)
+  // 4. Low-confidence subject reminder, derived from saved ratings.
   const weakest = getWeakestSubject(summaries);
   if (weakest && weakest.averageConfidence !== null && weakest.averageConfidence <= 3.0) {
     alerts.push({
@@ -413,7 +413,6 @@ export function getDataDrivenAlerts(
 
   return alerts;
 }
-
 export function normalizeTopicText(topic: string): string {
   return topic.trim().replace(/\s+/g, " ").toLowerCase();
 }
